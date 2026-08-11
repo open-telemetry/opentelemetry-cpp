@@ -50,6 +50,7 @@ public:
                      const AggregationConfig *aggregation_config)
       : AsyncMetricStorage(instrument_descriptor,
                            aggregation_type,
+                           std::move(attributes_processor),
 #ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
                            exempler_filter_type,
                            std::move(exemplar_reservoir),
@@ -60,6 +61,7 @@ public:
 
   AsyncMetricStorage(const InstrumentDescriptor &instrument_descriptor,
                      const AggregationType aggregation_type,
+                     std::shared_ptr<const AttributesProcessor> attributes_processor,
 #ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
                      ExemplarFilterType exempler_filter_type,
                      nostd::shared_ptr<ExemplarReservoir> &&exemplar_reservoir,
@@ -204,9 +206,16 @@ private:
    */
   void AccumulateDelta(const MetricAttributes &attributes, const Aggregation &delta)
   {
-    auto merged =
-        delta_hash_map_->GetOrSetDefault(attributes, create_default_aggregation_)->Merge(delta);
-    delta_hash_map_->Set(attributes, std::move(merged));
+    auto *existing = delta_hash_map_->GetOrSetDefault(attributes, create_default_aggregation_);
+    auto merged    = existing->Merge(delta);
+    // GetOrSetDefault() may have resolved `attributes` to the shared overflow entry instead of
+    // its own key (capacity reached). Detect that by pointer identity and target Set() at the
+    // overflow key directly in that case: Set() already merges into any existing aggregation
+    // there, and `merged` above already includes it, so routing this call through the original
+    // (non-overflow) `attributes` key would merge that same existing value in a second time.
+    const bool routed_to_overflow = existing == delta_hash_map_->Get(GetOverflowAttributes());
+    delta_hash_map_->Set(routed_to_overflow ? GetOverflowAttributes() : attributes,
+                         std::move(merged));
   }
 
   /**
