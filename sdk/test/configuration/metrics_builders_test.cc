@@ -205,7 +205,7 @@ protected:
       if (config)
       {
         EXPECT_EQ(config->GetType(), expected_aggregation);
-        EXPECT_EQ(config->cardinality_limit_, 7u);
+        EXPECT_EQ(config->GetCardinalityLimit(), 7u);
       }
       return true;
     });
@@ -401,7 +401,7 @@ TEST_F(MetricsBuildersTest, ViewSelectorInstrumentTypeNone)
                               EXPECT_NE(config, nullptr);
                               if (config != nullptr)
                               {
-                                EXPECT_EQ(config->cardinality_limit_, 42u);
+                                EXPECT_EQ(config->GetCardinalityLimit(), 42u);
                                 matched++;
                               }
                               return true;
@@ -469,7 +469,7 @@ TEST_F(MetricsBuildersTest, ViewSelectorWithHistogramExplicitAggregation)
         if (aggregation_config)
         {
           EXPECT_EQ(aggregation_config->GetType(), metrics_sdk::AggregationType::kHistogram);
-          EXPECT_EQ(aggregation_config->cardinality_limit_, 42u);
+          EXPECT_EQ(aggregation_config->GetCardinalityLimit(), 42u);
           auto *histogram_config =
               static_cast<const metrics_sdk::HistogramAggregationConfig *>(aggregation_config);
           EXPECT_EQ(histogram_config->boundaries_, (std::vector<double>{1.0, 2.0}));
@@ -515,7 +515,7 @@ TEST_F(MetricsBuildersTest, AddViewHistogramBoundariesWithoutCardinalityLimitIsN
                              EXPECT_NE(aggregation_config, nullptr);
                              if (aggregation_config)
                              {
-                               EXPECT_FALSE(aggregation_config->cardinality_limit_explicit_);
+                               EXPECT_FALSE(aggregation_config->IsCardinalityLimitExplicit());
                              }
                              return true;
                            });
@@ -554,8 +554,8 @@ TEST_F(MetricsBuildersTest, AddViewHistogramBoundariesWithCardinalityLimitIsExpl
                              EXPECT_NE(aggregation_config, nullptr);
                              if (aggregation_config)
                              {
-                               EXPECT_TRUE(aggregation_config->cardinality_limit_explicit_);
-                               EXPECT_EQ(aggregation_config->cardinality_limit_, 99u);
+                               EXPECT_TRUE(aggregation_config->IsCardinalityLimitExplicit());
+                               EXPECT_EQ(aggregation_config->GetCardinalityLimit(), 99u);
                              }
                              return true;
                            });
@@ -618,7 +618,7 @@ TEST_F(MetricsBuildersTest, ViewSelectorWithWildcardMatchingForInstrumentName)
     view_registry.FindViews(instrument_descriptor, *instrumentation_scope,
                             [&](const metrics_sdk::View &view) {
                               auto *config = view.GetAggregationConfig();
-                              if (config != nullptr && config->cardinality_limit_ == 42u)
+                              if (config != nullptr && config->GetCardinalityLimit() == 42u)
                               {
                                 ++matched;
                               }

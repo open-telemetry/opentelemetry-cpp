@@ -599,11 +599,10 @@ void MetricsBuilderUtils::AddView(opentelemetry::sdk::metrics::ViewRegistry *vie
     if (stream->aggregation)
     {
       // CreateAggregationConfig() may build a config purely for non-cardinality reasons (e.g.
-      // histogram boundaries), via a constructor call that leaves cardinality_limit_ at its
-      // compiled-in default; AggregationConfig's constructor already marks that config as not
-      // explicit (kCardinalityLimitUnspecified) so it doesn't shadow a MetricReader-level
-      // fallback. The block below sets it back to explicit if aggregation_cardinality_limit is
-      // also configured.
+      // histogram boundaries) via a config's default constructor, which already leaves the
+      // cardinality limit not-explicit (see AggregationConfig's constructor) so it doesn't
+      // shadow a MetricReader-level fallback; the block below marks it explicit if
+      // aggregation_cardinality_limit is also configured.
       sdk_aggregation_config = CreateAggregationConfig(stream->aggregation, sdk_aggregation_type);
     }
 
@@ -611,8 +610,7 @@ void MetricsBuilderUtils::AddView(opentelemetry::sdk::metrics::ViewRegistry *vie
     {
       if (sdk_aggregation_config)
       {
-        sdk_aggregation_config->cardinality_limit_          = stream->aggregation_cardinality_limit;
-        sdk_aggregation_config->cardinality_limit_explicit_ = true;
+        sdk_aggregation_config->SetCardinalityLimit(stream->aggregation_cardinality_limit);
       }
       else
       {
