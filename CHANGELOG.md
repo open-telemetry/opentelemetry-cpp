@@ -94,6 +94,14 @@ Increment the:
   client, and the trace, logs, and metrics libraries link successfully.
   [#4773](https://github.com/open-telemetry/opentelemetry-cpp/issues/4773)
 
+* [EXPORTER] Fix a doc comment on the Elasticsearch log exporter's
+  `ResponseHandler::waitForResponse()` claiming a request timeout (set via
+  `SetTimeoutMs()`) arrives as a `SessionState::TimedOut` event. No
+  `HttpClient` implementation in this repo dispatches `TimedOut`. The curl
+  client maps a timeout to `ConnectFailed` or `SendFailed`, like any other
+  transport error, which is what the comment now says.
+  [#4604](https://github.com/open-telemetry/opentelemetry-cpp/issues/4604)
+
 * [SDK] Skip completely empty span links (invalid span context, no attributes
   and no trace state), so they no longer count against `link_count_limit`
   [#4772](https://github.com/open-telemetry/opentelemetry-cpp/pull/4772)
@@ -172,14 +180,6 @@ Changes:
 
 * [BENCHMARK] Add probability and composite sampler benchmarks
   [#4569](https://github.com/open-telemetry/opentelemetry-cpp/pull/4569)
-
-* [EXPORTER] Fix a doc comment on the Elasticsearch log exporter's
-  `ResponseHandler::waitForResponse()` claiming a request timeout (set via
-  `SetTimeoutMs()`) arrives as a `SessionState::TimedOut` event. No
-  `HttpClient` implementation in this repo dispatches `TimedOut`; the curl
-  client maps a timeout to `SendFailed` like any other transport error, which
-  is what the comment now says.
-  [#4604](https://github.com/open-telemetry/opentelemetry-cpp/issues/4604)
 
 * [API] Remove regex from trace_state.h
   [#4570](https://github.com/open-telemetry/opentelemetry-cpp/pull/4570)
