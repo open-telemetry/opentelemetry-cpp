@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
+  back to 1.0 for positive ratios below 2^-56. These ratios now round like any
+  other, and a ratio rounding to a threshold of 2^56 drops every span
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
   string literals in generated semantic convention headers so headers with
   multiline briefs compile cleanly
