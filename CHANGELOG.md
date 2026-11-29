@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Add `ComposableAnnotatingSampler`, which adds attributes to the spans
+  its delegate samples
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
   string literals in generated semantic convention headers so headers with
   multiline briefs compile cleanly

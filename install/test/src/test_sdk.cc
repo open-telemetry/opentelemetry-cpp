@@ -96,6 +96,7 @@
 #include <opentelemetry/sdk/trace/samplers/always_on.h>
 #include <opentelemetry/sdk/trace/samplers/composable_always_off.h>
 #include <opentelemetry/sdk/trace/samplers/composable_always_on.h>
+#include <opentelemetry/sdk/trace/samplers/composable_annotating.h>
 #include <opentelemetry/sdk/trace/samplers/composable_parent_threshold.h>
 #include <opentelemetry/sdk/trace/samplers/composable_probability.h>
 #include <opentelemetry/sdk/trace/samplers/composable_rule_based.h>
