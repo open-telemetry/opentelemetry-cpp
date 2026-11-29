@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795910935158,
+  "lastUpdate": 1795910944812,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -780986,6 +780986,1080 @@ window.BENCHMARK_DATA = {
             "value": 3469065.435834833,
             "unit": "ns/iter",
             "extra": "iterations: 1184\ncpu: 113509.1393581081 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8e92c4886393b3db955870ee94dda5dd9c4e318f",
+          "message": "Update infra [minor] (#4812)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-29T00:46:24+01:00",
+          "tree_id": "3d05b43f5353b17299ae17365a4dcff72e0c9d6c",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/8e92c4886393b3db955870ee94dda5dd9c4e318f"
+        },
+        "date": 1795910859712,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_AttributeMapHash",
+            "value": 100.47358587517733,
+            "unit": "ns/iter",
+            "extra": "iterations: 1412445\ncpu: 99.66014747476893 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base64Escape",
+            "value": 111.67659258314917,
+            "unit": "ns/iter",
+            "extra": "iterations: 1283676\ncpu: 109.88013486269121 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base64Unescape",
+            "value": 629.4768092557754,
+            "unit": "ns/iter",
+            "extra": "iterations: 226809\ncpu: 610.3627810183899 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaselineBuffer/1",
+            "value": 4150417.8047180176,
+            "unit": "ns/iter",
+            "extra": "iterations: 1000\ncpu: 58247.71600000001 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaselineBuffer/2",
+            "value": 3070323.6173082897,
+            "unit": "ns/iter",
+            "extra": "iterations: 1144\ncpu: 125555.8863636364 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaselineBuffer/4",
+            "value": 3527243.2469773567,
+            "unit": "ns/iter",
+            "extra": "iterations: 696\ncpu: 209103.22701149425 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_LockFreeBuffer/1",
+            "value": 2019156.4559936523,
+            "unit": "ns/iter",
+            "extra": "iterations: 1000\ncpu: 58790.36199999999 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_LockFreeBuffer/2",
+            "value": 1829946.6650676464,
+            "unit": "ns/iter",
+            "extra": "iterations: 1089\ncpu: 124680.94214876031 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_LockFreeBuffer/4",
+            "value": 2259199.847718199,
+            "unit": "ns/iter",
+            "extra": "iterations: 668\ncpu: 212617.11526946127 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_RandomIdGeneration",
+            "value": 4.630727107906205,
+            "unit": "ns/iter",
+            "extra": "iterations: 29896136\ncpu: 4.557801215514941 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_RandomIdStdGeneration",
+            "value": 3.260498216249864,
+            "unit": "ns/iter",
+            "extra": "iterations: 45480462\ncpu: 2.9378742018935515 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordMinimalSpan",
+            "value": 1674.5973662241954,
+            "unit": "ns/iter",
+            "extra": "iterations: 81614\ncpu: 1672.8555639963404 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordNominalSpan",
+            "value": 2565.3769925210554,
+            "unit": "ns/iter",
+            "extra": "iterations: 59272\ncpu: 2362.985321905994 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 1824.259036381866,
+            "unit": "ns/iter",
+            "extra": "iterations: 73348\ncpu: 1858.190952718585 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 2718.7375599527595,
+            "unit": "ns/iter",
+            "extra": "iterations: 50750\ncpu: 2732.019467979815 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 17680.486827243563,
+            "unit": "ns/iter",
+            "extra": "iterations: 8110\ncpu: 17685.314056718842 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2147.117085064721,
+            "unit": "ns/iter",
+            "extra": "iterations: 64644\ncpu: 1866.9255615369011 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithEvents/event_count:10",
+            "value": 4980.249034001009,
+            "unit": "ns/iter",
+            "extra": "iterations: 30623\ncpu: 5016.091205955697 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithEvents/event_count:128",
+            "value": 47694.3564172753,
+            "unit": "ns/iter",
+            "extra": "iterations: 2756\ncpu: 47623.97641509708 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithLinks/link_count:1",
+            "value": 1943.849849969918,
+            "unit": "ns/iter",
+            "extra": "iterations: 73744\ncpu: 1942.2288457368302 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithLinks/link_count:10",
+            "value": 5021.160759987907,
+            "unit": "ns/iter",
+            "extra": "iterations: 27889\ncpu: 4904.486679335076 ns\nthreads: 1"
+          },
+          {
+            "name": "SpanDataFixture/RecordSpanWithLinks/link_count:128",
+            "value": 42246.52425588374,
+            "unit": "ns/iter",
+            "extra": "iterations: 3286\ncpu: 42166.12690201007 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOffSamplerConstruction",
+            "value": 0.6392370792121934,
+            "unit": "ns/iter",
+            "extra": "iterations: 217982205\ncpu: 0.6375147457564255 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOnSamplerConstruction",
+            "value": 0.625176355312529,
+            "unit": "ns/iter",
+            "extra": "iterations: 222423735\ncpu: 0.6186674726957534 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOffSamplerShouldSample",
+            "value": 10.453414916992188,
+            "unit": "ns/iter",
+            "extra": "iterations: 10000000\ncpu: 10.121696499999999 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOnSamplerShouldSample",
+            "value": 11.318741781426036,
+            "unit": "ns/iter",
+            "extra": "iterations: 13710845\ncpu: 10.236975912133792 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOnSamplerShouldSampleNestedDepth/1",
+            "value": 27.856850860281057,
+            "unit": "ns/iter",
+            "extra": "iterations: 5055516\ncpu: 27.739747436265656 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOnSamplerShouldSampleNestedDepth/32",
+            "value": 503.48856112336205,
+            "unit": "ns/iter",
+            "extra": "iterations: 279852\ncpu: 499.86136958106425 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AlwaysOnSamplerShouldSampleNestedDepth/256",
+            "value": 3914.1247237938037,
+            "unit": "ns/iter",
+            "extra": "iterations: 35880\ncpu: 3901.3308807134927 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ParentBasedSamplerShouldSample",
+            "value": 17.92244624383572,
+            "unit": "ns/iter",
+            "extra": "iterations: 8560267\ncpu: 16.069169454644346 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_TraceIdRatioBasedSamplerShouldSample",
+            "value": 9.392075275670894,
+            "unit": "ns/iter",
+            "extra": "iterations: 15052743\ncpu: 9.363042270767519 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ProbabilitySamplerShouldSampleDrops",
+            "value": 476.64334081509463,
+            "unit": "ns/iter",
+            "extra": "iterations: 287848\ncpu: 475.8789395792231 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ProbabilitySamplerShouldSampleSamples",
+            "value": 542.4658037419769,
+            "unit": "ns/iter",
+            "extra": "iterations: 256951\ncpu: 540.6911239886205 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleDrops",
+            "value": 380.87922218083094,
+            "unit": "ns/iter",
+            "extra": "iterations: 367174\ncpu: 375.7777130188958 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleSamples",
+            "value": 573.3337599418114,
+            "unit": "ns/iter",
+            "extra": "iterations: 323643\ncpu: 447.59044070163765 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleOtSubkeyCount/1",
+            "value": 462.8758783739061,
+            "unit": "ns/iter",
+            "extra": "iterations: 299567\ncpu: 458.0589851352122 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleOtSubkeyCount/23",
+            "value": 1749.2850450515818,
+            "unit": "ns/iter",
+            "extra": "iterations: 79461\ncpu: 1736.8759013855843 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleOtSubkeyCount/46",
+            "value": 2960.401847016704,
+            "unit": "ns/iter",
+            "extra": "iterations: 46751\ncpu: 2940.509272528928 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleTraceStateMemberCount/1",
+            "value": 469.80397998407705,
+            "unit": "ns/iter",
+            "extra": "iterations: 301770\ncpu: 469.58108493223335 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleTraceStateMemberCount/16",
+            "value": 1426.9681885721789,
+            "unit": "ns/iter",
+            "extra": "iterations: 95750\ncpu: 1425.9049921671028 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleTraceStateMemberCount/31",
+            "value": 2960.4018035462454,
+            "unit": "ns/iter",
+            "extra": "iterations: 61004\ncpu: 2315.232492951278 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleNestedDepth/1",
+            "value": 228.974106549092,
+            "unit": "ns/iter",
+            "extra": "iterations: 627269\ncpu: 222.50708866530957 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleNestedDepth/32",
+            "value": 8334.947107279042,
+            "unit": "ns/iter",
+            "extra": "iterations: 17421\ncpu: 8294.318408816967 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeProbabilitySamplerShouldSampleNestedDepth/256",
+            "value": 63241.97771893721,
+            "unit": "ns/iter",
+            "extra": "iterations: 2097\ncpu: 62690.46256556971 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeRuleBasedSamplerShouldSampleMatchesKind",
+            "value": 456.6721910495115,
+            "unit": "ns/iter",
+            "extra": "iterations: 319362\ncpu: 456.19356404331114 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeRuleBasedSamplerShouldSampleMatchesParent",
+            "value": 465.3689729140047,
+            "unit": "ns/iter",
+            "extra": "iterations: 300825\ncpu: 464.59985373555975 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeRuleBasedSamplerShouldSampleNoMatch",
+            "value": 388.34824685020163,
+            "unit": "ns/iter",
+            "extra": "iterations: 347348\ncpu: 387.48144224236074 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeRuleBasedSamplerShouldSampleMatchesValue",
+            "value": 504.3280024395282,
+            "unit": "ns/iter",
+            "extra": "iterations: 283908\ncpu: 503.1799914056665 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeRuleBasedSamplerShouldSampleMatchesPattern",
+            "value": 519.9242463232931,
+            "unit": "ns/iter",
+            "extra": "iterations: 269787\ncpu: 518.4468080374506 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleParentHasThreshold",
+            "value": 491.0211976470439,
+            "unit": "ns/iter",
+            "extra": "iterations: 284861\ncpu: 489.6676659844642 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleNoParent",
+            "value": 116.07629818801146,
+            "unit": "ns/iter",
+            "extra": "iterations: 1195787\ncpu: 115.98971388717231 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleParentSampledNoThreshold",
+            "value": 117.95766734289597,
+            "unit": "ns/iter",
+            "extra": "iterations: 1176547\ncpu: 117.66423270808579 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleNestedDepth/1",
+            "value": 234.42318555072364,
+            "unit": "ns/iter",
+            "extra": "iterations: 608728\ncpu: 233.94384027020288 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleNestedDepth/32",
+            "value": 9891.20374036234,
+            "unit": "ns/iter",
+            "extra": "iterations: 13813\ncpu: 9879.621298776521 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeParentThresholdSamplerShouldSampleNestedDepth/256",
+            "value": 77328.0990281294,
+            "unit": "ns/iter",
+            "extra": "iterations: 1816\ncpu: 77146.28138766528 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOnSamplerShouldSample",
+            "value": 439.13405823799525,
+            "unit": "ns/iter",
+            "extra": "iterations: 321807\ncpu: 438.61456711631405 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOnSamplerShouldSampleNestedDepth/1",
+            "value": 228.37616967215573,
+            "unit": "ns/iter",
+            "extra": "iterations: 634744\ncpu: 227.34691151078323 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOnSamplerShouldSampleNestedDepth/32",
+            "value": 9498.752425939616,
+            "unit": "ns/iter",
+            "extra": "iterations: 16298\ncpu: 8431.261381764654 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOnSamplerShouldSampleNestedDepth/256",
+            "value": 66462.48258209584,
+            "unit": "ns/iter",
+            "extra": "iterations: 2147\ncpu: 66095.76478807651 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOffSamplerShouldSample",
+            "value": 378.2539224540506,
+            "unit": "ns/iter",
+            "extra": "iterations: 362187\ncpu: 377.59926225954996 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOffSamplerShouldSampleNestedDepth/1",
+            "value": 115.14649053346135,
+            "unit": "ns/iter",
+            "extra": "iterations: 1204358\ncpu: 114.84820792488632 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOffSamplerShouldSampleNestedDepth/32",
+            "value": 3486.4140837380187,
+            "unit": "ns/iter",
+            "extra": "iterations: 40441\ncpu: 3452.0781879775586 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeAlwaysOffSamplerShouldSampleNestedDepth/256",
+            "value": 27252.138521490015,
+            "unit": "ns/iter",
+            "extra": "iterations: 5195\ncpu: 27116.560731472604 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreation",
+            "value": 654.6367324668686,
+            "unit": "ns/iter",
+            "extra": "iterations: 225054\ncpu: 651.0209283105398 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_NoopSpanCreation",
+            "value": 93.8255505633442,
+            "unit": "ns/iter",
+            "extra": "iterations: 1521667\ncpu: 91.70889097286094 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWithSamplingResultAttributes/1",
+            "value": 792.671557710832,
+            "unit": "ns/iter",
+            "extra": "iterations: 171808\ncpu: 785.2157350065143 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWithSamplingResultAttributes/10",
+            "value": 1827.9314690573435,
+            "unit": "ns/iter",
+            "extra": "iterations: 75626\ncpu: 1824.6045672123532 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWithSamplingResultAttributes/128",
+            "value": 15016.482136263552,
+            "unit": "ns/iter",
+            "extra": "iterations: 8339\ncpu: 14952.31538553795 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanTracerDisabled",
+            "value": 47.547122064719254,
+            "unit": "ns/iter",
+            "extra": "iterations: 3579584\ncpu: 39.72995884437968 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanTracerWithImplicitParentDisabled",
+            "value": 49.73587709894184,
+            "unit": "ns/iter",
+            "extra": "iterations: 2871231\ncpu: 49.36334415447591 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanTracerWithExplicitParentDisabled",
+            "value": 41.20947138206315,
+            "unit": "ns/iter",
+            "extra": "iterations: 3420150\ncpu: 40.746097978158865 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanTracerWithExplicitParentSpanContextDisabled",
+            "value": 26.039972488399805,
+            "unit": "ns/iter",
+            "extra": "iterations: 5575732\ncpu: 25.704773651244356 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpan",
+            "value": 478.3372950235688,
+            "unit": "ns/iter",
+            "extra": "iterations: 291162\ncpu: 474.9078210755524 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanWithScope",
+            "value": 587.3407066855143,
+            "unit": "ns/iter",
+            "extra": "iterations: 235153\ncpu: 580.9553652302973 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanWithImplicitParent",
+            "value": 473.0144618891997,
+            "unit": "ns/iter",
+            "extra": "iterations: 296628\ncpu: 469.6529356635248 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanWithExplicitParentContext",
+            "value": 449.3450990701892,
+            "unit": "ns/iter",
+            "extra": "iterations: 323944\ncpu: 448.1978891413328 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_StartSpanWithExplicitRootContext",
+            "value": 461.4675960096866,
+            "unit": "ns/iter",
+            "extra": "iterations: 295573\ncpu: 459.4329488823403 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_NewIndexer",
+            "value": 9.448209933444486,
+            "unit": "ns/iter",
+            "extra": "iterations: 14701000\ncpu: 9.417773824909625 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ComputeIndex/-1",
+            "value": 6.922933256478583,
+            "unit": "ns/iter",
+            "extra": "iterations: 20441000\ncpu: 6.818806271708899 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ComputeIndex/0",
+            "value": 7.10739973427848,
+            "unit": "ns/iter",
+            "extra": "iterations: 20802000\ncpu: 7.0895832612248695 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ComputeIndex/1",
+            "value": 12.316495130472536,
+            "unit": "ns/iter",
+            "extra": "iterations: 11403000\ncpu: 12.263572130141261 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ComputeIndex/20",
+            "value": 12.908410638536191,
+            "unit": "ns/iter",
+            "extra": "iterations: 11199000\ncpu: 12.152927761406161 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AttributseHashMap",
+            "value": 24795293.8079834,
+            "unit": "ns/iter",
+            "extra": "iterations: 9\ncpu: 15414704.444444444 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillAscending/20",
+            "value": 125.13967708423749,
+            "unit": "ns/iter",
+            "extra": "iterations: 1058843\ncpu: 125.0311472050153 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillAscending/160",
+            "value": 1501.7848659508702,
+            "unit": "ns/iter",
+            "extra": "iterations: 95393\ncpu: 1490.8682502909019 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillAscending/640",
+            "value": 3937.188996080143,
+            "unit": "ns/iter",
+            "extra": "iterations: 36172\ncpu: 3834.0534391241845 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillWrapped/20",
+            "value": 145.691347533548,
+            "unit": "ns/iter",
+            "extra": "iterations: 945547\ncpu: 145.6366600496855 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillWrapped/160",
+            "value": 1606.0298154291843,
+            "unit": "ns/iter",
+            "extra": "iterations: 87320\ncpu: 1600.8338524965648 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterFillWrapped/640",
+            "value": 4643.479478193353,
+            "unit": "ns/iter",
+            "extra": "iterations: 33060\ncpu: 4632.743889897159 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterGetWrapped/20",
+            "value": 50.72981852811089,
+            "unit": "ns/iter",
+            "extra": "iterations: 2765891\ncpu: 50.629241354775 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterGetWrapped/160",
+            "value": 430.07085474513894,
+            "unit": "ns/iter",
+            "extra": "iterations: 322617\ncpu: 428.88040307857324 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterGetWrapped/640",
+            "value": 1557.3062335315578,
+            "unit": "ns/iter",
+            "extra": "iterations: 86498\ncpu: 1556.1156211704304 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterDownscale/20",
+            "value": 139.36961297074217,
+            "unit": "ns/iter",
+            "extra": "iterations: 1072009\ncpu: 139.1329251899937 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterDownscale/160",
+            "value": 1102.136820323667,
+            "unit": "ns/iter",
+            "extra": "iterations: 125753\ncpu: 1099.5384285066755 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_AdaptingCircularBufferCounterDownscale/640",
+            "value": 4423.671833052761,
+            "unit": "ns/iter",
+            "extra": "iterations: 31720\ncpu: 4387.918568726358 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ConstructValidator",
+            "value": 1.613448087490632,
+            "unit": "ns/iter",
+            "extra": "iterations: 87589544\ncpu: 1.6098910047984722 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ValidateName/Typical",
+            "value": 45.730950147826896,
+            "unit": "ns/iter",
+            "extra": "iterations: 2968930\ncpu: 45.30130888906103 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ValidateName/MaxLength",
+            "value": 421.90564649658614,
+            "unit": "ns/iter",
+            "extra": "iterations: 369875\ncpu: 418.29592700236566 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ValidateUnit/Typical",
+            "value": 3.7266779875858584,
+            "unit": "ns/iter",
+            "extra": "iterations: 38504185\ncpu: 3.6920459165672526 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ValidateUnit/MaxLength",
+            "value": 34.78175352483438,
+            "unit": "ns/iter",
+            "extra": "iterations: 3915886\ncpu: 34.44058305068125 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HistogramAggregation",
+            "value": 48.45731398638557,
+            "unit": "ns/iter",
+            "extra": "iterations: 3400000\ncpu: 42.54103794117648 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationZeroScale",
+            "value": 63.51149999178373,
+            "unit": "ns/iter",
+            "extra": "iterations: 2600000\ncpu: 56.43828884615386 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationOneScale",
+            "value": 74.45764541625977,
+            "unit": "ns/iter",
+            "extra": "iterations: 2000000\ncpu: 73.52373100000003 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationTwoScale",
+            "value": 74.31205950285259,
+            "unit": "ns/iter",
+            "extra": "iterations: 1900000\ncpu: 72.95930210526319 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationFourScale",
+            "value": 75.433003275018,
+            "unit": "ns/iter",
+            "extra": "iterations: 1900000\ncpu: 74.63020684210524 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationEightScale",
+            "value": 77.80815425672029,
+            "unit": "ns/iter",
+            "extra": "iterations: 1900000\ncpu: 76.82829052631577 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregationSixteenScale",
+            "value": 77.53924319618626,
+            "unit": "ns/iter",
+            "extra": "iterations: 1900000\ncpu: 76.67345789473683 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregate/160/threads:1",
+            "value": 89562.19919745425,
+            "unit": "ns/iter",
+            "extra": "iterations: 1605\ncpu: 89134.52647975074 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregate/160/threads:2",
+            "value": 150837.99426187604,
+            "unit": "ns/iter",
+            "extra": "iterations: 1490\ncpu: 94427.17181208062 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregate/160/threads:4",
+            "value": 153917.98996218454,
+            "unit": "ns/iter",
+            "extra": "iterations: 1484\ncpu: 94107.19474393541 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramAggregate/160/threads:8",
+            "value": 278762.9871264748,
+            "unit": "ns/iter",
+            "extra": "iterations: 1472\ncpu: 95691.49456521739 ns\nthreads: 8"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/20/threads:1",
+            "value": 1584.3238319142572,
+            "unit": "ns/iter",
+            "extra": "iterations: 87270\ncpu: 1575.2256789274652 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/20/threads:2",
+            "value": 2012.6725543818784,
+            "unit": "ns/iter",
+            "extra": "iterations: 86814\ncpu: 1601.7930748496763 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/20/threads:4",
+            "value": 2664.0184436405048,
+            "unit": "ns/iter",
+            "extra": "iterations: 84748\ncpu: 1628.5470807570678 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/20/threads:8",
+            "value": 5555.321952704508,
+            "unit": "ns/iter",
+            "extra": "iterations: 85744\ncpu: 1617.443039746221 ns\nthreads: 8"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/160/threads:1",
+            "value": 12051.68466867597,
+            "unit": "ns/iter",
+            "extra": "iterations: 12255\ncpu: 11273.311301509566 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/160/threads:2",
+            "value": 22255.220595951705,
+            "unit": "ns/iter",
+            "extra": "iterations: 12316\ncpu: 11223.511123741491 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/160/threads:4",
+            "value": 30524.47022510176,
+            "unit": "ns/iter",
+            "extra": "iterations: 11900\ncpu: 11365.459831932749 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/160/threads:8",
+            "value": 33171.70107590797,
+            "unit": "ns/iter",
+            "extra": "iterations: 11808\ncpu: 11790.526422764233 ns\nthreads: 8"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/640/threads:1",
+            "value": 45594.178677685086,
+            "unit": "ns/iter",
+            "extra": "iterations: 3091\ncpu: 44808.657715949616 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/640/threads:2",
+            "value": 89130.07442954232,
+            "unit": "ns/iter",
+            "extra": "iterations: 3148\ncpu: 44570.950762388915 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/640/threads:4",
+            "value": 101005.71294297409,
+            "unit": "ns/iter",
+            "extra": "iterations: 3148\ncpu: 45031.120393900834 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Base2ExponentialHistogramDownscale/640/threads:8",
+            "value": 146902.295259329,
+            "unit": "ns/iter",
+            "extra": "iterations: 3120\ncpu: 45530.007051281966 ns\nthreads: 8"
+          },
+          {
+            "name": "SharedBase2InstrumentFixture/Record/threads:1",
+            "value": 53.41776870460025,
+            "unit": "ns/iter",
+            "extra": "iterations: 2559920\ncpu: 53.40452865714551 ns\nthreads: 1"
+          },
+          {
+            "name": "SharedBase2InstrumentFixture/Record/threads:2",
+            "value": 118.92144599852149,
+            "unit": "ns/iter",
+            "extra": "iterations: 2613262\ncpu: 91.6522759677368 ns\nthreads: 2"
+          },
+          {
+            "name": "SharedBase2InstrumentFixture/Record/threads:4",
+            "value": 542.1256720453224,
+            "unit": "ns/iter",
+            "extra": "iterations: 357720\ncpu: 281.0650732416414 ns\nthreads: 4"
+          },
+          {
+            "name": "SharedBase2InstrumentFixture/Record/threads:8",
+            "value": 1336.3106571743854,
+            "unit": "ns/iter",
+            "extra": "iterations: 301688\ncpu: 388.4901189308158 ns\nthreads: 8"
+          },
+          {
+            "name": "BM_AttributseProcessorFilter",
+            "value": 185.92328104194604,
+            "unit": "ns/iter",
+            "extra": "iterations: 751054\ncpu: 183.07639131141042 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SumAggregation",
+            "value": 5598715.373447963,
+            "unit": "ns/iter",
+            "extra": "iterations: 28\ncpu: 5021969.785714286 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Disabled_ByThreads/threads:1",
+            "value": 2.3330010997092523,
+            "unit": "ns/iter",
+            "extra": "iterations: 54612647\ncpu: 2.3272175765441294 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Disabled_ByThreads/threads:2",
+            "value": 3.4903181755197643,
+            "unit": "ns/iter",
+            "extra": "iterations: 58546030\ncpu: 2.525043867193045 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Counter_Disabled_ByThreads/threads:4",
+            "value": 5.978584616033445,
+            "unit": "ns/iter",
+            "extra": "iterations: 51679332\ncpu: 2.5797924400416017 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Counter_Drop_ByThreads/threads:1",
+            "value": 2.561475497231087,
+            "unit": "ns/iter",
+            "extra": "iterations: 50933267\ncpu: 2.550242280747473 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Drop_ByThreads/threads:2",
+            "value": 5.291876409460657,
+            "unit": "ns/iter",
+            "extra": "iterations: 53690622\ncpu: 2.6556347959612023 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Counter_Drop_ByThreads/threads:4",
+            "value": 5.291648481614477,
+            "unit": "ns/iter",
+            "extra": "iterations: 52383708\ncpu: 2.702479862632101 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByThreads/threads:1",
+            "value": 426.74817411534843,
+            "unit": "ns/iter",
+            "extra": "iterations: 342432\ncpu: 420.2532590412109 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByThreads/threads:2",
+            "value": 675.4641572840338,
+            "unit": "ns/iter",
+            "extra": "iterations: 325672\ncpu: 435.69715234960336 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByThreads/threads:4",
+            "value": 1319.3101931392903,
+            "unit": "ns/iter",
+            "extra": "iterations: 319608\ncpu: 635.5846756026133 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByAttributes/0",
+            "value": 45.08084869677078,
+            "unit": "ns/iter",
+            "extra": "iterations: 3134627\ncpu: 45.07086903800679 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByAttributes/1",
+            "value": 165.58924852715262,
+            "unit": "ns/iter",
+            "extra": "iterations: 967092\ncpu: 164.44057442311603 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByAttributes/10",
+            "value": 1471.5737318775057,
+            "unit": "ns/iter",
+            "extra": "iterations: 93150\ncpu: 1440.4739881910884 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByAttributes/128",
+            "value": 22535.360902292243,
+            "unit": "ns/iter",
+            "extra": "iterations: 6996\ncpu: 22455.774156660988 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByCardinality/10",
+            "value": 442.2533087090847,
+            "unit": "ns/iter",
+            "extra": "iterations: 310992\ncpu: 440.13019949066205 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByCardinality/500",
+            "value": 459.07550277331774,
+            "unit": "ns/iter",
+            "extra": "iterations: 306640\ncpu: 457.34400926167444 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByCardinality/2000",
+            "value": 469.89805526506495,
+            "unit": "ns/iter",
+            "extra": "iterations: 292530\ncpu: 469.0927836461216 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Counter_Sum_ByCardinality/4000",
+            "value": 550.58108251305,
+            "unit": "ns/iter",
+            "extra": "iterations: 279802\ncpu: 515.8079177418309 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Disabled_ByThreads/threads:1",
+            "value": 2.820420364406611,
+            "unit": "ns/iter",
+            "extra": "iterations: 50509225\ncpu: 2.7763909068096013 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Disabled_ByThreads/threads:2",
+            "value": 3.5621214833878594,
+            "unit": "ns/iter",
+            "extra": "iterations: 51276184\ncpu: 2.7932557149728585 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Histogram_Disabled_ByThreads/threads:4",
+            "value": 7.5841528953719255,
+            "unit": "ns/iter",
+            "extra": "iterations: 50468964\ncpu: 3.5816436017985267 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Histogram_Drop_ByThreads/threads:1",
+            "value": 2.837297120713165,
+            "unit": "ns/iter",
+            "extra": "iterations: 50428778\ncpu: 2.8205934516200264 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Drop_ByThreads/threads:2",
+            "value": 3.5243140247338345,
+            "unit": "ns/iter",
+            "extra": "iterations: 49044028\ncpu: 2.785829153347686 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Histogram_Drop_ByThreads/threads:4",
+            "value": 6.778795015794367,
+            "unit": "ns/iter",
+            "extra": "iterations: 45103132\ncpu: 3.114512402375956 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByThreads/threads:1",
+            "value": 449.4026480719386,
+            "unit": "ns/iter",
+            "extra": "iterations: 330394\ncpu: 448.12221468912867 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByThreads/threads:2",
+            "value": 724.6732711791992,
+            "unit": "ns/iter",
+            "extra": "iterations: 200000\ncpu: 577.4219249999996 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByThreads/threads:4",
+            "value": 1467.7622724236526,
+            "unit": "ns/iter",
+            "extra": "iterations: 311448\ncpu: 484.1972528319342 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByAttributes/0",
+            "value": 55.53372248511919,
+            "unit": "ns/iter",
+            "extra": "iterations: 2679859\ncpu: 54.80135148901473 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByAttributes/1",
+            "value": 180.20676871177477,
+            "unit": "ns/iter",
+            "extra": "iterations: 788133\ncpu: 178.88255028021953 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByAttributes/10",
+            "value": 1731.1832800208263,
+            "unit": "ns/iter",
+            "extra": "iterations: 92808\ncpu: 1491.2418218257008 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByAttributes/128",
+            "value": 22514.45042966592,
+            "unit": "ns/iter",
+            "extra": "iterations: 6336\ncpu: 22273.640151515116 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByCardinality/10",
+            "value": 483.8437011197248,
+            "unit": "ns/iter",
+            "extra": "iterations: 301488\ncpu: 460.89486812078866 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByCardinality/500",
+            "value": 473.1807788020581,
+            "unit": "ns/iter",
+            "extra": "iterations: 290624\ncpu: 469.29389864567196 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Explicit_ByCardinality/2000",
+            "value": 491.3575188804981,
+            "unit": "ns/iter",
+            "extra": "iterations: 286440\ncpu: 486.8457233626579 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByThreads/threads:1",
+            "value": 455.14203962249866,
+            "unit": "ns/iter",
+            "extra": "iterations: 292101\ncpu: 452.4553835830774 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByThreads/threads:2",
+            "value": 805.190860095788,
+            "unit": "ns/iter",
+            "extra": "iterations: 228530\ncpu: 548.2871526714251 ns\nthreads: 2"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByThreads/threads:4",
+            "value": 1416.4753940693256,
+            "unit": "ns/iter",
+            "extra": "iterations: 212972\ncpu: 578.8101628383032 ns\nthreads: 4"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByAttributes/0",
+            "value": 77.65370093218505,
+            "unit": "ns/iter",
+            "extra": "iterations: 1718325\ncpu: 77.11774606084417 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByAttributes/1",
+            "value": 206.30702159898485,
+            "unit": "ns/iter",
+            "extra": "iterations: 670413\ncpu: 205.58960223026665 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByAttributes/10",
+            "value": 1531.59862671192,
+            "unit": "ns/iter",
+            "extra": "iterations: 89403\ncpu: 1528.4934733733828 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByAttributes/128",
+            "value": 22644.178283237685,
+            "unit": "ns/iter",
+            "extra": "iterations: 6188\ncpu: 22428.38623141566 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByCardinality/10",
+            "value": 500.068286227009,
+            "unit": "ns/iter",
+            "extra": "iterations: 301688\ncpu: 494.6448682082155 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByCardinality/500",
+            "value": 522.7664839056558,
+            "unit": "ns/iter",
+            "extra": "iterations: 263697\ncpu: 517.3917071487357 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_Record_Histogram_Base2Expo_ByCardinality/2000",
+            "value": 583.1196902608702,
+            "unit": "ns/iter",
+            "extra": "iterations: 236717\ncpu: 556.364316884717 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_MeasurementsTest",
+            "value": 4370728.492736816,
+            "unit": "ns/iter",
+            "extra": "iterations: 1000\ncpu: 40246.876 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_MeasurementsThreadsShareCounterTest",
+            "value": 4693337.397486841,
+            "unit": "ns/iter",
+            "extra": "iterations: 754\ncpu: 166694.20424403186 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_MeasurementsPerThreadCounterTest",
+            "value": 4289594.654859045,
+            "unit": "ns/iter",
+            "extra": "iterations: 831\ncpu: 168125.2238267148 ns\nthreads: 1"
           }
         ]
       }
