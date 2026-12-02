@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
+  string literals in generated semantic convention headers so headers with
+  multiline briefs compile cleanly
+  [#4819](https://github.com/open-telemetry/opentelemetry-cpp/pull/4819)
+
 * [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
