@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
+  span context's trace flags and remote state
+  [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
+
 * [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
