@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796321793895,
+  "lastUpdate": 1796321812045,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -885946,6 +885946,132 @@ window.BENCHMARK_DATA = {
             "value": 111.83892945655353,
             "unit": "us/iter",
             "extra": "iterations: 1249\ncpu: 110.9898422738191 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "dashpole@google.com",
+            "name": "David Ashpole",
+            "username": "dashpole"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b4aba29bbf3027d45501dd83dc5e08855f6e734a",
+          "message": "[SEMANTIC CONVENTIONS] Escape and normalize multiline metric.brief string literals (#4819)\n\nUpdate semantic_metrics-h.j2 to trim metric.brief, collapse whitespace\n(including newlines), and quote/escape the value via print_member_value so\ngenerated C++ headers never contain unescaped multiline string literals.\n\nRegenerate affected semantic convention headers (gen_ai_metrics.h,\nhw_metrics.h, k8s_metrics.h, mcp_metrics.h, openshift_metrics.h) with\nWeaver v0.28.0 against semantic-conventions v1.45.0, and add CMake and\nBazel compile tests covering all stable and incubating semconv headers.",
+          "timestamp": "2026-12-03T18:57:52+01:00",
+          "tree_id": "df039e78e51cee03440de1a51c539d74f84e952e",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/b4aba29bbf3027d45501dd83dc5e08855f6e734a"
+        },
+        "date": 1796321744828,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 9.960470212480706,
+            "unit": "ns/iter",
+            "extra": "iterations: 14051000\ncpu: 9.959322396982424 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 49.08020368041127,
+            "unit": "ns/iter",
+            "extra": "iterations: 2824000\ncpu: 49.07782507082153 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 325.4022847445164,
+            "unit": "ns/iter",
+            "extra": "iterations: 421000\ncpu: 325.37373396674593 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 1132144.9581580826,
+            "unit": "ns/iter",
+            "extra": "iterations: 632\ncpu: 214974.54588607594 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 1406.0198682346013,
+            "unit": "ns/iter",
+            "extra": "iterations: 101202\ncpu: 1417.2941839094892 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 1972.4355975070246,
+            "unit": "ns/iter",
+            "extra": "iterations: 70756\ncpu: 1973.6485951722366 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 1455.2507744807403,
+            "unit": "ns/iter",
+            "extra": "iterations: 90937\ncpu: 1472.3316801742303 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 2297.972196916415,
+            "unit": "ns/iter",
+            "extra": "iterations: 59775\ncpu: 2287.264475115121 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 17392.917274599567,
+            "unit": "ns/iter",
+            "extra": "iterations: 7907\ncpu: 17373.613380548682 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 1591.191283801741,
+            "unit": "ns/iter",
+            "extra": "iterations: 95280\ncpu: 1597.329911838645 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 4138.746223363266,
+            "unit": "ns/iter",
+            "extra": "iterations: 34422\ncpu: 3921.085439544345 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 35609.79356649916,
+            "unit": "ns/iter",
+            "extra": "iterations: 4446\ncpu: 33193.54138551176 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 1659.6827600472259,
+            "unit": "ns/iter",
+            "extra": "iterations: 80261\ncpu: 1668.6009643542934 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 4781.042532423176,
+            "unit": "ns/iter",
+            "extra": "iterations: 33775\ncpu: 4080.4828423374684 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 35361.24906596347,
+            "unit": "ns/iter",
+            "extra": "iterations: 4056\ncpu: 35297.96794871711 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 0.8048116868337509,
+            "unit": "us/iter",
+            "extra": "iterations: 173234\ncpu: 0.8039589226133442 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 58.11256474678756,
+            "unit": "us/iter",
+            "extra": "iterations: 2428\ncpu: 57.55029324546948 us\nthreads: 1"
           }
         ]
       }
