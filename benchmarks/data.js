@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796315127697,
+  "lastUpdate": 1796315142273,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -885490,6 +885490,132 @@ window.BENCHMARK_DATA = {
             "value": 62.067953633590484,
             "unit": "us/iter",
             "extra": "iterations: 2272\ncpu: 61.60366901408461 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lalit_fin@yahoo.com",
+            "name": "Lalit Kumar Bhasin",
+            "username": "lalitb"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a02560bc57534f060323c8505c8a4d5da4d4883b",
+          "message": "[EXPORTER] Reduce ETW span export allocations (#4761)\n\n* Reduce ETW span export allocations\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Fix ETW tracer formatting\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Preserve MessagePack span-end state and compose the TLD property view\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Reduce ETW span lifecycle and formatting overhead\n\nReuse bounded generated-field nodes for untracked TLD span export, co-allocate spans, and avoid unnecessary parent lookup and temporary values. Preserve timestamp bytes with fixed-width formatting and cover payload parity, reentrancy, parent selection, and timestamp edge cases.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Guard ETW field cache during thread teardown\n\nFall back to local properties after the thread-local cache is destroyed. Cover unfinished thread-local span destruction with a worker-thread regression, use C++11-compatible aligned byte storage, and document the generated-field overwrite invariant.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Replace ETW TLS fields with per-call inline storage\n\nKeep up to eleven owning generated entries in local storage, sort before each write, and preserve complete map semantics on overflow. Share span emission/status logic with the owned MessagePack and environment-property paths. Repair IDs against the effective generated-or-saved value, including custom field-name collisions. Cover payload parity, optional fields, reentrancy, overflow and thread exit, with CMake and Bazel registrations.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Restore private visibility of ETW tracer trace_id\n\nRemove the accidental public access label introduced during the inline-field refactor. Keep the implementation and benchmarked runtime paths unchanged.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCo-authored-by: Doug Barker <3782873+dbarker@users.noreply.github.com>\nCo-authored-by: Marc Alff <marc.alff@oracle.com>",
+          "timestamp": "2026-12-03T16:56:52+01:00",
+          "tree_id": "56bf1405136e636577c844db4e35c0ba7d90fb83",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/a02560bc57534f060323c8505c8a4d5da4d4883b"
+        },
+        "date": 1796315059699,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 15.945536365724061,
+            "unit": "ns/iter",
+            "extra": "iterations: 8338000\ncpu: 15.945568001918925 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 75.79861907793487,
+            "unit": "ns/iter",
+            "extra": "iterations: 1844000\ncpu: 75.79893872017354 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 577.5156380242383,
+            "unit": "ns/iter",
+            "extra": "iterations: 239000\ncpu: 577.5210794979077 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 2176173.657259644,
+            "unit": "ns/iter",
+            "extra": "iterations: 369\ncpu: 381299.4742547426 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 2177.497811297083,
+            "unit": "ns/iter",
+            "extra": "iterations: 61358\ncpu: 2230.22833208386 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 3273.9464972380606,
+            "unit": "ns/iter",
+            "extra": "iterations: 43988\ncpu: 3318.268914249434 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 2798.383210599602,
+            "unit": "ns/iter",
+            "extra": "iterations: 58071\ncpu: 2500.0073186269997 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 4088.056436684488,
+            "unit": "ns/iter",
+            "extra": "iterations: 33217\ncpu: 4134.328867748088 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 24843.014532812293,
+            "unit": "ns/iter",
+            "extra": "iterations: 4735\ncpu: 24841.746145721994 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2795.7378294578957,
+            "unit": "ns/iter",
+            "extra": "iterations: 49495\ncpu: 2851.3746843116855 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 7476.746499841456,
+            "unit": "ns/iter",
+            "extra": "iterations: 20456\ncpu: 7511.652864684717 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 74248.67392751848,
+            "unit": "ns/iter",
+            "extra": "iterations: 1841\ncpu: 74216.44052146036 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2697.2888943290945,
+            "unit": "ns/iter",
+            "extra": "iterations: 52945\ncpu: 2749.449598641479 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 9146.313226547927,
+            "unit": "ns/iter",
+            "extra": "iterations: 19701\ncpu: 7998.351200445874 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 76755.62071686519,
+            "unit": "ns/iter",
+            "extra": "iterations: 1887\ncpu: 76717.8473767914 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.7272287754916473,
+            "unit": "us/iter",
+            "extra": "iterations: 90462\ncpu: 1.7125923371139264 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 111.83892945655353,
+            "unit": "us/iter",
+            "extra": "iterations: 1249\ncpu: 110.9898422738191 us\nthreads: 1"
           }
         ]
       }
