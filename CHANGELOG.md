@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
+  span context's trace flags and remote state
+  [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
+
 * [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
   string literals in generated semantic convention headers so headers with
   multiline briefs compile cleanly
