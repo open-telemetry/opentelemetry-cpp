@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
+  back to 1.0 for positive ratios below 2^-56. These ratios now round like any
+  other, and a ratio rounding to a threshold of 2^56 drops every span
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
