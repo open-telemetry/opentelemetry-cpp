@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796394804588,
+  "lastUpdate": 1796394837139,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -887476,6 +887476,132 @@ window.BENCHMARK_DATA = {
             "value": 58.11256474678756,
             "unit": "us/iter",
             "extra": "iterations: 2428\ncpu: 57.55029324546948 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "104281681+Tyagiquamar@users.noreply.github.com",
+            "name": "Mohd Quamar Tyagi",
+            "username": "Tyagiquamar"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "8e8cf1ea01c8837936729c20a82f2318d5ed5699",
+          "message": "[EXPORTER] Populate Span.Link.flags in OtlpRecordable::AddLink (#4818)\n\nThe OTLP Span.Link.flags field carries the linked span context's W3C\ntrace flags in bits 0-7 and the is_remote state in bits 8-9, but\nOtlpRecordable::AddLink never set it, so the information was lost on\nexport.\n\nSet the field from SpanContext::trace_flags() and\nSpanContext::IsRemote(), matching the Span.flags handling in\nSetTraceFlags.",
+          "timestamp": "2026-12-04T15:05:37+01:00",
+          "tree_id": "cd7f7e81c0d1d13acda041446df026c026dfd126",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/8e8cf1ea01c8837936729c20a82f2318d5ed5699"
+        },
+        "date": 1796394754767,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 16.381857317156292,
+            "unit": "ns/iter",
+            "extra": "iterations: 8618000\ncpu: 16.38101195172894 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 76.93526773630722,
+            "unit": "ns/iter",
+            "extra": "iterations: 1822000\ncpu: 76.93081174533481 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 558.0911636352539,
+            "unit": "ns/iter",
+            "extra": "iterations: 250000\ncpu: 558.0673760000001 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 2172555.5635848134,
+            "unit": "ns/iter",
+            "extra": "iterations: 371\ncpu: 380543.01617250673 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 2222.483001132303,
+            "unit": "ns/iter",
+            "extra": "iterations: 59005\ncpu: 2275.6011354969805 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 3090.8531824229126,
+            "unit": "ns/iter",
+            "extra": "iterations: 45361\ncpu: 3104.0906726043518 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 2181.736309632178,
+            "unit": "ns/iter",
+            "extra": "iterations: 62115\ncpu: 2227.6055864124346 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 4130.728413560179,
+            "unit": "ns/iter",
+            "extra": "iterations: 33493\ncpu: 4154.535365598871 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 35368.01794060664,
+            "unit": "ns/iter",
+            "extra": "iterations: 3797\ncpu: 35070.193047144894 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2792.289384291053,
+            "unit": "ns/iter",
+            "extra": "iterations: 53533\ncpu: 2851.7893075307834 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 7365.042132824126,
+            "unit": "ns/iter",
+            "extra": "iterations: 19067\ncpu: 7413.850736875095 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 77533.5328902669,
+            "unit": "ns/iter",
+            "extra": "iterations: 2018\ncpu: 68841.53072348419 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2535.380063283559,
+            "unit": "ns/iter",
+            "extra": "iterations: 52268\ncpu: 2566.3017525057867 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 7521.928807870024,
+            "unit": "ns/iter",
+            "extra": "iterations: 17744\ncpu: 7564.994589719901 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 77553.80667010884,
+            "unit": "ns/iter",
+            "extra": "iterations: 2037\ncpu: 76742.77270495867 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.5358006634826606,
+            "unit": "us/iter",
+            "extra": "iterations: 91376\ncpu: 1.521125995885133 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 107.17896022471434,
+            "unit": "us/iter",
+            "extra": "iterations: 1349\ncpu: 106.9940637509267 us\nthreads: 1"
           }
         ]
       }
