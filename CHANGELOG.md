@@ -19,6 +19,15 @@ Increment the:
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
 
+* [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
+  string literals in generated semantic convention headers so headers with
+  multiline briefs compile cleanly
+  [#4819](https://github.com/open-telemetry/opentelemetry-cpp/pull/4819)
+
+* [EXPORTER] Reduce ETW span export allocations and timestamp formatting overhead
+  while preserving event payloads and timestamp representation.
+  [#4761](https://github.com/open-telemetry/opentelemetry-cpp/pull/4761)
+
 * [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
