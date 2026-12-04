@@ -15,6 +15,12 @@ Increment the:
 
 ## [Unreleased]
 
+* [METRICS SDK] Stop exporting stale async attribute sets with cumulative
+  temporality. Preserve reader-scoped callback behavior and overflow
+  contributions, and bound per-reader monotonic counter baseline storage by
+  the configured cardinality limit.
+  [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
+
 * [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
   string literals in generated semantic convention headers so headers with
   multiline briefs compile cleanly
