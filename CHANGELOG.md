@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Add `ComposableAnnotatingSampler`, which adds attributes to the spans
+  its delegate samples
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
