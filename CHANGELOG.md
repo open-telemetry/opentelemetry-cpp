@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Fail the request instead of calling `std::terminate` when the curl
+  HTTP client cannot create its background thread
+  [#4799](https://github.com/open-telemetry/opentelemetry-cpp/pull/4799)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
