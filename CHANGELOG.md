@@ -15,6 +15,22 @@ Increment the:
 
 ## [Unreleased]
 
+* [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
+  string literals in generated semantic convention headers so headers with
+  multiline briefs compile cleanly
+  [#4819](https://github.com/open-telemetry/opentelemetry-cpp/pull/4819)
+
+* [EXPORTER] Reduce ETW span export allocations and timestamp formatting overhead
+  while preserving event payloads and timestamp representation.
+  [#4761](https://github.com/open-telemetry/opentelemetry-cpp/pull/4761)
+
+* [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
+  libraries so they build with clang's `layering_check` feature
+  [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
+
+* [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
+  count, sum, min and max, which they otherwise turn into `inf` or `nan`
+
 * [SDK] Restore the check in `DoubleHistogram::Record` that drops NaN and +Inf
   measurements, so they no longer reach the histogram aggregations
 
