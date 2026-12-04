@@ -7,7 +7,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <initializer_list>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <utility>
@@ -135,7 +137,7 @@ public:
   }
 
   // Friendship is granted to this fixture and does not extend to the class TEST_F derives from
-  // it, so the two private things a case needs are read through these.
+  // it, so the private things a case needs are read through these.
   static std::uint64_t FlushCutoff(const OtlpHttpClient &otlp_client)
   {
     return otlp_client.start_session_counter_.load(std::memory_order_acquire);
@@ -144,6 +146,11 @@ public:
   static bool SnapshotSatisfied(OtlpHttpClient &otlp_client, std::uint64_t cutoff)
   {
     return otlp_client.allSessionsBeforeFinished(cutoff);
+  }
+
+  static std::mutex &WakerLock(OtlpHttpClient &otlp_client)
+  {
+    return otlp_client.session_waker_lock_;
   }
 
   // A non-zero request budget keeps the export asynchronous, so it returns while the session runs.
@@ -292,6 +299,46 @@ TEST_F(OtlpHttpExporterCustomClientTestPeer, ForceFlushReportsSuccessOnceTheSess
   sent.Finish(*pending);
 
   EXPECT_TRUE(otlp_client.ForceFlush(std::chrono::milliseconds{50}));
+}
+
+// With nothing left to wait for, the flush answers before it takes session_waker_lock_, so a
+// thread holding that lock does not hold the flush up. Nothing asserts until the flush thread is
+// joined, since returning with it still joinable would terminate the process.
+TEST_F(OtlpHttpExporterCustomClientTestPeer,
+       ForceFlushWithNothingInFlightDoesNotWaitForTheWakerLock)
+{
+  auto client         = http_client::HttpClientTestFactory::Create();
+  auto no_send_client = std::static_pointer_cast<http_client::nosend::HttpClient>(client);
+  auto session = std::static_pointer_cast<http_client::nosend::Session>(no_send_client->session_);
+
+  std::shared_ptr<opentelemetry::ext::http::client::EventHandler> pending;
+  EXPECT_CALL(*session, SendRequest)
+      .WillRepeatedly(
+          [&pending](std::shared_ptr<opentelemetry::ext::http::client::EventHandler> callback) {
+            pending = std::move(callback);
+          });
+
+  OtlpHttpClient otlp_client(MakeOtlpHttpClientOptions(std::chrono::seconds{30}), client);
+
+  ExportOneRequest(otlp_client);
+  ASSERT_NE(pending, nullptr);
+
+  http_client::nosend::Response sent;
+  sent.Finish(*pending);
+
+  std::unique_lock<std::mutex> held(WakerLock(otlp_client));
+  std::promise<bool> flushed;
+  std::future<bool> answer = flushed.get_future();
+  std::thread flusher([&otlp_client, &flushed] {
+    flushed.set_value(otlp_client.ForceFlush(std::chrono::milliseconds{50}));
+  });
+  const bool answered_while_held =
+      answer.wait_for(std::chrono::seconds{10}) == std::future_status::ready;
+  held.unlock();
+  flusher.join();
+
+  EXPECT_TRUE(answered_while_held) << "waited for session_waker_lock_ with nothing to wait for";
+  EXPECT_TRUE(answer.get());
 }
 
 // A later registration cannot satisfy a flush while a request in its snapshot is still running.

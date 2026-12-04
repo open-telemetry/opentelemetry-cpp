@@ -327,7 +327,8 @@ private:
   std::atomic<std::uint64_t> start_session_counter_;
 
   // For testing. Reaches start_session_counter_ and allSessionsBeforeFinished, so that the
-  // sequence a flush would take as its cutoff can be asked about without racing a real flush.
+  // sequence a flush would take as its cutoff can be asked about without racing a real flush, and
+  // session_waker_lock_, to show that a flush with nothing to wait for does not wait for it.
   friend class OtlpHttpExporterCustomClientTestPeer;
 };
 }  // namespace otlp

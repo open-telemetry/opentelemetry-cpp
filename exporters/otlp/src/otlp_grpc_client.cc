@@ -209,11 +209,14 @@ static sdk::common::ExportResult InternalDelegateAsyncExport(
     return true;
   };
 
+  // Raised before the call takes its sequence, so a flush whose cutoff is above that sequence
+  // also sees this increment. The flush's zero check depends on that order.
   ++async_data->running_requests;
   {
     std::lock_guard<std::mutex> lock{async_data->running_calls_lock};
-    // Counted inside the lock the flush predicate takes, so a ForceFlush cannot read a sequence
-    // that includes this call and then fail to find the call itself.
+    // Counted inside the lock the flush predicate scans under, so a ForceFlush cannot read a
+    // sequence that includes this call and then fail to find the call itself. The release pairs
+    // with the acquire load ForceFlush takes its cutoff with.
     call_data->sequence = async_data->start_request_counter.fetch_add(1, std::memory_order_release);
     async_data->running_calls.insert(
         std::static_pointer_cast<OtlpGrpcAsyncCallDataBase>(call_data));
@@ -231,9 +234,10 @@ static sdk::common::ExportResult InternalDelegateAsyncExport(
                    std::lock_guard<std::mutex> lock{async_data->running_calls_lock};
                    async_data->running_calls.erase(
                        std::static_pointer_cast<OtlpGrpcAsyncCallDataBase>(call_data));
-                   // Dropped under the same lock as the erase. ForceFlush answers from the
-                   // registry now, so releasing the lock first would leave a window where a
-                   // flush reports success and the next Export is still refused for capacity.
+                   // Dropped after the erase and under the same lock. A flush that reads zero
+                   // takes it to mean this call has left running_calls, which needs the first.
+                   // Releasing the lock first would leave a window where a flush reports success
+                   // and the next Export is still refused for capacity.
                    --async_data->running_requests;
                  }
 
@@ -750,13 +754,22 @@ namespace
 {
 /// Whether every call started before the given sequence has finished.
 ///
-/// A call started after the flush has a sequence at or above the given one, so it does not hold
-/// the answer back. Takes running_calls_lock. The check on the way into ForceFlush holds nothing
-/// else; the loop condition and the result hold session_waker_lock too, and that nesting, waker
-/// then calls, is the only one in this file. Nothing takes the two the other way round.
+/// A call started after the flush has a sequence at or above the given one, so it does not hold the
+/// answer back. \p sequence has to come from an acquire load of start_request_counter. With no call
+/// in flight the answer is then yes without taking a lock: running_requests is raised before a call
+/// takes its sequence, which is a release fetch_add, and lowered after the call leaves
+/// running_calls, so a zero read after the sequence covers every call below it. Otherwise takes
+/// running_calls_lock. The check on the way into ForceFlush holds nothing else; the loop condition
+/// and the result hold session_waker_lock too, and that nesting, waker then calls, is the only one
+/// in this file. Nothing takes the two the other way round.
 bool AllCallsBeforeFinished(const std::shared_ptr<OtlpGrpcClientAsyncData> &async_data,
                             std::uint64_t sequence) noexcept
 {
+  if (async_data->running_requests.load(std::memory_order_acquire) == 0)
+  {
+    return true;
+  }
+
   std::lock_guard<std::mutex> lock{async_data->running_calls_lock};
 
   for (const auto &call_data : async_data->running_calls)

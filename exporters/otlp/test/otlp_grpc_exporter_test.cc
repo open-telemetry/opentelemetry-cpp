@@ -466,6 +466,29 @@ TEST_F(OtlpGrpcExporterFlushTestPeer, ForceFlushDoesNotAcceptALaterRequestInPlac
   EXPECT_EQ(1u, mock_stub->DeferredCount());
 }
 
+// With nothing in flight, before the first request and after the last one is answered, a flush
+// has nothing to wait for and succeeds.
+TEST_F(OtlpGrpcExporterFlushTestPeer, ForceFlushWithNothingInFlightSucceeds)
+{
+  auto *mock_stub = new OtlpMockTraceServiceStub();
+  mock_stub->DeferCompletions();
+  std::unique_ptr<proto::collector::trace::v1::TraceService::StubInterface> stub_interface(
+      mock_stub);
+  auto exporter = GetExporter(stub_interface);
+  DrainDeferredCompletions drain{mock_stub};
+
+  EXPECT_TRUE(exporter->ForceFlush(std::chrono::milliseconds{50}));
+
+  auto recordable = exporter->MakeRecordable();
+  recordable->SetName("Test span");
+  nostd::span<std::unique_ptr<sdk::trace::Recordable>> batch(&recordable, 1);
+  exporter->Export(batch);
+  ASSERT_EQ(1u, mock_stub->DeferredCount());
+  mock_stub->CompleteAllDeferred();
+
+  EXPECT_TRUE(exporter->ForceFlush(std::chrono::milliseconds{50}));
+}
+
 }  // namespace
 
 // Create spans, let processor call Export()

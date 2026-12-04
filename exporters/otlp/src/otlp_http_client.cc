@@ -814,6 +814,17 @@ sdk::common::ExportResult OtlpHttpClient::Export(
 
 bool OtlpHttpClient::ForceFlush(std::chrono::microseconds timeout) noexcept
 {
+  // The sessions to wait for are the ones already started, so the sequence is read once and the
+  // predicate is about those. A request that starts after this point cannot satisfy the flush and
+  // cannot hold it back either.
+  const std::uint64_t wait_sequence = start_session_counter_.load(std::memory_order_acquire);
+
+  // Nothing to wait for, so session_waker_lock_ is not taken.
+  if (allSessionsBeforeFinished(wait_sequence))
+  {
+    return true;
+  }
+
   // ASAN will report chrono: runtime error: signed integer overflow: A + B cannot be represented
   //   in type 'long int' here. So we reset timeout to meet signed long int limit here.
   timeout = opentelemetry::common::DurationUtil::AdjustWaitForTimeout(
@@ -828,11 +839,6 @@ bool OtlpHttpClient::ForceFlush(std::chrono::microseconds timeout) noexcept
   {
     timeout_steady = (std::chrono::steady_clock::duration::max)();
   }
-
-  // The sessions to wait for are the ones already started, so the sequence is read once and the
-  // predicate is about those. A request that starts after this point cannot satisfy the flush and
-  // cannot hold it back either.
-  const std::uint64_t wait_sequence = start_session_counter_.load(std::memory_order_acquire);
 
   while (timeout_steady > std::chrono::steady_clock::duration::zero())
   {
