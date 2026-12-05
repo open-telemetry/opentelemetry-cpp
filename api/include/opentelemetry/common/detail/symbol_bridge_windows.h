@@ -42,10 +42,7 @@ inline
   {
     ::HMODULE module{nullptr};
     
-    ModuleLifetime()
-    {
-      ::GetModuleHandleExW(0x0, L"opentelemetry_api_symbol_bridge", &module);
-    }
+    ModuleLifetime() { ::GetModuleHandleExW(0x0, L"opentelemetry_api_symbol_bridge", &module); }
     ~ModuleLifetime()
     {
       if (module)
