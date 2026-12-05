@@ -4,6 +4,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "opentelemetry/sdk/common/env_variables.h"
 #include "opentelemetry/sdk/common/global_log_handler.h"
@@ -28,7 +29,7 @@ namespace
 {
 
 // Case-insensitive comparison of two ASCII strings
-static bool CaseInsensitiveAsciiEquals(const std::string &lhs, const std::string &rhs) noexcept
+static bool CaseInsensitiveAsciiEquals(std::string_view lhs, std::string_view rhs) noexcept
 {
   if (lhs.size() != rhs.size())
   {
