@@ -100,3 +100,15 @@ config_setting(
     name = "metrics_bound_instruments_preview_enabled",
     flag_values = {":with_metrics_bound_instruments_preview": "true"},
 )
+
+filegroup(
+    name = "semconv_stable_headers",
+    srcs = glob(["include/opentelemetry/semconv/*.h"]),
+    visibility = ["//api/test/semconv:__pkg__"],
+)
+
+filegroup(
+    name = "semconv_incubating_headers",
+    srcs = glob(["include/opentelemetry/semconv/incubating/*.h"]),
+    visibility = ["//api/test/semconv:__pkg__"],
+)

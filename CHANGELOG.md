@@ -18,6 +18,34 @@ Increment the:
 * [TEST] Replace `gtest_add_tests()` with `gtest_discover_tests()` to prevent
   false-positive test passes for tests compiled out by preprocessor conditionals.
   [#4341](https://github.com/open-telemetry/opentelemetry-cpp/issues/4341)
+
+* [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
+  span context's trace flags and remote state
+  [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
+
+* [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
+  string literals in generated semantic convention headers so headers with
+  multiline briefs compile cleanly
+  [#4819](https://github.com/open-telemetry/opentelemetry-cpp/pull/4819)
+
+* [EXPORTER] Reduce ETW span export allocations and timestamp formatting overhead
+  while preserving event payloads and timestamp representation.
+  [#4761](https://github.com/open-telemetry/opentelemetry-cpp/pull/4761)
+
+* [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
+  libraries so they build with clang's `layering_check` feature
+  [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
+
+* [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
+  count, sum, min and max, which they otherwise turn into `inf` or `nan`
+
+* [SDK] Restore the check in `DoubleHistogram::Record` that drops NaN and +Inf
+  measurements, so they no longer reach the histogram aggregations
+
+* [BUILD] Link `libatomic` on platforms that need it for 64-bit `std::atomic`
+  (32-bit powerpc and mips with GCC), so the curl HTTP client, the OTLP gRPC
+  client, and the trace, logs, and metrics libraries link successfully.
+  [#4773](https://github.com/open-telemetry/opentelemetry-cpp/issues/4773)
 * [SDK] Skip completely empty span links (invalid span context, no attributes
   and no trace state), so they no longer count against `link_count_limit`
   [#4772](https://github.com/open-telemetry/opentelemetry-cpp/pull/4772)
