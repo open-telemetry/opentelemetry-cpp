@@ -72,7 +72,9 @@ if(OTELCPP_BUILD_TESTING)
   gtest_discover_tests(etw_tracer_test TEST_PREFIX exporter.)
   gtest_discover_tests(etw_logger_test TEST_PREFIX exporter.)
   gtest_discover_tests(etw_properties_test TEST_PREFIX exporter.)
-  gtest_discover_tests(etw_tracer_test_enable_env_properties TEST_PREFIX exporter.with_env_properties.)
-  gtest_discover_tests(etw_logger_test_enable_env_properties TEST_PREFIX exporter.with_env_properties.)
+  gtest_discover_tests(etw_tracer_test_enable_env_properties
+                       TEST_PREFIX exporter.with_env_properties.)
+  gtest_discover_tests(etw_logger_test_enable_env_properties
+                       TEST_PREFIX exporter.with_env_properties.)
 
 endif() # OTELCPP_BUILD_TESTING

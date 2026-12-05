@@ -238,7 +238,10 @@ target_link_libraries(sampler_benchmark benchmark::benchmark
 
 ```
 
-**Note:** The project uses `gtest_discover_tests()` instead of `gtest_add_tests()` to ensure that tests compiled out by preprocessor conditionals are not registered in CTest. This prevents false-positive test passes for tests that were never actually run.
+**Note:** The project uses `gtest_discover_tests()` instead of
+`gtest_add_tests()` to ensure that tests compiled out by preprocessor
+conditionals are not registered in CTest. This prevents false-positive
+test passes for tests that were never actually run.
 
 This is how a `CMakeLists.txt` file will be written with the purpose of unit
 testing. After writing a unit test, navigate to the `CMakeLists.txt` file for
