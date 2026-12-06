@@ -692,9 +692,9 @@ static inline nostd::shared_ptr<metrics::ObservableInstrument> CreateAsyncDouble
  */
 static constexpr const char *kMetricHwHostHeatingMargin = "hw.host.heating_margin";
 static constexpr const char *descrMetricHwHostHeatingMargin =
-    "By how many degrees Celsius the temperature of the physical host can be increased, before reaching a warning threshold on one of the internal sensors.
-    ";
-    static constexpr const char *unitMetricHwHostHeatingMargin = "Cel";
+    "By how many degrees Celsius the temperature of the physical host can be increased, before "
+    "reaching a warning threshold on one of the internal sensors.";
+static constexpr const char *unitMetricHwHostHeatingMargin = "Cel";
 
 #if OPENTELEMETRY_ABI_VERSION_NO >= 2
 
@@ -736,9 +736,9 @@ CreateAsyncDoubleMetricHwHostHeatingMargin(metrics::Meter *meter)
  */
 static constexpr const char *kMetricHwHostPower = "hw.host.power";
 static constexpr const char *descrMetricHwHostPower =
-    "Instantaneous power consumed by the entire physical host in Watts (`hw.host.energy` is preferred).
-    ";
-    static constexpr const char *unitMetricHwHostPower = "W";
+    "Instantaneous power consumed by the entire physical host in Watts (`hw.host.energy` is "
+    "preferred).";
+static constexpr const char *unitMetricHwHostPower = "W";
 
 #if OPENTELEMETRY_ABI_VERSION_NO >= 2
 
