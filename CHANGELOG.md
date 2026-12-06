@@ -32,6 +32,10 @@ Increment the:
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
 
+* [API] `B3PropagatorMultiHeader` now injects `X-B3-Sampled` as `1` or `0`
+  from `IsSampled()`, instead of `3` or `2` when the random trace flag is set
+  [#4824](https://github.com/open-telemetry/opentelemetry-cpp/issues/4824)
+
 * [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
   count, sum, min and max, which they otherwise turn into `inf` or `nan`
 
