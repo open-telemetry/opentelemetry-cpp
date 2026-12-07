@@ -68,10 +68,10 @@ OPENTELEMETRY_DEPRECATED static constexpr const char *
     kMetricGenAiClientOperationTimePerOutputChunk = "gen_ai.client.operation.time_per_output_chunk";
 OPENTELEMETRY_DEPRECATED static constexpr const char
     *descrMetricGenAiClientOperationTimePerOutputChunk =
-        "Time per output chunk, recorded for each chunk received after the first one, measured as the time elapsed from the end of the previous chunk to the end of the current chunk.
-        ";
-    OPENTELEMETRY_DEPRECATED static constexpr const char
-        *unitMetricGenAiClientOperationTimePerOutputChunk = "s";
+        "Time per output chunk, recorded for each chunk received after the first one, measured as "
+        "the time elapsed from the end of the previous chunk to the end of the current chunk.";
+OPENTELEMETRY_DEPRECATED static constexpr const char
+    *unitMetricGenAiClientOperationTimePerOutputChunk = "s";
 
 OPENTELEMETRY_DEPRECATED static inline nostd::unique_ptr<metrics::Histogram<uint64_t>>
 CreateSyncInt64MetricGenAiClientOperationTimePerOutputChunk(metrics::Meter *meter)
