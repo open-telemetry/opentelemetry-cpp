@@ -32,6 +32,11 @@ Increment the:
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
 
+* [EXPORTER] OTLP/HTTP: append the `v1/<signal>` path to
+  `OTEL_EXPORTER_OTLP_ENDPOINT` without doubling a trailing slash, so
+  `http://host:4318/` sends traces to `http://host:4318/v1/traces`
+  [#4822](https://github.com/open-telemetry/opentelemetry-cpp/issues/4822)
+
 * [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
   count, sum, min and max, which they otherwise turn into `inf` or `nan`
 
