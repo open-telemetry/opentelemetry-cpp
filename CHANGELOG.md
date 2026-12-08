@@ -37,6 +37,11 @@ Increment the:
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
 
+* [EXPORTER] OTLP/HTTP: append the `v1/<signal>` path to
+  `OTEL_EXPORTER_OTLP_ENDPOINT` without doubling a trailing slash, so
+  `http://host:4318/` sends traces to `http://host:4318/v1/traces`
+  [#4822](https://github.com/open-telemetry/opentelemetry-cpp/issues/4822)
+
 * [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
   count, sum, min and max, which they otherwise turn into `inf` or `nan`
 
@@ -87,6 +92,18 @@ Increment the:
 * [SDK] Clamp `BatchLogRecordProcessor` max_export_batch_size to non-zero
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
+
+Important changes:
+
+* [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
+  [#4824](https://github.com/open-telemetry/opentelemetry-cpp/issues/4824)
+  * `B3PropagatorMultiHeader::Inject()` now sets `X-B3-Sampled` to `1` or `0`
+    from `IsSampled()`. Before, it used the low hex digit of the trace flags,
+    so with the random trace flag set (the SDK default) it sent `3` for
+    sampled and `2` for unsampled spans. Neither is a valid B3 value.
+  * Because this fix is in the header only API,
+    instrumented code must be compiled again using API headers
+    from opentelemetry-cpp 1.31.0 (or later), to see the benefits of this fix.
 
 ## [1.30.0] 2026-10-22
 
