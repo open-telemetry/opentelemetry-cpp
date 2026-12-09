@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `CircularBuffer::Add`, the queue of the batch span and log record
+  processors, now claims a slot before it stores the element, so producers no
+  longer wait for a producer that was descheduled in the middle of `Add`.
+  [#4795](https://github.com/open-telemetry/opentelemetry-cpp/pull/4795)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
