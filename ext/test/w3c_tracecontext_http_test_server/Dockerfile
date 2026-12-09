@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-FROM python:3.15.2@sha256:011aa1ec1331c5ebb4a68eb52c64fe5c8d086f3cd7c2b3ea059cf73e17a7a054
+FROM python:3.15.3@sha256:b6e4f7ec6301241793b5e3da6502585b88552e385752842ca427f198d69f43d2
 
 RUN pip install aiohttp
 RUN git clone https://github.com/w3c/trace-context
