@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [TEST] Replace `gtest_add_tests()` with `gtest_discover_tests()` to prevent
+  false-positive test passes for tests compiled out by preprocessor conditionals.
+  [#4341](https://github.com/open-telemetry/opentelemetry-cpp/issues/4341)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
@@ -47,7 +51,6 @@ Increment the:
   (32-bit powerpc and mips with GCC), so the curl HTTP client, the OTLP gRPC
   client, and the trace, logs, and metrics libraries link successfully.
   [#4773](https://github.com/open-telemetry/opentelemetry-cpp/issues/4773)
-
 * [SDK] Skip completely empty span links (invalid span context, no attributes
   and no trace state), so they no longer count against `link_count_limit`
   [#4772](https://github.com/open-telemetry/opentelemetry-cpp/pull/4772)
