@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796747828523,
+  "lastUpdate": 1796803795091,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -894796,6 +894796,132 @@ window.BENCHMARK_DATA = {
             "value": 120.75994749489071,
             "unit": "us/iter",
             "extra": "iterations: 1272\ncpu: 105.19689858490555 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "dc2ec0cba4066c5934b736f421d7780bd8165b41",
+          "message": "Update python Docker tag to v3.15.3 (#4828)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-09T08:42:55+01:00",
+          "tree_id": "3c4a7d09e59ad113a2b5c3077a3c9acacaa6ff0f",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/dc2ec0cba4066c5934b736f421d7780bd8165b41"
+        },
+        "date": 1796803746423,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 16.034219593884718,
+            "unit": "ns/iter",
+            "extra": "iterations: 8677000\ncpu: 16.03316342053705 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 75.61068184459552,
+            "unit": "ns/iter",
+            "extra": "iterations: 1878000\ncpu: 75.61005857294995 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 551.9072214762369,
+            "unit": "ns/iter",
+            "extra": "iterations: 255000\ncpu: 551.8576274509805 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 2227567.8999206037,
+            "unit": "ns/iter",
+            "extra": "iterations: 361\ncpu: 383220.9667590027 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 2083.2575718909543,
+            "unit": "ns/iter",
+            "extra": "iterations: 72449\ncpu: 2124.9559828292367 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 3394.582286077407,
+            "unit": "ns/iter",
+            "extra": "iterations: 40116\ncpu: 3428.5806162130903 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 2360.3005448290173,
+            "unit": "ns/iter",
+            "extra": "iterations: 54950\ncpu: 2339.482474977259 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 4098.152366033371,
+            "unit": "ns/iter",
+            "extra": "iterations: 37629\ncpu: 4122.09944457736 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 36855.17629996009,
+            "unit": "ns/iter",
+            "extra": "iterations: 3783\ncpu: 36574.64128998122 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2998.4557324688158,
+            "unit": "ns/iter",
+            "extra": "iterations: 45457\ncpu: 3026.416173526984 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 6903.214506649574,
+            "unit": "ns/iter",
+            "extra": "iterations: 20908\ncpu: 6927.1887315876065 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 71292.61682054716,
+            "unit": "ns/iter",
+            "extra": "iterations: 2139\ncpu: 71015.18186067893 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2970.453252671846,
+            "unit": "ns/iter",
+            "extra": "iterations: 47006\ncpu: 3024.6739565161233 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 7466.324894417345,
+            "unit": "ns/iter",
+            "extra": "iterations: 17267\ncpu: 7488.885909537605 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 82543.94208426536,
+            "unit": "ns/iter",
+            "extra": "iterations: 2127\ncpu: 71968.1739539255 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 2.0712817389853795,
+            "unit": "us/iter",
+            "extra": "iterations: 80614\ncpu: 1.6785356141613097 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 105.65538817316427,
+            "unit": "us/iter",
+            "extra": "iterations: 1346\ncpu: 105.31435958395241 us\nthreads: 1"
           }
         ]
       }
