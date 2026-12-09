@@ -15,6 +15,19 @@ Increment the:
 
 ## [Unreleased]
 
+* [API] Correct W3C Baggage encoding and decoding together: `Baggage::ToHeader`
+  percent-encodes spaces as `%20` instead of `+`, and `Baggage::FromHeader`
+  preserves literal `+` in keys and values instead of decoding it as a space.
+  Plus signs are emitted as `%2B`, preserving them when C++ forwards baggage.
+  Compatibility: spaces encoded as `+` by older C++ senders are now read as
+  literal plus signs, as they already are by conforming non-C++ receivers.
+  Older C++ readers already support `%20` and `%2B` from newer senders.
+  [#4765](https://github.com/open-telemetry/opentelemetry-cpp/pull/4765)
+
+* [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
+  span context's trace flags and remote state
+  [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
+
 * [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
   string literals in generated semantic convention headers so headers with
   multiline briefs compile cleanly
@@ -27,6 +40,11 @@ Increment the:
 * [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
   libraries so they build with clang's `layering_check` feature
   [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
+
+* [EXPORTER] OTLP/HTTP: append the `v1/<signal>` path to
+  `OTEL_EXPORTER_OTLP_ENDPOINT` without doubling a trailing slash, so
+  `http://host:4318/` sends traces to `http://host:4318/v1/traces`
+  [#4822](https://github.com/open-telemetry/opentelemetry-cpp/issues/4822)
 
 * [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
   count, sum, min and max, which they otherwise turn into `inf` or `nan`
@@ -79,14 +97,17 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
-* [API] Correct W3C Baggage encoding and decoding together: `Baggage::ToHeader`
-  percent-encodes spaces as `%20` instead of `+`, and `Baggage::FromHeader`
-  preserves literal `+` in keys and values instead of decoding it as a space.
-  Plus signs are emitted as `%2B`, preserving them when C++ forwards baggage.
-  Compatibility: spaces encoded as `+` by older C++ senders are now read as
-  literal plus signs, as they already are by conforming non-C++ receivers.
-  Older C++ readers already support `%20` and `%2B` from newer senders.
-  [#4765](https://github.com/open-telemetry/opentelemetry-cpp/pull/4765)
+Important changes:
+
+* [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
+  [#4824](https://github.com/open-telemetry/opentelemetry-cpp/issues/4824)
+  * `B3PropagatorMultiHeader::Inject()` now sets `X-B3-Sampled` to `1` or `0`
+    from `IsSampled()`. Before, it used the low hex digit of the trace flags,
+    so with the random trace flag set (the SDK default) it sent `3` for
+    sampled and `2` for unsampled spans. Neither is a valid B3 value.
+  * Because this fix is in the header only API,
+    instrumented code must be compiled again using API headers
+    from opentelemetry-cpp 1.31.0 (or later), to see the benefits of this fix.
 
 ## [1.30.0] 2026-10-22
 
