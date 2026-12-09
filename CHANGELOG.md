@@ -88,6 +88,10 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+* [EXPORTER] Prometheus exporter: merge metric families across scopes and drop
+  conflicting metric types
+  [#4736](https://github.com/open-telemetry/opentelemetry-cpp/pull/4736)
+
 Important changes:
 
 * [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
