@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Give each `MultiObserverResult` its own result for unregistered
+  instruments instead of a function-local static shared by all callbacks
+  [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
+
 * [EXPORTER] Prometheus exporter: export instrumentation scope schema URL and
   attributes as labels
   [#4735](https://github.com/open-telemetry/opentelemetry-cpp/pull/4735)
