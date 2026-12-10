@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Prometheus exporter: export instrumentation scope schema URL and
+  attributes as labels
+  [#4735](https://github.com/open-telemetry/opentelemetry-cpp/pull/4735)
+
 * [API] Correct W3C Baggage encoding and decoding together: `Baggage::ToHeader`
   percent-encodes spaces as `%20` instead of `+`, and `Baggage::FromHeader`
   preserves literal `+` in keys and values instead of decoding it as a space.
