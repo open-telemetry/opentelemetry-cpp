@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796933046757,
+  "lastUpdate": 1796933055438,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -900790,6 +900790,132 @@ window.BENCHMARK_DATA = {
             "value": 107.2227040549279,
             "unit": "us/iter",
             "extra": "iterations: 1369\ncpu: 106.94126880934975 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "abhinandans@microsoft.com",
+            "name": "Abhinandan Sharma",
+            "username": "abhinandan-codes"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "65f0f52b240a162652edb487d1b02dd78acf8df1",
+          "message": "[SDK] Make the default View a ViewRegistry member instead of a function-local static (#4829)\n\n* [SDK] Make the default View a ViewRegistry member instead of a function-local static\n\nViewRegistry::FindViews passed a function-local static View when no registered\nview matched. It allocates its DefaultAttributesProcessor on first use and is\nfreed only by static destructors after main returns, so leak checkers that\ncount outstanding allocations before exit report it.\n\nThe default View is now a ViewRegistry member and is released with the\nregistry. Metric storage keeps its own shared_ptr to the attributes processor\nand the default view has no aggregation config, so nothing refers to the view\nafter FindViews returns.\n\n* Add CHANGELOG entry",
+          "timestamp": "2026-12-10T20:35:47+01:00",
+          "tree_id": "d507d7adfa12f58c2601628f0319f44dfe5d33eb",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/65f0f52b240a162652edb487d1b02dd78acf8df1"
+        },
+        "date": 1796932962402,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 15.265213851228436,
+            "unit": "ns/iter",
+            "extra": "iterations: 8498000\ncpu: 15.265495881383854 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 75.2496899493115,
+            "unit": "ns/iter",
+            "extra": "iterations: 1853000\ncpu: 75.245259579061 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 522.4110588194832,
+            "unit": "ns/iter",
+            "extra": "iterations: 252000\ncpu: 522.321043650794 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 2155210.0527885905,
+            "unit": "ns/iter",
+            "extra": "iterations: 358\ncpu: 393802.67318435764 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 2460.6762586846585,
+            "unit": "ns/iter",
+            "extra": "iterations: 63474\ncpu: 2150.9327126066582 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 3052.5763065964516,
+            "unit": "ns/iter",
+            "extra": "iterations: 46315\ncpu: 3080.6076649035276 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 2569.333620034298,
+            "unit": "ns/iter",
+            "extra": "iterations: 57046\ncpu: 2602.0611962278917 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 3983.390108943448,
+            "unit": "ns/iter",
+            "extra": "iterations: 34799\ncpu: 4008.0871576773097 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 35746.6043732875,
+            "unit": "ns/iter",
+            "extra": "iterations: 4582\ncpu: 29740.251636838806 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2866.919736087478,
+            "unit": "ns/iter",
+            "extra": "iterations: 49610\ncpu: 2901.664261237819 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 6486.975956035768,
+            "unit": "ns/iter",
+            "extra": "iterations: 21008\ncpu: 6487.348391088461 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 54486.10675039944,
+            "unit": "ns/iter",
+            "extra": "iterations: 2748\ncpu: 52539.76491994123 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2916.306104556129,
+            "unit": "ns/iter",
+            "extra": "iterations: 47819\ncpu: 2947.9124824862142 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 7077.696759589527,
+            "unit": "ns/iter",
+            "extra": "iterations: 19781\ncpu: 7090.035235833778 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 63392.23262194787,
+            "unit": "ns/iter",
+            "extra": "iterations: 2313\ncpu: 59927.50021616886 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.40689044331609,
+            "unit": "us/iter",
+            "extra": "iterations: 99653\ncpu: 1.4017052472078138 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 92.54805526785053,
+            "unit": "us/iter",
+            "extra": "iterations: 1477\ncpu: 91.42424847664199 us\nthreads: 1"
           }
         ]
       }
