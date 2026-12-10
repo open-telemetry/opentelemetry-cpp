@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Make the default `View` a `ViewRegistry` member instead of a
+  function-local static, released with the registry
+  [#4829](https://github.com/open-telemetry/opentelemetry-cpp/pull/4829)
+
 * [EXPORTER] Prometheus exporter: export instrumentation scope schema URL and
   attributes as labels
   [#4735](https://github.com/open-telemetry/opentelemetry-cpp/pull/4735)
