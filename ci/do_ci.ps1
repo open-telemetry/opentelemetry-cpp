@@ -94,6 +94,7 @@ switch ($action) {
     if ($exit -ne 0) {
       exit $exit
     }
+    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\api\$BUILD_CONFIG"
     ctest -C $BUILD_CONFIG
     $exit = $LASTEXITCODE
     if ($exit -ne 0) {
@@ -114,7 +115,7 @@ switch ($action) {
     if ($exit -ne 0) {
       exit $exit
     }
-    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG"
+    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG", "$BUILD_DIR\api\$BUILD_CONFIG"
     ctest -C $BUILD_CONFIG
     $exit = $LASTEXITCODE
     if ($exit -ne 0) {
@@ -136,7 +137,7 @@ switch ($action) {
     if ($exit -ne 0) {
       exit $exit
     }
-    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG"
+    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG", "$BUILD_DIR\api\$BUILD_CONFIG"
     ctest -C $BUILD_CONFIG
     $exit = $LASTEXITCODE
     if ($exit -ne 0) {
@@ -323,7 +324,7 @@ switch ($action) {
     if ($exit -ne 0) {
       exit $exit
     }
-    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG", "$BUILD_DIR\$BUILD_CONFIG"
+    $env:PATH = FindAndMergeDllPath "$BUILD_DIR\ext\src\dll\$BUILD_CONFIG", "$BUILD_DIR\$BUILD_CONFIG", "$BUILD_DIR\api\$BUILD_CONFIG"
     ctest -C $BUILD_CONFIG
     $exit = $LASTEXITCODE
     if ($exit -ne 0) {
