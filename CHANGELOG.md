@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Fail the request instead of calling `std::terminate` when the curl
+  HTTP client cannot create its background thread
+  [#4799](https://github.com/open-telemetry/opentelemetry-cpp/pull/4799)
+
 * [SDK] Make the default `View` a `ViewRegistry` member instead of a
   function-local static, released with the registry
   [#4829](https://github.com/open-telemetry/opentelemetry-cpp/pull/4829)
