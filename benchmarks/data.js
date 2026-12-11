@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796978168934,
+  "lastUpdate": 1797026009395,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -902446,6 +902446,132 @@ window.BENCHMARK_DATA = {
             "value": 107.86290742085477,
             "unit": "us/iter",
             "extra": "iterations: 1364\ncpu: 107.80579985337243 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "abhinandans@microsoft.com",
+            "name": "Abhinandan Sharma",
+            "username": "abhinandan-codes"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "21cde1097f44a126efae7c8739f2cadff7485f7b",
+          "message": "[SDK] Give each MultiObserverResult its own result for unregistered instruments (#4830)\n\n* [SDK] Give each MultiObserverResult its own result for unregistered instruments\n\nMultiObserverResult::ForInstrumentDouble and ForInstrumentInt64 returned a\nfunction-local static ObserverResultT for instruments not registered with the\ncallback. It was constructed on the first call even for registered\ninstruments, freed only by static destructors after main returns, and shared\nby every callback in the process: callbacks of different MeterProviders hold\ndifferent ObservableRegistry locks, so they could write to it concurrently.\n\nEach MultiObserverResult now owns these results and creates them only when an\nunregistered instrument is observed, so the normal path does not allocate.\n\n* Add CHANGELOG entry\n\n* Re-run CI\n\nThe CMake test (with otlp-exporter) job aborted in func_otlp_grpc (double free in a TLS case), the known flake in #4489. That test exports traces only and does not use MultiObserverResult.\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCo-authored-by: Marc Alff <marc.alff@oracle.com>",
+          "timestamp": "2026-12-11T22:28:27+01:00",
+          "tree_id": "e73e84d527d26b068a27db5656001d5771f90896",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/21cde1097f44a126efae7c8739f2cadff7485f7b"
+        },
+        "date": 1797025961359,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 17.79399235481294,
+            "unit": "ns/iter",
+            "extra": "iterations: 7919000\ncpu: 17.792485288546533 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 91.35045862539138,
+            "unit": "ns/iter",
+            "extra": "iterations: 1537000\ncpu: 91.35199414443726 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 589.2841224996453,
+            "unit": "ns/iter",
+            "extra": "iterations: 234000\ncpu: 589.3128632478632 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 1787073.4346673845,
+            "unit": "ns/iter",
+            "extra": "iterations: 376\ncpu: 354115.8297872342 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 1273.3095090581419,
+            "unit": "ns/iter",
+            "extra": "iterations: 111934\ncpu: 1282.2474761913393 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 2171.7805264724116,
+            "unit": "ns/iter",
+            "extra": "iterations: 64780\ncpu: 2182.6383142946706 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 1479.4028171124003,
+            "unit": "ns/iter",
+            "extra": "iterations: 95160\ncpu: 1482.8961958805169 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 2863.80980879924,
+            "unit": "ns/iter",
+            "extra": "iterations: 47823\ncpu: 2859.116450243819 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 30466.086417810813,
+            "unit": "ns/iter",
+            "extra": "iterations: 5973\ncpu: 27331.815000835268 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 1717.7993307794375,
+            "unit": "ns/iter",
+            "extra": "iterations: 79757\ncpu: 1703.6505635868878 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 5452.672520432948,
+            "unit": "ns/iter",
+            "extra": "iterations: 26480\ncpu: 5420.37099697914 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 53323.33967089653,
+            "unit": "ns/iter",
+            "extra": "iterations: 2560\ncpu: 52964.067578125876 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 1987.5865433009378,
+            "unit": "ns/iter",
+            "extra": "iterations: 77390\ncpu: 1743.7036955678448 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 5443.031848483286,
+            "unit": "ns/iter",
+            "extra": "iterations: 25765\ncpu: 5414.506035317931 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 54566.78110276353,
+            "unit": "ns/iter",
+            "extra": "iterations: 2532\ncpu: 54424.41745655361 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.3317924054314407,
+            "unit": "us/iter",
+            "extra": "iterations: 107741\ncpu: 1.3173126293611497 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 89.90099026651447,
+            "unit": "us/iter",
+            "extra": "iterations: 1637\ncpu: 86.69103298717181 us\nthreads: 1"
           }
         ]
       }
