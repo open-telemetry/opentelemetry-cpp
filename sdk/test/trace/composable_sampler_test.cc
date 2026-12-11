@@ -22,6 +22,7 @@
 #include "opentelemetry/sdk/trace/sampler.h"
 #include "opentelemetry/sdk/trace/samplers/composable_always_off.h"
 #include "opentelemetry/sdk/trace/samplers/composable_always_on.h"
+#include "opentelemetry/sdk/trace/samplers/composable_annotating.h"
 #include "opentelemetry/sdk/trace/samplers/composable_parent_threshold.h"
 #include "opentelemetry/sdk/trace/samplers/composable_probability.h"
 #include "opentelemetry/sdk/trace/samplers/composable_rule_based.h"
@@ -43,6 +44,7 @@ namespace common    = opentelemetry::common;
 
 using opentelemetry::sdk::trace::ComposableAlwaysOffSampler;
 using opentelemetry::sdk::trace::ComposableAlwaysOnSampler;
+using opentelemetry::sdk::trace::ComposableAnnotatingSampler;
 using opentelemetry::sdk::trace::ComposableParentThresholdSampler;
 using opentelemetry::sdk::trace::ComposableProbabilitySampler;
 using opentelemetry::sdk::trace::ComposableRuleBasedSampler;
@@ -55,6 +57,7 @@ using opentelemetry::sdk::trace::PredicatedSampler;
 using opentelemetry::sdk::trace::RuleBasedPredicate;
 using opentelemetry::sdk::trace::RuleBasedPredicateOptions;
 using opentelemetry::sdk::trace::SamplingIntent;
+using opentelemetry::sdk::trace::SamplingIntentAttributes;
 
 namespace
 {
@@ -194,6 +197,7 @@ public:
     intent.attributes_provider = []() {
       opentelemetry::sdk::trace::SamplingIntentAttributes attrs;
       attrs["annotated"] = true;
+      attrs["delegate"]  = true;
       return attrs;
     };
     intent.trace_state_provider =
@@ -344,6 +348,11 @@ TEST(ComposableSampler, Descriptions)
 
   CompositeSampler composite(std::make_shared<ComposableAlwaysOnSampler>());
   EXPECT_EQ("CompositeSampler{ComposableAlwaysOnSampler}", std::string(composite.GetDescription()));
+
+  ComposableAnnotatingSampler annotating(std::make_shared<ComposableAlwaysOffSampler>(),
+                                         SamplingIntentAttributes{});
+  EXPECT_EQ("ComposableAnnotatingSampler{ComposableAlwaysOffSampler}",
+            std::string(annotating.GetDescription()));
 }
 
 TEST(ComposableSampler, IntentProvidersAreApplied)
@@ -358,6 +367,43 @@ TEST(ComposableSampler, IntentProvidersAreApplied)
   ASSERT_TRUE(result.trace_state->Get("p", p));
   EXPECT_EQ("1", p);
   EXPECT_EQ("th:0", OtOf(result));
+}
+
+TEST(ComposableSampler, AnnotatingMergesAttributesAndKeepsDelegateIntent)
+{
+  auto sampler = CompositeSamplerFactory::Create(std::make_shared<ComposableAnnotatingSampler>(
+      std::make_shared<AnnotatingSampler>(),
+      SamplingIntentAttributes{{"annotated", false}, {"rule", "checkout"}}));
+  opentelemetry::sdk::trace::SamplingResult result;
+  EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
+            Sample(*sampler, trace_api::SpanContext::GetInvalid(), MakeTraceId(0x00), &result));
+  ASSERT_NE(nullptr, result.attributes);
+  EXPECT_EQ(1u, result.attributes->count("delegate"));
+  EXPECT_EQ(1u, result.attributes->count("rule"));
+  // The configured value wins over the delegate's.
+  EXPECT_FALSE(opentelemetry::nostd::get<bool>(result.attributes->at("annotated")));
+  std::string p;
+  ASSERT_TRUE(result.trace_state->Get("p", p));
+  EXPECT_EQ("1", p);
+}
+
+TEST(ComposableSampler, AnnotatingKeepsDelegateDecision)
+{
+  auto kept = CompositeSamplerFactory::Create(std::make_shared<ComposableAnnotatingSampler>(
+      std::make_shared<ComposableProbabilitySampler>(0.5),
+      SamplingIntentAttributes{{"rule", "checkout"}}));
+  opentelemetry::sdk::trace::SamplingResult kept_result;
+  EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
+            Sample(*kept, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF), &kept_result));
+  ASSERT_NE(nullptr, kept_result.attributes);
+  EXPECT_EQ(1u, kept_result.attributes->count("rule"));
+  EXPECT_EQ("th:8", OtOf(kept_result));
+
+  auto dropped = CompositeSamplerFactory::Create(std::make_shared<ComposableAnnotatingSampler>(
+      std::make_shared<ComposableAlwaysOffSampler>(),
+      SamplingIntentAttributes{{"rule", "checkout"}}));
+  EXPECT_EQ(Decision::DROP,
+            Sample(*dropped, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF)));
 }
 
 TEST(ComposableSampler, PreservesOtherSubkeysAndIgnoresInvalidValues)
