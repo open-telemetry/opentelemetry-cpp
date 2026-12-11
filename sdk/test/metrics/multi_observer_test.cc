@@ -15,16 +15,19 @@
 #  include "opentelemetry/metrics/meter.h"
 #  include "opentelemetry/metrics/meter_provider.h"
 #  include "opentelemetry/metrics/multi_observer_result.h"
+#  include "opentelemetry/metrics/noop.h"
 #  include "opentelemetry/metrics/observer_result.h"
 #  include "opentelemetry/nostd/function_ref.h"
 #  include "opentelemetry/nostd/shared_ptr.h"
 #  include "opentelemetry/nostd/span.h"
+#  include "opentelemetry/nostd/string_view.h"
 #  include "opentelemetry/nostd/utility.h"
 #  include "opentelemetry/sdk/metrics/data/metric_data.h"
 #  include "opentelemetry/sdk/metrics/export/metric_producer.h"
 #  include "opentelemetry/sdk/metrics/instruments.h"
 #  include "opentelemetry/sdk/metrics/meter_provider.h"
 #  include "opentelemetry/sdk/metrics/metric_reader.h"
+#  include "opentelemetry/sdk/metrics/multi_observer_result.h"
 
 using namespace opentelemetry;
 using namespace opentelemetry::sdk::metrics;
@@ -211,6 +214,25 @@ TEST(MultiObserverTest, CallbackDeregisteredWhenInstrumentDestroyed)
   counter_owning = nullptr;
   metric_reader_ptr->Collect([&](ResourceMetrics &) { return true; });
   EXPECT_EQ(state.times_called, 1);
+}
+
+TEST(MultiObserverTest, UnregisteredInstrumentResultIsOwnedByMultiObserverResult)
+{
+  metrics::NoopObservableInstrument unregistered_instrument("unregistered", "", "");
+  MultiObserverResult first_result;
+  MultiObserverResult second_result;
+  metrics::MultiObserverResult &first  = first_result;
+  metrics::MultiObserverResult &second = second_result;
+
+  // The result for an unregistered instrument is reused by one MultiObserverResult and not
+  // shared with another.
+  auto &first_int64 = first.ForInstrument<int64_t>(&unregistered_instrument);
+  EXPECT_EQ(&first_int64, &first.ForInstrument<int64_t>(&unregistered_instrument));
+  EXPECT_NE(&first_int64, &second.ForInstrument<int64_t>(&unregistered_instrument));
+
+  auto &first_double = first.ForInstrument<double>(&unregistered_instrument);
+  EXPECT_EQ(&first_double, &first.ForInstrument<double>(&unregistered_instrument));
+  EXPECT_NE(&first_double, &second.ForInstrument<double>(&unregistered_instrument));
 }
 
 #endif
