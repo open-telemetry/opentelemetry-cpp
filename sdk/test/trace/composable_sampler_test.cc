@@ -389,7 +389,7 @@ TEST(ComposableSampler, ThresholdOmittedOverSizeLimit)
 
 TEST(ComposableSampler, InvalidRatioUsesDefault)
 {
-  for (double ratio : {2.0, -1.0, 1e-20})
+  for (double ratio : {2.0, -1.0})
   {
     ComposableProbabilitySampler sampler(ratio);
     EXPECT_EQ(std::string{sampler.GetDescription()}, "ComposableProbabilitySampler{1.000000}");
@@ -400,12 +400,17 @@ TEST(ComposableSampler, InvalidRatioUsesDefault)
             Sample(*invalid, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF)));
 }
 
-TEST(ComposableSampler, ZeroRatioIsValidAndDrops)
+TEST(ComposableSampler, ZeroOrTinyRatioDrops)
 {
-  ComposableProbabilitySampler sampler(0.0);
-  EXPECT_EQ(std::string{sampler.GetDescription()}, "ComposableProbabilitySampler{0.000000}");
-  auto zero = CompositeSamplerFactory::Create(std::make_shared<ComposableProbabilitySampler>(0.0));
-  EXPECT_EQ(Decision::DROP, Sample(*zero, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF)));
+  for (double ratio : {0.0, 1e-20})
+  {
+    ComposableProbabilitySampler sampler(ratio);
+    EXPECT_EQ(std::string{sampler.GetDescription()}, "ComposableProbabilitySampler{0.000000}");
+    auto composite =
+        CompositeSamplerFactory::Create(std::make_shared<ComposableProbabilitySampler>(ratio));
+    EXPECT_EQ(Decision::DROP,
+              Sample(*composite, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF)));
+  }
 }
 
 TEST(ComposableSampler, ProbabilityNanRatioUsesDefault)
