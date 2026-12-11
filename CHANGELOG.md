@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [BUILD] Enable baseline compiler warnings for default builds: `/W3` for
+  MSVC and `-Wall` for GCC, Clang, and AppleClang.
+  [#4835](https://github.com/open-telemetry/opentelemetry-cpp/pull/4835)
+
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
   [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
