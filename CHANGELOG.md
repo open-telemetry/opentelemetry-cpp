@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [BUILD] Enable baseline compiler warnings for default builds: `/W3` for
+  MSVC and `-Wall` for GCC, Clang, and AppleClang.
+  [#4835](https://github.com/open-telemetry/opentelemetry-cpp/pull/4835)
+
 * [SDK] Make the default `View` a `ViewRegistry` member instead of a
   function-local static, released with the registry
   [#4829](https://github.com/open-telemetry/opentelemetry-cpp/pull/4829)
