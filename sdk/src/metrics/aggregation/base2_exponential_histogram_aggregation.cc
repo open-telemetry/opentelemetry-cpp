@@ -493,9 +493,24 @@ static AdaptingCircularBufferCounter MergeBuckets(size_t max_buckets,
 std::unique_ptr<Aggregation> Base2ExponentialHistogramAggregation::Merge(
     const Aggregation &delta) const noexcept
 {
-  auto left  = nostd::get<Base2ExponentialHistogramPointData>(ToPoint());
-  auto right = nostd::get<Base2ExponentialHistogramPointData>(
-      (static_cast<const Base2ExponentialHistogramAggregation &>(delta).ToPoint()));
+  PointType left_point = ToPoint();
+  auto *left_ptr       = nostd::get_if<Base2ExponentialHistogramPointData>(&left_point);
+  if (left_ptr == nullptr)
+  {
+    OTEL_INTERNAL_LOG_ERROR("Base2ExponentialHistogramAggregation::Merge - Loss of type");
+    return std::make_unique<Base2ExponentialHistogramAggregation>();
+  }
+
+  PointType right_point = delta.ToPoint();
+  auto *right_ptr       = nostd::get_if<Base2ExponentialHistogramPointData>(&right_point);
+  if (right_ptr == nullptr)
+  {
+    OTEL_INTERNAL_LOG_ERROR("Base2ExponentialHistogramAggregation::Merge - Loss of type");
+    return std::make_unique<Base2ExponentialHistogramAggregation>(std::move(*left_ptr));
+  }
+
+  auto &left  = *left_ptr;
+  auto &right = *right_ptr;
 
   if (left.count_ == 0)
   {
@@ -547,16 +562,30 @@ std::unique_ptr<Aggregation> Base2ExponentialHistogramAggregation::Merge(
       MergeBuckets(BucketCapacity(result_value.max_buckets_), *low_res.negative_buckets_,
                    *high_res.negative_buckets_));
 
-  return std::unique_ptr<Base2ExponentialHistogramAggregation>{
-      new Base2ExponentialHistogramAggregation(std::move(result_value))};
+  return std::make_unique<Base2ExponentialHistogramAggregation>(std::move(result_value));
 }
 
 std::unique_ptr<Aggregation> Base2ExponentialHistogramAggregation::Diff(
     const Aggregation &next) const noexcept
 {
-  auto left  = nostd::get<Base2ExponentialHistogramPointData>(ToPoint());
-  auto right = nostd::get<Base2ExponentialHistogramPointData>(
-      (static_cast<const Base2ExponentialHistogramAggregation &>(next).ToPoint()));
+  PointType left_point = ToPoint();
+  auto *left_ptr       = nostd::get_if<Base2ExponentialHistogramPointData>(&left_point);
+  if (left_ptr == nullptr)
+  {
+    OTEL_INTERNAL_LOG_ERROR("Base2ExponentialHistogramAggregation::Diff - Loss of type");
+    return std::make_unique<Base2ExponentialHistogramAggregation>();
+  }
+
+  PointType right_point = next.ToPoint();
+  auto *right_ptr       = nostd::get_if<Base2ExponentialHistogramPointData>(&right_point);
+  if (right_ptr == nullptr)
+  {
+    OTEL_INTERNAL_LOG_ERROR("Base2ExponentialHistogramAggregation::Diff - Loss of type");
+    return std::make_unique<Base2ExponentialHistogramAggregation>(std::move(*left_ptr));
+  }
+
+  auto &left  = *left_ptr;
+  auto &right = *right_ptr;
 
   auto &low_res  = left.scale_ < right.scale_ ? left : right;
   auto &high_res = left.scale_ < right.scale_ ? right : left;
@@ -600,8 +629,7 @@ std::unique_ptr<Aggregation> Base2ExponentialHistogramAggregation::Diff(
     DiffBuckets(*left.negative_buckets_, *right.negative_buckets_, *result_value.negative_buckets_);
   }
 
-  return std::unique_ptr<Base2ExponentialHistogramAggregation>{
-      new Base2ExponentialHistogramAggregation(std::move(result_value))};
+  return std::make_unique<Base2ExponentialHistogramAggregation>(std::move(result_value));
 }
 
 PointType Base2ExponentialHistogramAggregation::ToPoint() const noexcept
