@@ -193,6 +193,15 @@ void OtlpRecordable::AddLink(const trace::SpanContext &span_context,
   link->set_span_id(reinterpret_cast<const char *>(span_context.span_id().Id().data()),
                     trace::SpanId::kSize);
   link->set_trace_state(span_context.trace_state()->ToHeader());
+
+  uint32_t link_flags = span_context.trace_flags().flags() &
+                        opentelemetry::proto::trace::v1::SPAN_FLAGS_TRACE_FLAGS_MASK;
+  link_flags |= opentelemetry::proto::trace::v1::SPAN_FLAGS_CONTEXT_HAS_IS_REMOTE_MASK;
+  if (span_context.IsRemote())
+  {
+    link_flags |= opentelemetry::proto::trace::v1::SPAN_FLAGS_CONTEXT_IS_REMOTE_MASK;
+  }
+  link->set_flags(link_flags);
   attributes.ForEachKeyValue([&](nostd::string_view key, common::AttributeValue value) noexcept {
     if (static_cast<std::uint32_t>(link->attributes_size()) >=
         span_limits_.link_attribute_count_limit)

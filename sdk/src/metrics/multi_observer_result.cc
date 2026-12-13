@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <ostream>
 #include <unordered_map>
 #include <utility>
@@ -102,13 +103,16 @@ void MultiObserverResult::StoreResults(opentelemetry::common::SystemTimestamp co
 opentelemetry::metrics::ObserverResultT<double> &MultiObserverResult::ForInstrumentDouble(
     const opentelemetry::metrics::ObservableInstrument *instrument)
 {
-  static opentelemetry::sdk::metrics::ObserverResultT<double> null_result;
   auto it = observer_results_.find(instrument);
   if (it == observer_results_.end())
   {
     OTEL_INTERNAL_LOG_ERROR("[MultiObserverResult::ForInstrumentDouble]"
                             << "The instrument is not registered on with callback");
-    return null_result;
+    if (!null_result_double_)
+    {
+      null_result_double_ = std::make_unique<ObserverResultT<double>>();
+    }
+    return *null_result_double_;
   }
   auto *inner = nostd::get_if<ObserverResultT<double>>(&it->second);
   if (inner == nullptr)
@@ -124,13 +128,16 @@ opentelemetry::metrics::ObserverResultT<double> &MultiObserverResult::ForInstrum
 opentelemetry::metrics::ObserverResultT<int64_t> &MultiObserverResult::ForInstrumentInt64(
     const opentelemetry::metrics::ObservableInstrument *instrument)
 {
-  static opentelemetry::sdk::metrics::ObserverResultT<int64_t> null_result;
   auto it = observer_results_.find(instrument);
   if (it == observer_results_.end())
   {
     OTEL_INTERNAL_LOG_ERROR("[MultiObserverResult::ForInstrumentInt64]"
                             << "The instrument is not registered on with callback");
-    return null_result;
+    if (!null_result_int64_)
+    {
+      null_result_int64_ = std::make_unique<ObserverResultT<int64_t>>();
+    }
+    return *null_result_int64_;
   }
 
   auto *inner = nostd::get_if<ObserverResultT<int64_t>>(&it->second);
