@@ -146,7 +146,7 @@ static constexpr const char *{{v_metric_name}} = "{{metric.metric_name}}";
     {% if metric is deprecated %}
 OPENTELEMETRY_DEPRECATED
     {% endif %}
-static constexpr const char *{{descr}} = "{{metric.brief}}";
+static constexpr const char *{{descr}} = {{metric.brief | default("", true) | trim | regex_replace("\\s+", " ") | print_member_value}};
     {% if metric is deprecated %}
 OPENTELEMETRY_DEPRECATED
     {% endif %}
