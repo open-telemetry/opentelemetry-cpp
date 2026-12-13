@@ -18,9 +18,9 @@ namespace trace
 /**
  * Controls how long a span is active.
  *
- * On creation of the Scope object, the given span is set to the currently
- * active span. On destruction, the given span is ended and the previously
- * active span will be the currently active span again.
+ * Creating a Scope makes the given span active. Destroying the Scope
+ * restores the previous context without explicitly calling Span::End().
+ * A span can remain open after it is no longer active.
  */
 class Scope final
 {
