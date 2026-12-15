@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797352678021,
+  "lastUpdate": 1797352699932,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -300246,6 +300246,336 @@ window.BENCHMARK_DATA = {
             "value": 0.37886478670175205,
             "unit": "ns/iter",
             "extra": "iterations: 414632020\ncpu: 0.3358961857311453 ns\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5c3c2424761168696f647c6578dab87783663689",
+          "message": "Update all [patches] (#4839)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-15T17:07:02+01:00",
+          "tree_id": "fd0b22959c3c4646998e596c01a19fa7268b1d82",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/5c3c2424761168696f647c6578dab87783663689"
+        },
+        "date": 1797352606652,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_CreateBaggageFromTenEntries",
+            "value": 3092.157289599737,
+            "unit": "ns/iter",
+            "extra": "iterations: 58228\ncpu: 2407.3794394449405 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ExtractBaggageHavingTenEntries",
+            "value": 0.2365268443824138,
+            "unit": "ns/iter",
+            "extra": "iterations: 730598945\ncpu: 0.1903121417729395 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CreateBaggageFrom180Entries",
+            "value": 65482.25662398309,
+            "unit": "ns/iter",
+            "extra": "iterations: 2469\ncpu: 53779.35803969218 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_ExtractBaggageWith180Entries",
+            "value": 0.25536042550497046,
+            "unit": "ns/iter",
+            "extra": "iterations: 808177509\ncpu: 0.2037663683610379 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SetValueBaggageWithTenEntries",
+            "value": 598.9360839034881,
+            "unit": "ns/iter",
+            "extra": "iterations: 308168\ncpu: 489.05420095532315 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SetValueBaggageWith180Entries",
+            "value": 15161.484679766463,
+            "unit": "ns/iter",
+            "extra": "iterations: 10438\ncpu: 12850.755221306761 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaggageToHeaderTenEntries",
+            "value": 1820.3258898079903,
+            "unit": "ns/iter",
+            "extra": "iterations: 93211\ncpu: 1510.8408556929983 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaggageToHeader180Entries",
+            "value": 39940.42472964976,
+            "unit": "ns/iter",
+            "extra": "iterations: 4555\ncpu: 29835.617124039523 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpinLockThrashing/1/process_time/real_time",
+            "value": 0.45756977128784687,
+            "unit": "ms/iter",
+            "extra": "iterations: 241\ncpu: 0.1265649958506224 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_SpinLockThrashing/2/process_time/real_time",
+            "value": 0.8598343018562563,
+            "unit": "ms/iter",
+            "extra": "iterations: 155\ncpu: 0.277488264516129 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_SpinLockThrashing/4/process_time/real_time",
+            "value": 1.6474190511201556,
+            "unit": "ms/iter",
+            "extra": "iterations: 76\ncpu: 0.8487330526315788 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ProcYieldSpinLockThrashing/1/process_time/real_time",
+            "value": 0.38830232442976376,
+            "unit": "ms/iter",
+            "extra": "iterations: 269\ncpu: 0.11694917843866173 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ProcYieldSpinLockThrashing/2/process_time/real_time",
+            "value": 1.0325956344604492,
+            "unit": "ms/iter",
+            "extra": "iterations: 100\ncpu: 0.3506847899999998 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ProcYieldSpinLockThrashing/4/process_time/real_time",
+            "value": 1.605382152632171,
+            "unit": "ms/iter",
+            "extra": "iterations: 102\ncpu: 1.69567712745098 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_NaiveSpinLockThrashing/1/process_time/real_time",
+            "value": 0.2057116889608704,
+            "unit": "ms/iter",
+            "extra": "iterations: 553\ncpu: 0.11159182097649183 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_NaiveSpinLockThrashing/2/process_time/real_time",
+            "value": 0.46929669758630177,
+            "unit": "ms/iter",
+            "extra": "iterations: 252\ncpu: 0.49553182936507933 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_NaiveSpinLockThrashing/4/process_time/real_time",
+            "value": 1.1948674332861806,
+            "unit": "ms/iter",
+            "extra": "iterations: 102\ncpu: 1.2739563137254888 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ThreadYieldSpinLockThrashing/1/process_time/real_time",
+            "value": 3.8289572741534257,
+            "unit": "ms/iter",
+            "extra": "iterations: 37\ncpu: 3.7140167567567577 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ThreadYieldSpinLockThrashing/2/process_time/real_time",
+            "value": 20.357915333339147,
+            "unit": "ms/iter",
+            "extra": "iterations: 7\ncpu: 19.718756142857153 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_ThreadYieldSpinLockThrashing/4/process_time/real_time",
+            "value": 184.87417697906494,
+            "unit": "ms/iter",
+            "extra": "iterations: 2\ncpu: 187.56422150000006 ms\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreation",
+            "value": 27.00907376455227,
+            "unit": "ns/iter",
+            "extra": "iterations: 5470592\ncpu: 25.576212227122767 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWithScope",
+            "value": 108.55613495246065,
+            "unit": "ns/iter",
+            "extra": "iterations: 1285602\ncpu: 108.12575276018552 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_NestedSpanCreationWithScope",
+            "value": 357.70527317485517,
+            "unit": "ns/iter",
+            "extra": "iterations: 395801\ncpu: 354.15553270456616 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWithManualSpanContextPropagation",
+            "value": 103.93023490905762,
+            "unit": "ns/iter",
+            "extra": "iterations: 1000000\ncpu: 103.06738699999995 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanCreationWitContextPropagation",
+            "value": 316.73692252643957,
+            "unit": "ns/iter",
+            "extra": "iterations: 431123\ncpu: 315.8033043934097 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextInject",
+            "value": 41.37427443951206,
+            "unit": "ns/iter",
+            "extra": "iterations: 3937822\ncpu: 36.014742159498326 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextInjectEmptyContext",
+            "value": 7.140929243087926,
+            "unit": "ns/iter",
+            "extra": "iterations: 23719595\ncpu: 6.044109690743032 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextInjectWithTraceState",
+            "value": 109.3248832946058,
+            "unit": "ns/iter",
+            "extra": "iterations: 1779901\ncpu: 79.57589776060583 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextExtract",
+            "value": 222.39213742091542,
+            "unit": "ns/iter",
+            "extra": "iterations: 714998\ncpu: 207.0651624200348 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextExtractEmptyContext",
+            "value": 10.272448822744103,
+            "unit": "ns/iter",
+            "extra": "iterations: 13706218\ncpu: 9.869368559583684 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_HttpTraceContextExtractWithTraceState",
+            "value": 402.6264465599701,
+            "unit": "ns/iter",
+            "extra": "iterations: 378520\ncpu: 375.34574130825285 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorInject",
+            "value": 36.05671510627591,
+            "unit": "ns/iter",
+            "extra": "iterations: 3896297\ncpu: 30.759956440692246 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorInjectEmptyContext",
+            "value": 5.66615814715695,
+            "unit": "ns/iter",
+            "extra": "iterations: 27771076\ncpu: 4.938836291399005 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorExtract",
+            "value": 177.7016299238103,
+            "unit": "ns/iter",
+            "extra": "iterations: 981975\ncpu: 153.67956108862273 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorExtractEmptyContext",
+            "value": 28.127759439741567,
+            "unit": "ns/iter",
+            "extra": "iterations: 4994144\ncpu: 27.278096306394065 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorMultiHeaderInject",
+            "value": 52.480597314018276,
+            "unit": "ns/iter",
+            "extra": "iterations: 3179649\ncpu: 46.05900556948267 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorMultiHeaderInjectEmptyContext",
+            "value": 5.58100707581979,
+            "unit": "ns/iter",
+            "extra": "iterations: 26988086\ncpu: 5.153168216523398 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorMultiHeaderExtract",
+            "value": 130.32301390592042,
+            "unit": "ns/iter",
+            "extra": "iterations: 1278598\ncpu: 123.69783778795225 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_B3PropagatorMultiHeaderExtractEmptyContext",
+            "value": 40.39847394536118,
+            "unit": "ns/iter",
+            "extra": "iterations: 4805567\ncpu: 29.448405359867053 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_JaegerPropagatorInject",
+            "value": 40.96213381994218,
+            "unit": "ns/iter",
+            "extra": "iterations: 3466074\ncpu: 36.87569826841549 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_JaegerPropagatorInjectEmptyContext",
+            "value": 6.976021132068737,
+            "unit": "ns/iter",
+            "extra": "iterations: 22590297\ncpu: 5.661093743034898 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_JaegerPropagatorExtract",
+            "value": 208.59903243756955,
+            "unit": "ns/iter",
+            "extra": "iterations: 813218\ncpu: 177.63536591664194 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_JaegerPropagatorExtractEmptyContext",
+            "value": 14.055849524882875,
+            "unit": "ns/iter",
+            "extra": "iterations: 11528788\ncpu: 13.117238603051774 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaggagePropagatorInject",
+            "value": 276.35770021939516,
+            "unit": "ns/iter",
+            "extra": "iterations: 571558\ncpu: 268.6336469789593 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_BaggagePropagatorExtract",
+            "value": 511.041806678887,
+            "unit": "ns/iter",
+            "extra": "iterations: 285220\ncpu: 466.04160998527357 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeTraceContextBaggageInject",
+            "value": 347.57327941521925,
+            "unit": "ns/iter",
+            "extra": "iterations: 466850\ncpu: 297.3976823390813 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_CompositeTraceContextBaggageExtract",
+            "value": 759.2192059697993,
+            "unit": "ns/iter",
+            "extra": "iterations: 182455\ncpu: 712.797292483077 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanIdDefaultConstructor",
+            "value": 0.48907253542950396,
+            "unit": "ns/iter",
+            "extra": "iterations: 462731077\ncpu: 0.2958641483247515 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanIdConstructor",
+            "value": 0.4524445878199999,
+            "unit": "ns/iter",
+            "extra": "iterations: 460558328\ncpu: 0.29725630105205697 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanIdToLowerBase16",
+            "value": 14.789815167342041,
+            "unit": "ns/iter",
+            "extra": "iterations: 18051591\ncpu: 7.846344236361216 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_SpanIdIsValid",
+            "value": 0.4578437442322105,
+            "unit": "ns/iter",
+            "extra": "iterations: 312350051\ncpu: 0.44374036615732776 ns\nthreads: 1"
           }
         ]
       }
