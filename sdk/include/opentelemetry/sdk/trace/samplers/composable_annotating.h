@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "opentelemetry/sdk/trace/samplers/composable_sampler.h"
 #include "opentelemetry/version.h"
@@ -22,15 +23,14 @@ namespace trace
  * configured attributes are merged into the delegate's attributes, taking
  * precedence on key conflicts.
  *
- * String and array attribute values are not copied: the data they reference
- * must outlive the sampler, and the sampler must outlive the SamplingIntents
- * it returns.
+ * The sampler copies the attribute values. It must outlive the
+ * SamplingIntents it returns.
  */
 class ComposableAnnotatingSampler : public ComposableSampler
 {
 public:
   ComposableAnnotatingSampler(std::shared_ptr<ComposableSampler> delegate,
-                              SamplingIntentAttributes attributes);
+                              const SamplingIntentAttributes &attributes);
 
   SamplingIntent GetSamplingIntent(
       const opentelemetry::trace::SpanContext &parent_context,
@@ -44,6 +44,7 @@ public:
 
 private:
   std::shared_ptr<ComposableSampler> delegate_;
+  std::vector<std::shared_ptr<void>> owned_values_;
   SamplingIntentAttributes attributes_;
   std::string description_;
 };

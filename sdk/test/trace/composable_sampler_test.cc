@@ -41,6 +41,7 @@
 
 namespace trace_api = opentelemetry::trace;
 namespace common    = opentelemetry::common;
+namespace nostd     = opentelemetry::nostd;
 
 using opentelemetry::sdk::trace::ComposableAlwaysOffSampler;
 using opentelemetry::sdk::trace::ComposableAlwaysOnSampler;
@@ -404,6 +405,31 @@ TEST(ComposableSampler, AnnotatingKeepsDelegateDecision)
       SamplingIntentAttributes{{"rule", "checkout"}}));
   EXPECT_EQ(Decision::DROP,
             Sample(*dropped, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF)));
+}
+
+TEST(ComposableSampler, AnnotatingCopiesAttributeValues)
+{
+  std::string value             = "checkout";
+  bool flags[]                  = {true, false};
+  std::string element           = "a";
+  nostd::string_view elements[] = {element};
+  auto sampler = CompositeSamplerFactory::Create(std::make_shared<ComposableAnnotatingSampler>(
+      std::make_shared<ComposableAlwaysOnSampler>(),
+      SamplingIntentAttributes{{"value", value},
+                               {"flags", nostd::span<const bool>(flags)},
+                               {"elements", nostd::span<const nostd::string_view>(elements)}}));
+  value[0]     = 'X';
+  flags[0]     = false;
+  element[0]   = 'X';
+  elements[0]  = "X";
+
+  opentelemetry::sdk::trace::SamplingResult result;
+  Sample(*sampler, trace_api::SpanContext::GetInvalid(), MakeTraceId(0xFF), &result);
+  ASSERT_NE(nullptr, result.attributes);
+  EXPECT_EQ("checkout", nostd::get<nostd::string_view>(result.attributes->at("value")));
+  EXPECT_TRUE(nostd::get<nostd::span<const bool>>(result.attributes->at("flags"))[0]);
+  EXPECT_EQ(
+      "a", nostd::get<nostd::span<const nostd::string_view>>(result.attributes->at("elements"))[0]);
 }
 
 TEST(ComposableSampler, PreservesOtherSubkeysAndIgnoresInvalidValues)
