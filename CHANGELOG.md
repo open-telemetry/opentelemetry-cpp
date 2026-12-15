@@ -15,6 +15,12 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `PeriodicExportingMetricReader::Shutdown(timeout)` stops an in-flight
+  collection once its budget is spent: the SDK's `MetricCollector` stops
+  between meters and observable callbacks, and the partial result is not
+  exported.
+  [#4746](https://github.com/open-telemetry/opentelemetry-cpp/issues/4746)
+
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
   [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
@@ -68,7 +74,6 @@ Increment the:
   (32-bit powerpc and mips with GCC), so the curl HTTP client, the OTLP gRPC
   client, and the trace, logs, and metrics libraries link successfully.
   [#4773](https://github.com/open-telemetry/opentelemetry-cpp/issues/4773)
-
 * [SDK] Skip completely empty span links (invalid span context, no attributes
   and no trace state), so they no longer count against `link_count_limit`
   [#4772](https://github.com/open-telemetry/opentelemetry-cpp/pull/4772)
