@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <memory>
 #include <unordered_map>
 
 #include "opentelemetry/metrics/async_instruments.h"
@@ -45,6 +46,9 @@ private:
       nostd::variant<nostd::monostate, ObserverResultT<double>, ObserverResultT<int64_t>>;
   std::unordered_map<const opentelemetry::metrics::ObservableInstrument *, ObserverResultDirect>
       observer_results_;
+  // Returned for instruments that are not registered with this callback. Created on first use.
+  std::unique_ptr<ObserverResultT<double>> null_result_double_;
+  std::unique_ptr<ObserverResultT<int64_t>> null_result_int64_;
 };
 }  // namespace metrics
 }  // namespace sdk
