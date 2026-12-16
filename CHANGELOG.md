@@ -17,7 +17,7 @@ Increment the:
 
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
-  [#3177](https://github.com/open-telemetry/opentelemetry-cpp/issues/3177)
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
 
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
