@@ -377,6 +377,7 @@ public:
 private:
   friend class HttpClientTestPeer;
 
+  void spawnBackgroundThreadLocked();
   void wakeupBackgroundThread();
   bool doAddSessions();
   bool doAbortSessions();

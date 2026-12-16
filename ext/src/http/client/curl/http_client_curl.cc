@@ -318,12 +318,12 @@ HttpClient::HttpClient(
 
 HttpClient::~HttpClient()
 {
-  is_shutdown_.store(true, std::memory_order_release);
   while (true)
   {
     std::unique_ptr<std::thread> background_thread;
     {
       std::lock_guard<std::mutex> lock_guard{background_thread_m_};
+      is_shutdown_.store(true, std::memory_order_release);
       background_thread.swap(background_thread_);
     }
 
@@ -469,12 +469,18 @@ bool HttpClient::InternalCancelAllSessions() noexcept
 bool HttpClient::MaybeSpawnBackgroundThread()
 {
   std::lock_guard<std::mutex> lock_guard{background_thread_m_};
-  if (background_thread_)
+  if (background_thread_ || is_shutdown_.load(std::memory_order_acquire))
   {
     return false;
   }
 
-  background_thread_.reset(new std::thread(
+  spawnBackgroundThreadLocked();
+  return true;
+}
+
+void HttpClient::spawnBackgroundThreadLocked()
+{
+  background_thread_ = std::make_unique<std::thread>(
       [](HttpClient *self) {
 #ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
         if (self->background_thread_instrumentation_ != nullptr)
@@ -649,7 +655,8 @@ bool HttpClient::MaybeSpawnBackgroundThread()
               }
 #endif /* ENABLE_THREAD_INSTRUMENTATION_PREVIEW */
 
-              if (self->background_thread_)
+              if (self->background_thread_ &&
+                  self->background_thread_->get_id() == std::this_thread::get_id())
               {
                 self->background_thread_->detach();
                 self->background_thread_.reset();
@@ -659,8 +666,7 @@ bool HttpClient::MaybeSpawnBackgroundThread()
           }
         }
       },
-      this));
-  return true;
+      this);
 }
 
 void HttpClient::ScheduleAddSession(uint64_t session_id)
@@ -716,19 +722,58 @@ void HttpClient::SetBackgroundWaitFor(std::chrono::milliseconds ms)
 
 void HttpClient::WaitBackgroundThreadExit()
 {
-  is_shutdown_.store(true, std::memory_order_release);
-  std::unique_ptr<std::thread> background_thread;
+  bool owner = false;
+  while (true)
   {
-    std::lock_guard<std::mutex> lock_guard{background_thread_m_};
-    background_thread.swap(background_thread_);
-  }
+    std::unique_ptr<std::thread> background_thread;
+    {
+      std::lock_guard<std::mutex> lock_guard{background_thread_m_};
+      if (!owner)
+      {
+        if (!is_shutdown_.exchange(true, std::memory_order_acq_rel))
+        {
+          owner = true;
+        }
+      }
 
-  if (background_thread && background_thread->joinable())
-  {
-    wakeupBackgroundThread();
-    background_thread->join();
+      if (owner)
+      {
+        background_thread.swap(background_thread_);
+        if (!background_thread)
+        {
+          bool has_pending = false;
+          {
+            std::lock_guard<std::recursive_mutex> session_lock{session_ids_m_};
+            has_pending =
+                !pending_to_add_session_ids_.empty() || !pending_to_abort_sessions_.empty() ||
+                !pending_to_remove_session_handles_.empty() || !pending_to_remove_sessions_.empty();
+          }
+          if (!has_pending)
+          {
+            is_shutdown_.store(false, std::memory_order_release);
+            break;
+          }
+          // Any prior background thread has already exited and been joined. Spawn a single
+          // drain thread while keeping is_shutdown_ set so concurrent senders cannot start a
+          // second IO thread, and immediately take ownership of it to join below.
+          spawnBackgroundThreadLocked();
+          background_thread.swap(background_thread_);
+        }
+      }
+    }
+
+    if (!owner)
+    {
+      std::this_thread::yield();
+      continue;
+    }
+
+    if (background_thread && background_thread->joinable())
+    {
+      wakeupBackgroundThread();
+      background_thread->join();
+    }
   }
-  is_shutdown_.store(false, std::memory_order_release);
 }
 
 void HttpClient::wakeupBackgroundThread()

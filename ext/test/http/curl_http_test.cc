@@ -42,6 +42,7 @@
 #include "opentelemetry/ext/http/server/http_server.h"
 #include "opentelemetry/nostd/function_ref.h"
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/common/thread_instrumentation.h"
 #include "opentelemetry/version.h"
 
 constexpr int HTTP_PORT{19000};
@@ -65,6 +66,18 @@ class HttpClientTestPeer
 {
 public:
   static void ResetMultiHandle(HttpClient &client) { client.resetMultiHandle(); }
+
+  static bool HasBackgroundThread(HttpClient &client)
+  {
+    std::lock_guard<std::mutex> lock(client.background_thread_m_);
+    return client.background_thread_ != nullptr;
+  }
+
+  static bool HasPendingAddSession(HttpClient &client)
+  {
+    std::lock_guard<std::recursive_mutex> lock(client.session_ids_m_);
+    return !client.pending_to_add_session_ids_.empty();
+  }
 };
 
 class HttpOperationTestPeer
@@ -1724,5 +1737,329 @@ TEST_F(BasicCurlHttpTests, GzipIncompressibleData)
       << "a body the compression step had already overwritten was sent anyway";
 }
 #endif  // ENABLE_OTLP_COMPRESSION_PREVIEW
+
+#ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+class CountingGatedThreadInstrumentation : public opentelemetry::sdk::common::ThreadInstrumentation
+{
+public:
+  void OnStart() override
+  {
+    started_count_.fetch_add(1, std::memory_order_acq_rel);
+    const int current = active_count_.fetch_add(1, std::memory_order_acq_rel) + 1;
+    int prev          = max_concurrent_count_.load(std::memory_order_acquire);
+    while (current > prev &&
+           !max_concurrent_count_.compare_exchange_weak(prev, current, std::memory_order_acq_rel))
+    {
+    }
+  }
+
+  void OnEnd() override
+  {
+    if (gate_on_end_.load(std::memory_order_acquire))
+    {
+      std::unique_lock<std::mutex> lock(m_);
+      if (!on_end_entered_)
+      {
+        on_end_entered_ = true;
+        cv_.notify_all();
+        cv_.wait(lock, [this]() { return on_end_released_; });
+      }
+    }
+    ended_count_.fetch_add(1, std::memory_order_acq_rel);
+    active_count_.fetch_sub(1, std::memory_order_acq_rel);
+  }
+
+  void AfterWait() override
+  {
+    if (!gate_after_wait_.load(std::memory_order_acquire))
+    {
+      return;
+    }
+    std::unique_lock<std::mutex> lock(m_);
+    if (!after_wait_entered_)
+    {
+      after_wait_entered_ = true;
+      cv_.notify_all();
+      cv_.wait(lock, [this]() { return after_wait_released_; });
+    }
+  }
+
+  bool WaitForAfterWait(std::chrono::milliseconds timeout)
+  {
+    std::unique_lock<std::mutex> lock(m_);
+    return cv_.wait_for(lock, timeout, [this]() { return after_wait_entered_; });
+  }
+
+  void ReleaseAfterWait()
+  {
+    std::lock_guard<std::mutex> lock(m_);
+    after_wait_released_ = true;
+    cv_.notify_all();
+  }
+
+  bool WaitForOnEnd(std::chrono::milliseconds timeout)
+  {
+    std::unique_lock<std::mutex> lock(m_);
+    return cv_.wait_for(lock, timeout, [this]() { return on_end_entered_; });
+  }
+
+  void ReleaseOnEnd()
+  {
+    std::lock_guard<std::mutex> lock(m_);
+    on_end_released_ = true;
+    cv_.notify_all();
+  }
+
+  std::atomic<int> started_count_{0};
+  std::atomic<int> ended_count_{0};
+  std::atomic<int> active_count_{0};
+  std::atomic<int> max_concurrent_count_{0};
+  std::atomic<bool> gate_after_wait_{false};
+  std::atomic<bool> gate_on_end_{false};
+
+private:
+  std::mutex m_;
+  std::condition_variable cv_;
+  bool after_wait_entered_{false};
+  bool after_wait_released_{false};
+  bool on_end_entered_{false};
+  bool on_end_released_{false};
+};
+
+static bool WaitUntil(const std::function<bool()> &predicate, std::chrono::milliseconds timeout)
+{
+  const auto deadline = std::chrono::steady_clock::now() + timeout;
+  while (std::chrono::steady_clock::now() < deadline)
+  {
+    if (predicate())
+    {
+      return true;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+  return predicate();
+}
+
+// Regression test for #4665: a concurrent SendRequest during WaitBackgroundThreadExit must not
+// spawn a second background IO thread or race with HttpClient teardown.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitPreventsSecondThreadOnConcurrentSend)
+{
+  received_requests_.clear();
+  auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
+  instrumentation->gate_after_wait_.store(true, std::memory_order_release);
+
+  {
+    curl::HttpClient http_client(instrumentation);
+    ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+    ASSERT_TRUE(instrumentation->WaitForAfterWait(std::chrono::seconds(5)));
+
+    std::thread waiter([&http_client]() { http_client.WaitBackgroundThreadExit(); });
+    ASSERT_TRUE(WaitUntil(
+        [&http_client]() {
+          return !http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client);
+        },
+        std::chrono::seconds(5)));
+
+    auto session = http_client.CreateSession("https://192.0.2.0:19000/get/");
+    auto request = session->CreateRequest();
+    request->SetMethod(http_client::Method::Get);
+    request->SetUri("get/");
+    request->SetTimeoutMs(std::chrono::milliseconds(256));
+    auto handler = std::make_shared<GetEventHandler>();
+    session->SendRequest(handler);
+
+    instrumentation->ReleaseAfterWait();
+    waiter.join();
+
+    EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
+    EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+    EXPECT_EQ(instrumentation->started_count_.load(std::memory_order_acquire),
+              instrumentation->ended_count_.load(std::memory_order_acquire));
+
+    session->FinishSession();
+    http_client.FinishAllSessions();
+  }
+
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+}
+
+// Regression test for #4665: a live HTTP request sent during WaitBackgroundThreadExit must still
+// complete cleanly, leave zero background threads running on return, and allow client reuse.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitDrainsConcurrentLiveRequestAndAllowsReuse)
+{
+  received_requests_.clear();
+  auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
+  instrumentation->gate_after_wait_.store(true, std::memory_order_release);
+
+  curl::HttpClient http_client(instrumentation);
+  ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+  ASSERT_TRUE(instrumentation->WaitForAfterWait(std::chrono::seconds(5)));
+
+  std::thread waiter([&http_client]() { http_client.WaitBackgroundThreadExit(); });
+  ASSERT_TRUE(WaitUntil(
+      [&http_client]() {
+        return !http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client);
+      },
+      std::chrono::seconds(5)));
+
+  auto session = http_client.CreateSession("http://127.0.0.1:19000");
+  auto request = session->CreateRequest();
+  request->SetMethod(http_client::Method::Get);
+  request->SetUri("get/");
+  auto handler = std::make_shared<GetEventHandler>();
+  session->SendRequest(handler);
+
+  instrumentation->ReleaseAfterWait();
+  waiter.join();
+
+  EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+  EXPECT_EQ(instrumentation->started_count_.load(std::memory_order_acquire),
+            instrumentation->ended_count_.load(std::memory_order_acquire));
+
+  session->FinishSession();
+  EXPECT_TRUE(handler->is_called_.load(std::memory_order_acquire));
+  EXPECT_TRUE(handler->got_response_.load(std::memory_order_acquire));
+
+  // Verify the HttpClient remains reusable after WaitBackgroundThreadExit().
+  auto session2 = http_client.CreateSession("http://127.0.0.1:19000");
+  auto request2 = session2->CreateRequest();
+  request2->SetMethod(http_client::Method::Get);
+  request2->SetUri("get/");
+  auto handler2 = std::make_shared<GetEventHandler>();
+  session2->SendRequest(handler2);
+  session2->FinishSession();
+  EXPECT_TRUE(handler2->is_called_.load(std::memory_order_acquire));
+  EXPECT_TRUE(handler2->got_response_.load(std::memory_order_acquire));
+
+  http_client.WaitBackgroundThreadExit();
+  EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+}
+
+// Regression test for #4665: a request queued while the background thread is already inside OnEnd()
+// (after its final pending-queue check) must not be orphaned when WaitBackgroundThreadExit returns.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitDrainsSessionQueuedDuringOnEnd)
+{
+  received_requests_.clear();
+  auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
+  instrumentation->gate_on_end_.store(true, std::memory_order_release);
+
+  curl::HttpClient http_client(instrumentation);
+  http_client.SetBackgroundWaitFor(std::chrono::milliseconds(0));
+  ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+  ASSERT_TRUE(instrumentation->WaitForOnEnd(std::chrono::seconds(5)));
+
+  auto session = http_client.CreateSession("http://127.0.0.1:19000");
+  auto request = session->CreateRequest();
+  request->SetMethod(http_client::Method::Get);
+  request->SetUri("get/");
+  auto handler = std::make_shared<GetEventHandler>();
+
+  // SendRequest queues session_id into pending_to_add_session_ids_ immediately, then blocks
+  // on background_thread_m_ which the exiting thread holds during OnEnd().
+  std::thread sender([&session, &handler]() { session->SendRequest(handler); });
+  ASSERT_TRUE(WaitUntil(
+      [&http_client]() {
+        return http_client::curl::HttpClientTestPeer::HasPendingAddSession(http_client);
+      },
+      std::chrono::seconds(5)));
+
+  std::thread waiter([&http_client]() { http_client.WaitBackgroundThreadExit(); });
+  instrumentation->ReleaseOnEnd();
+
+  sender.join();
+  waiter.join();
+
+  EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+
+  session->FinishSession();
+  EXPECT_TRUE(handler->is_called_.load(std::memory_order_acquire));
+  EXPECT_TRUE(handler->got_response_.load(std::memory_order_acquire));
+}
+#endif  // ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+
+// Multi-threaded stress test (runs in all builds, with or without ThreadInstrumentation):
+// concurrent senders and concurrent WaitBackgroundThreadExit() callers must not race, deadlock,
+// spawn concurrent background IO threads, or orphan requests.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentSendAndWaitStress)
+{
+  received_requests_.clear();
+#ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+  auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
+  curl::HttpClient http_client(instrumentation);
+#else
+  curl::HttpClient http_client;
+#endif
+  http_client.SetBackgroundWaitFor(std::chrono::milliseconds(5));
+
+  constexpr int kSenderThreads     = 4;
+  constexpr int kRequestsPerSender = 6;
+  constexpr int kWaiterThreads     = 2;
+  constexpr int kWaitsPerWaiter    = 6;
+
+  std::vector<std::shared_ptr<http_client::Session>> all_sessions(kSenderThreads *
+                                                                  kRequestsPerSender);
+  std::vector<std::shared_ptr<GetEventHandler>> all_handlers(kSenderThreads * kRequestsPerSender);
+
+  std::vector<std::thread> senders;
+  senders.reserve(kSenderThreads);
+  for (int t = 0; t < kSenderThreads; ++t)
+  {
+    senders.emplace_back([&, t]() {
+      for (int i = 0; i < kRequestsPerSender; ++i)
+      {
+        const int idx = t * kRequestsPerSender + i;
+        auto session  = http_client.CreateSession("http://127.0.0.1:19000");
+        auto request  = session->CreateRequest();
+        request->SetMethod(http_client::Method::Get);
+        request->SetUri("get/");
+        auto handler      = std::make_shared<GetEventHandler>();
+        all_sessions[idx] = session;
+        all_handlers[idx] = handler;
+        session->SendRequest(handler);
+      }
+    });
+  }
+
+  std::vector<std::thread> waiters;
+  waiters.reserve(kWaiterThreads);
+  for (int w = 0; w < kWaiterThreads; ++w)
+  {
+    waiters.emplace_back([&]() {
+      for (int i = 0; i < kWaitsPerWaiter; ++i)
+      {
+        http_client.WaitBackgroundThreadExit();
+      }
+    });
+  }
+
+  for (auto &t : senders)
+  {
+    t.join();
+  }
+  for (auto &w : waiters)
+  {
+    w.join();
+  }
+
+  for (size_t i = 0; i < all_sessions.size(); ++i)
+  {
+    ASSERT_TRUE(all_sessions[i] != nullptr);
+    all_sessions[i]->FinishSession();
+    EXPECT_TRUE(all_handlers[i]->is_called_.load(std::memory_order_acquire));
+    EXPECT_TRUE(all_handlers[i]->got_response_.load(std::memory_order_acquire));
+  }
+
+  http_client.WaitBackgroundThreadExit();
+
+#ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+  EXPECT_LE(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+  EXPECT_EQ(instrumentation->started_count_.load(std::memory_order_acquire),
+            instrumentation->ended_count_.load(std::memory_order_acquire));
+#endif
+}
 
 }  // namespace
