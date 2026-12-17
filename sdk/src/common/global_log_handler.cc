@@ -5,7 +5,6 @@
 
 #include <atomic>
 #include <iostream>
-#include <memory>
 #include <new>
 
 OPENTELEMETRY_BEGIN_NAMESPACE

@@ -5,9 +5,9 @@
 #include <cstddef>  // IWYU pragma: keep
 #include <cstdlib>
 #include <new>
+#include <string>
 
 #include "opentelemetry/common/macros.h"
-#include "opentelemetry/nostd/shared_ptr.h"
 #include "opentelemetry/sdk/common/global_log_handler.h"
 
 #if OPENTELEMETRY_HAVE_EXCEPTIONS
