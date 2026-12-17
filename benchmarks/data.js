@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797499008491,
+  "lastUpdate": 1797499042280,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -911170,6 +911170,132 @@ window.BENCHMARK_DATA = {
             "value": 64.23703658538052,
             "unit": "us/iter",
             "extra": "iterations: 2232\ncpu: 63.85648790322572 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Tom.Tan@microsoft.com",
+            "name": "Tom Tan",
+            "username": "ThomsonTan"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1ce0343d55291a117f43ee1e7494a78e0ee65c9c",
+          "message": "[API] Fix crash when logging an EventId without a name (#4842)\n\n* [API] Fix crash when logging an EventId without a name\n\nFixes #3177\n\n## Changes\n\n`EventId(int64_t)` leaves `name_` as `nullptr`, and\n`LogRecordSetterTrait<EventId>::Set` passed `arg.name_.get()` directly\nto `nostd::string_view(const char *)`, calling `strlen(nullptr)`.\n\n- Guard `arg.name_` in\n  `api/include/opentelemetry/logs/logger_type_traits.h` and pass `\"\"` to\n  `LogRecord::SetEventId` when no name is set. Keeping the event name\n  empty preserves ordinary log record semantics per the OTel Logs Data\n  Model and matches `GetEventName()` in `sdk/src/logs/logger.cc`. This\n  applies in both ABI v1 and ABI v2 as a crash fix under the ABI policy.\n- Add `Logger.UnnamedEventIdLeavesEventNameEmpty` in\n  `api/test/logs/logger_test.cc` using `EnablementAwareTestLogger` so\n  ABI v2 severity filtering does not skip the setter, covering\n  `EventId(int64_t)`, `Logger::Log(Severity, int64_t, ...)`, and named\n  `EventId`.\n- Validated with `bash ci/do_ci.sh cmake.c++17.test` (passed, 1239/1239\n  tests), `bash ci/do_ci.sh cmake.test` (passed, 1345/1345 tests), and\n  MSVC C++17 maintainer-mode `logs_api_logger_test` in ABI v1 (9/9\n  passed), ABI v2 (17/17 passed), and `OTELCPP_WITH_STL=CXX17` (9/9\n  passed).\n\nFor significant contributions please make sure you have completed the following items:\n\n* [x] `CHANGELOG.md` updated for non-trivial changes\n* [x] Unit tests have been added\n* [x] Changes in public API reviewed\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n* Reference #4842 in CHANGELOG.md\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>",
+          "timestamp": "2026-12-17T09:54:46+01:00",
+          "tree_id": "8180dcaca68d1b09f97ec6cc24b97c5886101dcb",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/1ce0343d55291a117f43ee1e7494a78e0ee65c9c"
+        },
+        "date": 1797498958621,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 13.372163578772657,
+            "unit": "ns/iter",
+            "extra": "iterations: 10481000\ncpu: 13.368594218108958 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 49.90436540183608,
+            "unit": "ns/iter",
+            "extra": "iterations: 2770000\ncpu: 49.90112851985558 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 292.89722442626953,
+            "unit": "ns/iter",
+            "extra": "iterations: 496000\ncpu: 292.87244758064526 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 1591604.5093949223,
+            "unit": "ns/iter",
+            "extra": "iterations: 462\ncpu: 301855.6082251083 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 1770.1601137523553,
+            "unit": "ns/iter",
+            "extra": "iterations: 88582\ncpu: 1753.7640378406313 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 2284.2193279003695,
+            "unit": "ns/iter",
+            "extra": "iterations: 58964\ncpu: 2316.7173868801297 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 1775.8511233199315,
+            "unit": "ns/iter",
+            "extra": "iterations: 74747\ncpu: 1791.2542175603835 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 2973.3982398874673,
+            "unit": "ns/iter",
+            "extra": "iterations: 48371\ncpu: 2816.500299766368 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 14972.438683064678,
+            "unit": "ns/iter",
+            "extra": "iterations: 10187\ncpu: 14932.153038183957 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2058.1693839111936,
+            "unit": "ns/iter",
+            "extra": "iterations: 72548\ncpu: 2072.8810580582676 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 4800.026659860078,
+            "unit": "ns/iter",
+            "extra": "iterations: 29758\ncpu: 4796.475636803963 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 41261.9216028577,
+            "unit": "ns/iter",
+            "extra": "iterations: 3736\ncpu: 37249.05620985342 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2148.9894317624603,
+            "unit": "ns/iter",
+            "extra": "iterations: 64965\ncpu: 2170.372323558769 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 4933.134578089668,
+            "unit": "ns/iter",
+            "extra": "iterations: 27446\ncpu: 4976.4867375940485 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 42706.05505563658,
+            "unit": "ns/iter",
+            "extra": "iterations: 3233\ncpu: 42669.05041756912 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.196997964505454,
+            "unit": "us/iter",
+            "extra": "iterations: 127252\ncpu: 1.0690397400433778 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 78.1192219178058,
+            "unit": "us/iter",
+            "extra": "iterations: 1804\ncpu: 76.74591796008859 us\nthreads: 1"
           }
         ]
       }
