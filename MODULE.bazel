@@ -3,7 +3,7 @@
 
 module(
     name = "opentelemetry-cpp",
-    version = "1.31.0-dev",
+    version = "1.31.0",
     repo_name = "io_opentelemetry_cpp",
 )
 
