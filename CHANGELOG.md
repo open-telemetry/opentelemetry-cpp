@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Keep the default internal log handler in static storage instead of a heap
+  allocation that is released only after `main` returns
+  [#4844](https://github.com/open-telemetry/opentelemetry-cpp/pull/4844)
+
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
   [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)

@@ -63,4 +63,11 @@ if(NOT (WIN32 AND BUILD_SHARED_LIBS))
     provider_initialization_test ${GTEST_BOTH_LIBRARIES} opentelemetry_trace
     opentelemetry_logs opentelemetry_metrics)
   gtest_add_tests(TARGET provider_initialization_test TEST_PREFIX common.)
+
+  add_executable(global_log_handle_default_allocation_test
+                 global_log_handle_default_allocation_test.cc)
+  target_link_libraries(global_log_handle_default_allocation_test
+                        ${GTEST_BOTH_LIBRARIES} opentelemetry_common)
+  gtest_add_tests(TARGET global_log_handle_default_allocation_test TEST_PREFIX
+                  common.)
 endif()

@@ -5,6 +5,8 @@
 
 #include <atomic>
 #include <iostream>
+#include <memory>
+#include <new>
 
 OPENTELEMETRY_BEGIN_NAMESPACE
 namespace sdk
@@ -16,12 +18,26 @@ namespace internal_log
 
 namespace
 {
+// The default handler is built in static storage and never destroyed, so it is not a heap
+// allocation, and a handler pointer that a caller still holds stays valid during static
+// destruction.
+DefaultLogHandler &GetDefaultLogHandler() noexcept
+{
+  alignas(DefaultLogHandler) static unsigned char storage[sizeof(DefaultLogHandler)];
+  static DefaultLogHandler *handler = new (storage) DefaultLogHandler();
+  return *handler;
+}
+
 struct GlobalLogHandlerData
 {
   nostd::shared_ptr<LogHandler> handler;
   std::atomic<LogLevel> log_level{LogLevel::Warning};
 
-  GlobalLogHandlerData() : handler(nostd::shared_ptr<LogHandler>(new DefaultLogHandler)) {}
+  // An empty owner makes `handler` point to the default handler without owning it, so no
+  // reference count is allocated.
+  GlobalLogHandlerData()
+      : handler(std::shared_ptr<LogHandler>(std::shared_ptr<LogHandler>(), &GetDefaultLogHandler()))
+  {}
   ~GlobalLogHandlerData() { is_singleton_destroyed = true; }
 
   GlobalLogHandlerData(const GlobalLogHandlerData &) = delete;

@@ -189,6 +189,20 @@ cc_test(
 )
 
 cc_test(
+    name = "global_log_handle_default_allocation_test",
+    srcs = ["global_log_handle_default_allocation_test.cc"],
+    # Preserve the test's new/delete overrides; libc malloc/free are still checked.
+    env = {"VALGRIND_OPTS": "--soname-synonyms=somalloc=nouserintercepts"},
+    tags = ["test"],
+    deps = [
+        "//api",
+        "//sdk:headers",
+        "//sdk/src/common:global_log_handler",
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+cc_test(
     name = "global_log_handle_singleton_lifetime_test",
     srcs = [
         "global_log_handle_singleton_lifetime_test.cc",
