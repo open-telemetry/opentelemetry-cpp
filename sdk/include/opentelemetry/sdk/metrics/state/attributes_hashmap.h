@@ -11,6 +11,7 @@
 #include <utility>
 
 #include "opentelemetry/nostd/function_ref.h"
+#include "opentelemetry/nostd/variant.h"
 #include "opentelemetry/sdk/common/attribute_utils.h"
 #include "opentelemetry/sdk/common/attributemap_hash.h"
 #include "opentelemetry/sdk/metrics/aggregation/aggregation.h"
@@ -133,7 +134,7 @@ public:
     }
     else if (IsOverflowAttributes(attributes))
     {
-      hash_map_[GetOverflowAttributes()] = std::move(aggr);
+      hash_map_[GetOrCreateOverflowAttributes()] = std::move(aggr);
     }
     else
     {
@@ -150,7 +151,7 @@ public:
     }
     else if (IsOverflowAttributes(attributes))
     {
-      hash_map_[GetOverflowAttributes()] = std::move(aggr);
+      hash_map_[GetOrCreateOverflowAttributes()] = std::move(aggr);
     }
     else
     {
@@ -187,6 +188,19 @@ public:
 private:
   std::unordered_map<MetricAttributes, std::unique_ptr<Aggregation>, CustomHash> hash_map_;
   size_t attributes_limit_;
+  // Key of the overflow entry, created with the entry instead of using the
+  // GetOverflowAttributes() static, so no memory outlives the hash map.
+  std::unique_ptr<MetricAttributes> overflow_attributes_;
+
+  const MetricAttributes &GetOrCreateOverflowAttributes()
+  {
+    if (overflow_attributes_ == nullptr)
+    {
+      overflow_attributes_ = std::make_unique<MetricAttributes>(
+          MetricAttributes{{kAttributesLimitOverflowKey, kAttributesLimitOverflowValue}});
+    }
+    return *overflow_attributes_;
+  }
 
   Aggregation *GetOrSetOveflowAttributes(
       nostd::function_ref<std::unique_ptr<Aggregation>()> aggregation_callback)
@@ -197,13 +211,14 @@ private:
 
   Aggregation *GetOrSetOveflowAttributes(std::unique_ptr<Aggregation> agg)
   {
-    auto it = hash_map_.find(GetOverflowAttributes());
+    const MetricAttributes &overflow_attributes = GetOrCreateOverflowAttributes();
+    auto it                                     = hash_map_.find(overflow_attributes);
     if (it != hash_map_.end())
     {
       return it->second.get();
     }
 
-    auto result = hash_map_.emplace(GetOverflowAttributes(), std::move(agg));
+    auto result = hash_map_.emplace(overflow_attributes, std::move(agg));
     return result.first->second.get();
   }
 
@@ -211,13 +226,20 @@ private:
   {
     // If the incoming attributes are exactly the overflow sentinel, route
     // directly to the overflow entry.
-    if (attributes == GetOverflowAttributes())
+    if (attributes.size() == 1)
     {
-      return true;
+      const auto &attribute = *attributes.begin();
+      if (attribute.first == kAttributesLimitOverflowKey &&
+          nostd::holds_alternative<bool>(attribute.second) &&
+          nostd::get<bool>(attribute.second) == kAttributesLimitOverflowValue)
+      {
+        return true;
+      }
     }
     // The configured limit applies to distinct non-overflow attribute sets.
     // The overflow point is an additional reserved entry.
-    const bool has_overflow        = (hash_map_.find(GetOverflowAttributes()) != hash_map_.end());
+    const bool has_overflow =
+        overflow_attributes_ != nullptr && hash_map_.find(*overflow_attributes_) != hash_map_.end();
     const size_t non_overflow_size = hash_map_.size() - (has_overflow ? 1 : 0);
     return non_overflow_size >= attributes_limit_;
   }
