@@ -52,7 +52,9 @@ static constexpr const char *kRocketmqMessageKeys = "rocketmq.message.keys";
 static constexpr const char *kRocketmqMessageTag = "rocketmq.message.tag";
 
 /**
-  Type of message.
+  The <a
+  href="https://github.com/apache/rocketmq-apis/blob/da7c0b23cc43df7947ba9a308c51dd6e73e057fb/apache/rocketmq/v2/definition.proto#L135-L155">message
+  type</a> as classified by RocketMQ.
  */
 static constexpr const char *kRocketmqMessageType = "rocketmq.message.type";
 
@@ -96,6 +98,16 @@ static constexpr const char *kDelay = "delay";
   Transaction message
  */
 static constexpr const char *kTransaction = "transaction";
+
+/**
+  Lite message
+ */
+static constexpr const char *kLite = "lite";
+
+/**
+  Priority message
+ */
+static constexpr const char *kPriority = "priority";
 
 }  // namespace RocketmqMessageTypeValues
 
