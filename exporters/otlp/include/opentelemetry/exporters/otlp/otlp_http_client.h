@@ -296,9 +296,10 @@ private:
   /**
    * @brief Whether every session started before the given sequence has finished.
    *
-   * Reads running_sessions_ under session_manager_lock_, so it answers for the moment it is
-   * called. A session started after the call has a sequence at or above the given one, so it
-   * does not hold the answer back.
+   * The sequence has to come from an acquire load of start_session_counter_. With no session in
+   * flight it answers from running_session_count_ without a lock; otherwise it reads
+   * running_sessions_ under session_manager_lock_. A session started after the call has a
+   * sequence at or above the given one, so it does not hold the answer back.
    */
   bool allSessionsBeforeFinished(std::uint64_t sequence) noexcept;
 
@@ -325,10 +326,13 @@ private:
   std::mutex session_waker_lock_;
   std::condition_variable session_waker_;
   std::atomic<std::uint64_t> start_session_counter_;
+  // running_sessions_.size(), stored under session_manager_lock_ each time the map changes, so a
+  // flush can see that no session is in flight without taking the lock.
+  std::atomic<std::size_t> running_session_count_;
 
   // For testing. Reaches start_session_counter_ and allSessionsBeforeFinished, so that the
   // sequence a flush would take as its cutoff can be asked about without racing a real flush, and
-  // session_waker_lock_, to show that a flush with nothing to wait for does not wait for it.
+  // the two locks, to show that a flush with nothing to wait for takes neither.
   friend class OtlpHttpExporterCustomClientTestPeer;
 };
 }  // namespace otlp

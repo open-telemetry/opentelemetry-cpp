@@ -153,6 +153,11 @@ public:
     return otlp_client.session_waker_lock_;
   }
 
+  static std::recursive_mutex &SessionLock(OtlpHttpClient &otlp_client)
+  {
+    return otlp_client.session_manager_lock_;
+  }
+
   // A non-zero request budget keeps the export asynchronous, so it returns while the session runs.
   // The budget has to cover every session still registered, not just this one: Export registers
   // first and then waits for the registry to fall back inside the budget, so too small a budget
@@ -301,11 +306,11 @@ TEST_F(OtlpHttpExporterCustomClientTestPeer, ForceFlushReportsSuccessOnceTheSess
   EXPECT_TRUE(otlp_client.ForceFlush(std::chrono::milliseconds{50}));
 }
 
-// With nothing left to wait for, the flush answers before it takes session_waker_lock_, so a
-// thread holding that lock does not hold the flush up. Nothing asserts until the flush thread is
-// joined, since returning with it still joinable would terminate the process.
-TEST_F(OtlpHttpExporterCustomClientTestPeer,
-       ForceFlushWithNothingInFlightDoesNotWaitForTheWakerLock)
+// With nothing left to wait for, the flush answers without taking session_waker_lock_ or
+// session_manager_lock_, so a thread holding both does not hold the flush up. Nothing asserts
+// until the flush thread is joined, since returning with it still joinable would terminate the
+// process.
+TEST_F(OtlpHttpExporterCustomClientTestPeer, ForceFlushWithNothingInFlightTakesNoLock)
 {
   auto client         = http_client::HttpClientTestFactory::Create();
   auto no_send_client = std::static_pointer_cast<http_client::nosend::HttpClient>(client);
@@ -326,7 +331,8 @@ TEST_F(OtlpHttpExporterCustomClientTestPeer,
   http_client::nosend::Response sent;
   sent.Finish(*pending);
 
-  std::unique_lock<std::mutex> held(WakerLock(otlp_client));
+  std::unique_lock<std::mutex> waker_held(WakerLock(otlp_client));
+  std::unique_lock<std::recursive_mutex> session_held(SessionLock(otlp_client));
   std::promise<bool> flushed;
   std::future<bool> answer = flushed.get_future();
   std::thread flusher([&otlp_client, &flushed] {
@@ -334,10 +340,11 @@ TEST_F(OtlpHttpExporterCustomClientTestPeer,
   });
   const bool answered_while_held =
       answer.wait_for(std::chrono::seconds{10}) == std::future_status::ready;
-  held.unlock();
+  session_held.unlock();
+  waker_held.unlock();
   flusher.join();
 
-  EXPECT_TRUE(answered_while_held) << "waited for session_waker_lock_ with nothing to wait for";
+  EXPECT_TRUE(answered_while_held) << "waited for a lock with nothing to wait for";
   EXPECT_TRUE(answer.get());
 }
 

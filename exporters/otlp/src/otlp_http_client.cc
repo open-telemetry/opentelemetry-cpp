@@ -710,7 +710,8 @@ OtlpHttpClient::OtlpHttpClient(OtlpHttpClientOptions &&options,
     : is_shutdown_(false),
       options_(std::move(options)),
       http_client_(std::move(http_client)),
-      start_session_counter_(0)
+      start_session_counter_(0),
+      running_session_count_(0)
 {
   http_client_->SetMaxSessionsPerConnection(options_.max_requests_per_connection);
 }
@@ -903,6 +904,7 @@ void OtlpHttpClient::ReleaseSession(
     // Move session and handle into gc list, and they will be destroyed later
     gc_sessions_.emplace_back(std::move(session_iter->second));
     running_sessions_.erase(session_iter);
+    running_session_count_.store(running_sessions_.size(), std::memory_order_release);
 
     has_session = true;
   }
@@ -1077,6 +1079,9 @@ void OtlpHttpClient::addSession(HttpSessionData &&session_data) noexcept
 
     HttpSessionData &store_session_data = running_sessions_[session.get()];
     store_session_data                  = std::move(session_data);
+    // Stored before the session takes its sequence, so a flush whose cutoff is above that sequence
+    // reads this count or a later one. The flush's zero check depends on that order.
+    running_session_count_.store(running_sessions_.size(), std::memory_order_release);
     // Assigned after the move, which would otherwise overwrite it, and inside the lock the
     // predicate takes, so a concurrent ForceFlush never reads an entry without a sequence.
     store_session_data.sequence = start_session_counter_.fetch_add(1, std::memory_order_release);
@@ -1107,6 +1112,13 @@ bool StartedBefore(std::uint64_t sequence, std::uint64_t cutoff) noexcept
 
 bool OtlpHttpClient::allSessionsBeforeFinished(std::uint64_t sequence) noexcept
 {
+  // The count is stored before a session takes its sequence and again after the session leaves
+  // running_sessions_, so a zero read after the cutoff covers every session below it.
+  if (running_session_count_.load(std::memory_order_acquire) == 0)
+  {
+    return true;
+  }
+
   std::lock_guard<std::recursive_mutex> guard{session_manager_lock_};
 
   for (const auto &running_session : running_sessions_)
