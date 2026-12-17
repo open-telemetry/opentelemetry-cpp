@@ -15,6 +15,31 @@ Increment the:
 
 ## [Unreleased]
 
+* [API] Fix a crash when logging an `EventId` without a name in either ABI
+  version. Pass the numeric ID and an empty name to `SetEventId`.
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
+
+* [SDK] Give each `MultiObserverResult` its own result for unregistered
+  instruments instead of a function-local static shared by all callbacks
+  [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
+
+* [SDK] Make the default `View` a `ViewRegistry` member instead of a
+  function-local static, released with the registry
+  [#4829](https://github.com/open-telemetry/opentelemetry-cpp/pull/4829)
+
+* [EXPORTER] Prometheus exporter: export instrumentation scope schema URL and
+  attributes as labels
+  [#4735](https://github.com/open-telemetry/opentelemetry-cpp/pull/4735)
+
+* [API] Correct W3C Baggage encoding and decoding together: `Baggage::ToHeader`
+  percent-encodes spaces as `%20` instead of `+`, and `Baggage::FromHeader`
+  preserves literal `+` in keys and values instead of decoding it as a space.
+  Plus signs are emitted as `%2B`, preserving them when C++ forwards baggage.
+  Compatibility: spaces encoded as `+` by older C++ senders are now read as
+  literal plus signs, as they already are by conforming non-C++ receivers.
+  Older C++ readers already support `%20` and `%2B` from newer senders.
+  [#4765](https://github.com/open-telemetry/opentelemetry-cpp/pull/4765)
+
 * [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
   span context's trace flags and remote state
   [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
@@ -92,6 +117,15 @@ Increment the:
   conflicting metric types
   [#4736](https://github.com/open-telemetry/opentelemetry-cpp/pull/4736)
 
+Breaking changes:
+
+* [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
+  owned by the recordable
+  [#4580](https://github.com/open-telemetry/opentelemetry-cpp/pull/4580)
+  * Recording a field is an Arena bump instead of a heap allocation.
+  * `OtlpRecordable` and `OtlpLogRecordable` are larger and no longer
+    copyable or movable. `span()`, `log_record()` and
+    `OtlpRecordableUtils::PopulateRequest` are unchanged.
 Important changes:
 
 * [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
