@@ -32,6 +32,7 @@
 #include <sstream>
 #include <string>
 #include <thread>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -2008,10 +2009,11 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentSendAndWaitStress)
   constexpr int kWaiterThreads     = 2;
   constexpr int kWaitsPerWaiter    = 6;
 
-  std::vector<std::shared_ptr<http_client::Session>> all_sessions(kSenderThreads *
-                                                                  kRequestsPerSender);
   std::vector<std::shared_ptr<GetEventHandler>> all_handlers(kSenderThreads * kRequestsPerSender);
 
+  // Each sender finishes one request before starting the next so at most kSenderThreads (4)
+  // connections are in flight at once, staying well under HttpServer's listen(10) backlog while
+  // still exercising repeated SendRequest/FinishSession/WaitBackgroundThreadExit interleavings.
   std::vector<std::thread> senders;
   senders.reserve(kSenderThreads);
   for (int t = 0; t < kSenderThreads; ++t)
@@ -2025,9 +2027,9 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentSendAndWaitStress)
         request->SetMethod(http_client::Method::Get);
         request->SetUri("get/");
         auto handler      = std::make_shared<GetEventHandler>();
-        all_sessions[idx] = session;
         all_handlers[idx] = handler;
         session->SendRequest(handler);
+        session->FinishSession();
       }
     });
   }
@@ -2053,10 +2055,9 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentSendAndWaitStress)
     w.join();
   }
 
-  for (size_t i = 0; i < all_sessions.size(); ++i)
+  for (size_t i = 0; i < all_handlers.size(); ++i)
   {
-    ASSERT_TRUE(all_sessions[i] != nullptr);
-    all_sessions[i]->FinishSession();
+    ASSERT_TRUE(all_handlers[i] != nullptr);
     EXPECT_TRUE(all_handlers[i]->is_called_.load(std::memory_order_acquire));
     EXPECT_TRUE(all_handlers[i]->got_response_.load(std::memory_order_acquire));
   }
