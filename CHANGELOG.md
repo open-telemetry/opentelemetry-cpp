@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Keep the metric cardinality overflow attributes in each
+  `AttributesHashMap` instead of a function-local static
+  [#4846](https://github.com/open-telemetry/opentelemetry-cpp/pull/4846)
+
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
   [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
