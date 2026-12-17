@@ -6,6 +6,7 @@
 #include <curl/curl.h>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -400,7 +401,9 @@ private:
   std::deque<std::shared_ptr<Session>> pending_to_retry_sessions_;
 
   std::mutex background_thread_m_;
+  std::condition_variable background_thread_cv_;
   std::unique_ptr<std::thread> background_thread_;
+  bool wait_exit_in_progress_{false};
   std::shared_ptr<sdk::common::ThreadInstrumentation> background_thread_instrumentation_;
   std::chrono::milliseconds scheduled_delay_milliseconds_;
 

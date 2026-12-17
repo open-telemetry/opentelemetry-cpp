@@ -42,8 +42,11 @@
 #include "opentelemetry/ext/http/server/http_server.h"
 #include "opentelemetry/nostd/function_ref.h"
 #include "opentelemetry/nostd/string_view.h"
-#include "opentelemetry/sdk/common/thread_instrumentation.h"
 #include "opentelemetry/version.h"
+
+#ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+#  include "opentelemetry/sdk/common/thread_instrumentation.h"
+#endif  // ENABLE_THREAD_INSTRUMENTATION_PREVIEW
 
 constexpr int HTTP_PORT{19000};
 
@@ -77,6 +80,17 @@ public:
   {
     std::lock_guard<std::recursive_mutex> lock(client.session_ids_m_);
     return !client.pending_to_add_session_ids_.empty();
+  }
+
+  static void SetShutdown(HttpClient &client, bool value)
+  {
+    std::lock_guard<std::mutex> lock(client.background_thread_m_);
+    client.is_shutdown_.store(value, std::memory_order_release);
+  }
+
+  static bool IsShutdown(HttpClient &client)
+  {
+    return client.is_shutdown_.load(std::memory_order_acquire);
   }
 };
 
@@ -1751,6 +1765,16 @@ public:
            !max_concurrent_count_.compare_exchange_weak(prev, current, std::memory_order_acq_rel))
     {
     }
+    if (gate_on_start_.load(std::memory_order_acquire))
+    {
+      std::unique_lock<std::mutex> lock(m_);
+      if (!on_start_entered_)
+      {
+        on_start_entered_ = true;
+        cv_.notify_all();
+        cv_.wait(lock, [this]() { return on_start_released_; });
+      }
+    }
   }
 
   void OnEnd() override
@@ -1769,31 +1793,16 @@ public:
     active_count_.fetch_sub(1, std::memory_order_acq_rel);
   }
 
-  void AfterWait() override
-  {
-    if (!gate_after_wait_.load(std::memory_order_acquire))
-    {
-      return;
-    }
-    std::unique_lock<std::mutex> lock(m_);
-    if (!after_wait_entered_)
-    {
-      after_wait_entered_ = true;
-      cv_.notify_all();
-      cv_.wait(lock, [this]() { return after_wait_released_; });
-    }
-  }
-
-  bool WaitForAfterWait(std::chrono::milliseconds timeout)
+  bool WaitForOnStart(std::chrono::milliseconds timeout)
   {
     std::unique_lock<std::mutex> lock(m_);
-    return cv_.wait_for(lock, timeout, [this]() { return after_wait_entered_; });
+    return cv_.wait_for(lock, timeout, [this]() { return on_start_entered_; });
   }
 
-  void ReleaseAfterWait()
+  void ReleaseOnStart()
   {
     std::lock_guard<std::mutex> lock(m_);
-    after_wait_released_ = true;
+    on_start_released_ = true;
     cv_.notify_all();
   }
 
@@ -1814,14 +1823,14 @@ public:
   std::atomic<int> ended_count_{0};
   std::atomic<int> active_count_{0};
   std::atomic<int> max_concurrent_count_{0};
-  std::atomic<bool> gate_after_wait_{false};
+  std::atomic<bool> gate_on_start_{false};
   std::atomic<bool> gate_on_end_{false};
 
 private:
   std::mutex m_;
   std::condition_variable cv_;
-  bool after_wait_entered_{false};
-  bool after_wait_released_{false};
+  bool on_start_entered_{false};
+  bool on_start_released_{false};
   bool on_end_entered_{false};
   bool on_end_released_{false};
 };
@@ -1846,12 +1855,12 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitPreventsSecondThreadOnConcurr
 {
   received_requests_.clear();
   auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
-  instrumentation->gate_after_wait_.store(true, std::memory_order_release);
+  instrumentation->gate_on_start_.store(true, std::memory_order_release);
 
   {
     curl::HttpClient http_client(instrumentation);
     ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
-    ASSERT_TRUE(instrumentation->WaitForAfterWait(std::chrono::seconds(5)));
+    ASSERT_TRUE(instrumentation->WaitForOnStart(std::chrono::seconds(5)));
 
     std::thread waiter([&http_client]() { http_client.WaitBackgroundThreadExit(); });
     ASSERT_TRUE(WaitUntil(
@@ -1868,7 +1877,7 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitPreventsSecondThreadOnConcurr
     auto handler = std::make_shared<GetEventHandler>();
     session->SendRequest(handler);
 
-    instrumentation->ReleaseAfterWait();
+    instrumentation->ReleaseOnStart();
     waiter.join();
 
     EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
@@ -1889,11 +1898,11 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitDrainsConcurrentLiveRequestAn
 {
   received_requests_.clear();
   auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
-  instrumentation->gate_after_wait_.store(true, std::memory_order_release);
+  instrumentation->gate_on_start_.store(true, std::memory_order_release);
 
   curl::HttpClient http_client(instrumentation);
   ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
-  ASSERT_TRUE(instrumentation->WaitForAfterWait(std::chrono::seconds(5)));
+  ASSERT_TRUE(instrumentation->WaitForOnStart(std::chrono::seconds(5)));
 
   std::thread waiter([&http_client]() { http_client.WaitBackgroundThreadExit(); });
   ASSERT_TRUE(WaitUntil(
@@ -1909,7 +1918,7 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitDrainsConcurrentLiveRequestAn
   auto handler = std::make_shared<GetEventHandler>();
   session->SendRequest(handler);
 
-  instrumentation->ReleaseAfterWait();
+  instrumentation->ReleaseOnStart();
   waiter.join();
 
   EXPECT_EQ(instrumentation->max_concurrent_count_.load(std::memory_order_acquire), 1);
@@ -2061,5 +2070,128 @@ TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentSendAndWaitStress)
             instrumentation->ended_count_.load(std::memory_order_acquire));
 #endif
 }
+
+// Regression test for review feedback on #4841: if is_shutdown_ is already true before
+// WaitBackgroundThreadExit() is called, it must return promptly without looping indefinitely
+// and without clearing is_shutdown_.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitReturnsWhenAlreadyShutdown)
+{
+  // Case 1: is_shutdown_ already true with no background thread running.
+  {
+    curl::HttpClient http_client;
+    http_client::curl::HttpClientTestPeer::SetShutdown(http_client, true);
+
+    const auto started_at = std::chrono::steady_clock::now();
+    http_client.WaitBackgroundThreadExit();
+    const auto elapsed = std::chrono::steady_clock::now() - started_at;
+
+    EXPECT_LT(elapsed, std::chrono::seconds(2));
+    EXPECT_TRUE(http_client::curl::HttpClientTestPeer::IsShutdown(http_client));
+    EXPECT_FALSE(http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client));
+  }
+
+  // Case 2: is_shutdown_ already true while a background thread is still running.
+  {
+    curl::HttpClient http_client;
+    ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+    http_client::curl::HttpClientTestPeer::SetShutdown(http_client, true);
+
+    const auto started_at = std::chrono::steady_clock::now();
+    http_client.WaitBackgroundThreadExit();
+    const auto elapsed = std::chrono::steady_clock::now() - started_at;
+
+    EXPECT_LT(elapsed, std::chrono::seconds(2));
+    EXPECT_TRUE(http_client::curl::HttpClientTestPeer::IsShutdown(http_client));
+    EXPECT_FALSE(http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client));
+  }
+}
+
+#ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
+// Regression test: when is_shutdown_ is already true while a background thread is still running,
+// concurrent WaitBackgroundThreadExit() callers must both wait until the running thread has
+// actually exited (and neither may spawn drain threads or clear is_shutdown_).
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitConcurrentWaitersWhenAlreadyShutdown)
+{
+  auto instrumentation = std::make_shared<CountingGatedThreadInstrumentation>();
+  instrumentation->gate_on_start_.store(true, std::memory_order_release);
+
+  curl::HttpClient http_client(instrumentation);
+  ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+  ASSERT_TRUE(instrumentation->WaitForOnStart(std::chrono::seconds(5)));
+
+  http_client::curl::HttpClientTestPeer::SetShutdown(http_client, true);
+
+  std::thread waiter1([&http_client]() { http_client.WaitBackgroundThreadExit(); });
+  ASSERT_TRUE(WaitUntil(
+      [&http_client]() {
+        return !http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client);
+      },
+      std::chrono::seconds(5)));
+
+  std::atomic<bool> waiter2_entered{false};
+  std::atomic<bool> waiter2_returned{false};
+  std::thread waiter2([&]() {
+    waiter2_entered.store(true, std::memory_order_release);
+    http_client.WaitBackgroundThreadExit();
+    waiter2_returned.store(true, std::memory_order_release);
+  });
+
+  ASSERT_TRUE(
+      WaitUntil([&waiter2_entered]() { return waiter2_entered.load(std::memory_order_acquire); },
+                std::chrono::seconds(5)));
+  std::this_thread::sleep_for(std::chrono::milliseconds(20));
+  EXPECT_FALSE(waiter2_returned.load(std::memory_order_acquire));
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 1);
+
+  instrumentation->ReleaseOnStart();
+  waiter1.join();
+  waiter2.join();
+
+  EXPECT_TRUE(waiter2_returned.load(std::memory_order_acquire));
+  EXPECT_EQ(instrumentation->started_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->ended_count_.load(std::memory_order_acquire), 1);
+  EXPECT_EQ(instrumentation->active_count_.load(std::memory_order_acquire), 0);
+  EXPECT_TRUE(http_client::curl::HttpClientTestPeer::IsShutdown(http_client));
+  EXPECT_FALSE(http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client));
+}
+
+class DeferredSelfWaitInstrumentation : public opentelemetry::sdk::common::ThreadInstrumentation
+{
+public:
+  void SetClient(curl::HttpClient *client) { client_.store(client, std::memory_order_release); }
+
+  void OnStart() override
+  {
+    auto *client = client_.load(std::memory_order_acquire);
+    if (client != nullptr && !called_.exchange(true, std::memory_order_acq_rel))
+    {
+      client->WaitBackgroundThreadExit();
+      completed_.store(true, std::memory_order_release);
+    }
+  }
+
+  std::atomic<bool> called_{false};
+  std::atomic<bool> completed_{false};
+
+private:
+  std::atomic<curl::HttpClient *> client_{nullptr};
+};
+
+// Edge-case test: calling WaitBackgroundThreadExit() from the background thread itself must not
+// deadlock, throw std::system_error, or leave the thread unjoinable for teardown.
+TEST_F(BasicCurlHttpTests, WaitBackgroundThreadExitFromBackgroundThreadDoesNotDeadlock)
+{
+  auto inst = std::make_shared<DeferredSelfWaitInstrumentation>();
+  curl::HttpClient http_client(inst);
+  inst->SetClient(&http_client);
+
+  ASSERT_TRUE(http_client.MaybeSpawnBackgroundThread());
+  ASSERT_TRUE(WaitUntil([&inst]() { return inst->completed_.load(std::memory_order_acquire); },
+                        std::chrono::seconds(5)));
+
+  http_client.WaitBackgroundThreadExit();
+  EXPECT_FALSE(http_client::curl::HttpClientTestPeer::HasBackgroundThread(http_client));
+}
+#endif  // ENABLE_THREAD_INSTRUMENTATION_PREVIEW
 
 }  // namespace
