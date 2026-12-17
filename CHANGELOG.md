@@ -18,6 +18,10 @@ Increment the:
 * [BUILD] Enable baseline compiler warnings for default builds: `/W3` for
   MSVC and `-Wall` for GCC, Clang, and AppleClang.
   [#4835](https://github.com/open-telemetry/opentelemetry-cpp/pull/4835)
+  
+* [API] Fix a crash when logging an `EventId` without a name in either ABI
+  version. Pass the numeric ID and an empty name to `SetEventId`.
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
 
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
