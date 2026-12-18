@@ -52,6 +52,7 @@ OpenTelemetry C++
    :maxdepth: 1
    :caption: Further Reading
 
+   DllNote.rst
    Source code <https://github.com/open-telemetry/opentelemetry-cpp>
    GettingHelp.rst
 
