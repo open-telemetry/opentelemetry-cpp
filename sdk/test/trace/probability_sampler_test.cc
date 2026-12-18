@@ -123,23 +123,40 @@ TEST(ProbabilitySampler, ShouldSampleAlways)
 
 TEST(ProbabilitySampler, ShouldSampleNever)
 {
-  ProbabilitySampler s1(0.0);
+  // Below 2^-57, the ratio rounds to the rejection threshold 2^56.
+  for (double ratio : {0.0, std::nextafter(std::ldexp(1.0, -57), 0.0)})
+  {
+    ProbabilitySampler s1(ratio);
+
+    auto sampling_result = SampleWithContext(s1, trace_api::SpanContext::GetInvalid(),
+                                             TraceIdWithRandomness(0xffffffffffffff));
+
+    ASSERT_EQ(Decision::DROP, sampling_result.decision);
+    ASSERT_EQ(nullptr, sampling_result.attributes);
+    ASSERT_NE(nullptr, sampling_result.trace_state);
+    std::string ot_value;
+    ASSERT_FALSE(sampling_result.trace_state->Get("ot", ot_value));
+  }
+}
+
+TEST(ProbabilitySampler, MinimumRatioSamples)
+{
+  // 2^-57 is the smallest ratio that samples: only the maximum randomness.
+  ProbabilitySampler s1(std::ldexp(1.0, -57));
 
   auto sampling_result = SampleWithContext(s1, trace_api::SpanContext::GetInvalid(),
                                            TraceIdWithRandomness(0xffffffffffffff));
 
-  ASSERT_EQ(Decision::DROP, sampling_result.decision);
-  ASSERT_EQ(nullptr, sampling_result.attributes);
-  ASSERT_NE(nullptr, sampling_result.trace_state);
-  std::string ot_value;
-  ASSERT_FALSE(sampling_result.trace_state->Get("ot", ot_value));
+  ASSERT_EQ(Decision::RECORD_AND_SAMPLE, sampling_result.decision);
+  std::string th_value;
+  ASSERT_TRUE(sampling_result.trace_state->Get("ot", th_value));
+  ASSERT_EQ("th:ffffffffffffff", th_value);
 }
 
 TEST(ProbabilitySampler, InvalidRatioFallsBackToDefault)
 {
-  // Invalid ratios (out of range, below the 2^-56 minimum, or NaN) fall back
-  // to the default of 1.0.
-  for (double ratio : {-0.5, 1.5, std::ldexp(1.0, -57), std::nan("")})
+  // Invalid ratios (out of range or NaN) fall back to the default of 1.0.
+  for (double ratio : {-0.5, 1.5, std::nan("")})
   {
     ProbabilitySampler s1(ratio);
     ASSERT_EQ("ProbabilitySampler{1.000000}", s1.GetDescription());
