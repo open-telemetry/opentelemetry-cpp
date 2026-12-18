@@ -56,6 +56,15 @@ set_tests_properties(
   metrics.MeterProvider.ConstructionFailureDiagnosticsAllowProviderReentry
   PROPERTIES TIMEOUT 10)
 
+if(NOT (WIN32 AND BUILD_SHARED_LIBS))
+  add_executable(attributes_hashmap_allocation_test
+                 attributes_hashmap_allocation_test.cc)
+  target_link_libraries(attributes_hashmap_allocation_test
+                        ${GTEST_BOTH_LIBRARIES} opentelemetry_metrics)
+  gtest_add_tests(TARGET attributes_hashmap_allocation_test
+                  TEST_PREFIX metrics.)
+endif()
+
 if(OPENTELEMETRY_ABI_VERSION_NO GREATER_EQUAL 2)
   add_executable(multi_observer_test multi_observer_test.cc)
   target_link_libraries(
