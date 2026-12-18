@@ -123,8 +123,7 @@ bool ViewRegistry::FindViews(
   // return default view if none found;
   if (!found)
   {
-    static const View view("");
-    if (!callback(view))
+    if (!callback(default_view_))
     {
       return false;
     }
