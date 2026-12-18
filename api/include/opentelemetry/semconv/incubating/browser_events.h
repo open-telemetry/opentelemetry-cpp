@@ -22,8 +22,13 @@ namespace browser
 /**
   This event describes the website performance metrics introduced by Google, See <a
   href="https://web.dev/vitals">web vitals</a>.
+
+  @deprecated
+  {"note": "Moved to the <a
+  href="https://github.com/open-telemetry/semantic-conventions-client-side">OpenTelemetry
+  Client-Side semantic conventions repository</a>.\n", "reason": "uncategorized"}
  */
-static constexpr const char *kBrowserWebVital = "browser.web_vital";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kBrowserWebVital = "browser.web_vital";
 
 }  // namespace browser
 }  // namespace semconv
