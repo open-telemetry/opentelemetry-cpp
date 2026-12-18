@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [EXPORTER] Fail the request instead of calling `std::terminate` when the curl
+  HTTP client cannot create its background thread
+  [#4799](https://github.com/open-telemetry/opentelemetry-cpp/pull/4799)
+
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
   [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
