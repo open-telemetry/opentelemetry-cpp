@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Add `ComposableAnnotatingSampler`, which adds attributes to the spans
+  its delegate samples
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
   [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
