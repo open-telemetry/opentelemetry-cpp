@@ -990,9 +990,9 @@ CreateAsyncDoubleMetricK8sContainerMemoryRequestUtilization(metrics::Meter *mete
  */
 static constexpr const char *kMetricK8sContainerReady = "k8s.container.ready";
 static constexpr const char *descrMetricK8sContainerReady =
-    "Indicates whether the container is currently marked as ready to accept traffic, based on its readiness probe (1 = ready, 0 = not ready).
-    ";
-    static constexpr const char *unitMetricK8sContainerReady = "{container}";
+    "Indicates whether the container is currently marked as ready to accept traffic, based on its "
+    "readiness probe (1 = ready, 0 = not ready).";
+static constexpr const char *unitMetricK8sContainerReady = "{container}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sContainerReady(metrics::Meter *meter)
@@ -5159,6 +5159,57 @@ CreateAsyncDoubleMetricK8sPodFilesystemCapacity(metrics::Meter *meter)
 }
 
 /**
+  The inodes used by the Pod's ephemeral storage.
+  <p>
+  This metric is derived from the
+  <a
+  href="https://pkg.go.dev/k8s.io/kubelet@v0.34.0/pkg/apis/stats/v1alpha1#FsStats">FsStats.InodesUsed</a>
+  field of the <a
+  href="https://pkg.go.dev/k8s.io/kubelet@v0.34.0/pkg/apis/stats/v1alpha1#PodStats">PodStats.EphemeralStorage</a>
+  of the Kubelet's stats API.
+  <p>
+  The total and free inodes of the backing filesystem are not reported per Pod
+  because they are the same as the node's root filesystem; see @code k8s.node.filesystem.inode.count
+  @endcode and @code k8s.node.filesystem.inode.free @endcode. <p> updowncounter
+ */
+static constexpr const char *kMetricK8sPodFilesystemInodeUsed = "k8s.pod.filesystem.inode.used";
+static constexpr const char *descrMetricK8sPodFilesystemInodeUsed =
+    "The inodes used by the Pod's ephemeral storage.";
+static constexpr const char *unitMetricK8sPodFilesystemInodeUsed = "{inode}";
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
+CreateSyncInt64MetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateInt64UpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                         descrMetricK8sPodFilesystemInodeUsed,
+                                         unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<double>>
+CreateSyncDoubleMetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateDoubleUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                          descrMetricK8sPodFilesystemInodeUsed,
+                                          unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                                   descrMetricK8sPodFilesystemInodeUsed,
+                                                   unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                                    descrMetricK8sPodFilesystemInodeUsed,
+                                                    unitMetricK8sPodFilesystemInodeUsed);
+}
+
+/**
   Pod filesystem usage.
   <p>
   This metric is derived from the
@@ -6817,9 +6868,9 @@ CreateAsyncDoubleMetricK8sReplicationcontrollerPodDesired(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaCpuLimitHard =
     "k8s.resourcequota.cpu.limit.hard";
 static constexpr const char *descrMetricK8sResourcequotaCpuLimitHard =
-    "The CPU limits in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaCpuLimitHard = "{cpu}";
+    "The CPU limits in a specific namespace. The value represents the configured quota limit of "
+    "the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaCpuLimitHard = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaCpuLimitHard(metrics::Meter *meter)
@@ -6865,9 +6916,9 @@ CreateAsyncDoubleMetricK8sResourcequotaCpuLimitHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaCpuLimitUsed =
     "k8s.resourcequota.cpu.limit.used";
 static constexpr const char *descrMetricK8sResourcequotaCpuLimitUsed =
-    "The CPU limits in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaCpuLimitUsed = "{cpu}";
+    "The CPU limits in a specific namespace. The value represents the current observed total usage "
+    "of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaCpuLimitUsed = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaCpuLimitUsed(metrics::Meter *meter)
@@ -6913,9 +6964,9 @@ CreateAsyncDoubleMetricK8sResourcequotaCpuLimitUsed(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaCpuRequestHard =
     "k8s.resourcequota.cpu.request.hard";
 static constexpr const char *descrMetricK8sResourcequotaCpuRequestHard =
-    "The CPU requests in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaCpuRequestHard = "{cpu}";
+    "The CPU requests in a specific namespace. The value represents the configured quota limit of "
+    "the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaCpuRequestHard = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaCpuRequestHard(metrics::Meter *meter)
@@ -6961,9 +7012,9 @@ CreateAsyncDoubleMetricK8sResourcequotaCpuRequestHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaCpuRequestUsed =
     "k8s.resourcequota.cpu.request.used";
 static constexpr const char *descrMetricK8sResourcequotaCpuRequestUsed =
-    "The CPU requests in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaCpuRequestUsed = "{cpu}";
+    "The CPU requests in a specific namespace. The value represents the current observed total "
+    "usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaCpuRequestUsed = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaCpuRequestUsed(metrics::Meter *meter)
@@ -7009,9 +7060,9 @@ CreateAsyncDoubleMetricK8sResourcequotaCpuRequestUsed(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaEphemeralStorageLimitHard =
     "k8s.resourcequota.ephemeral_storage.limit.hard";
 static constexpr const char *descrMetricK8sResourcequotaEphemeralStorageLimitHard =
-    "The sum of local ephemeral storage limits in the namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageLimitHard = "By";
+    "The sum of local ephemeral storage limits in the namespace. The value represents the "
+    "configured quota limit of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageLimitHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaEphemeralStorageLimitHard(metrics::Meter *meter)
@@ -7059,9 +7110,9 @@ CreateAsyncDoubleMetricK8sResourcequotaEphemeralStorageLimitHard(metrics::Meter 
 static constexpr const char *kMetricK8sResourcequotaEphemeralStorageLimitUsed =
     "k8s.resourcequota.ephemeral_storage.limit.used";
 static constexpr const char *descrMetricK8sResourcequotaEphemeralStorageLimitUsed =
-    "The sum of local ephemeral storage limits in the namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageLimitUsed = "By";
+    "The sum of local ephemeral storage limits in the namespace. The value represents the current "
+    "observed total usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageLimitUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaEphemeralStorageLimitUsed(metrics::Meter *meter)
@@ -7109,9 +7160,9 @@ CreateAsyncDoubleMetricK8sResourcequotaEphemeralStorageLimitUsed(metrics::Meter 
 static constexpr const char *kMetricK8sResourcequotaEphemeralStorageRequestHard =
     "k8s.resourcequota.ephemeral_storage.request.hard";
 static constexpr const char *descrMetricK8sResourcequotaEphemeralStorageRequestHard =
-    "The sum of local ephemeral storage requests in the namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageRequestHard = "By";
+    "The sum of local ephemeral storage requests in the namespace. The value represents the "
+    "configured quota limit of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaEphemeralStorageRequestHard(metrics::Meter *meter)
@@ -7159,9 +7210,9 @@ CreateAsyncDoubleMetricK8sResourcequotaEphemeralStorageRequestHard(metrics::Mete
 static constexpr const char *kMetricK8sResourcequotaEphemeralStorageRequestUsed =
     "k8s.resourcequota.ephemeral_storage.request.used";
 static constexpr const char *descrMetricK8sResourcequotaEphemeralStorageRequestUsed =
-    "The sum of local ephemeral storage requests in the namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageRequestUsed = "By";
+    "The sum of local ephemeral storage requests in the namespace. The value represents the "
+    "current observed total usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaEphemeralStorageRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaEphemeralStorageRequestUsed(metrics::Meter *meter)
@@ -7209,9 +7260,9 @@ CreateAsyncDoubleMetricK8sResourcequotaEphemeralStorageRequestUsed(metrics::Mete
 static constexpr const char *kMetricK8sResourcequotaHugepageCountRequestHard =
     "k8s.resourcequota.hugepage_count.request.hard";
 static constexpr const char *descrMetricK8sResourcequotaHugepageCountRequestHard =
-    "The huge page requests in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaHugepageCountRequestHard = "{hugepage}";
+    "The huge page requests in a specific namespace. The value represents the configured quota "
+    "limit of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaHugepageCountRequestHard = "{hugepage}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaHugepageCountRequestHard(metrics::Meter *meter)
@@ -7259,9 +7310,9 @@ CreateAsyncDoubleMetricK8sResourcequotaHugepageCountRequestHard(metrics::Meter *
 static constexpr const char *kMetricK8sResourcequotaHugepageCountRequestUsed =
     "k8s.resourcequota.hugepage_count.request.used";
 static constexpr const char *descrMetricK8sResourcequotaHugepageCountRequestUsed =
-    "The huge page requests in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaHugepageCountRequestUsed = "{hugepage}";
+    "The huge page requests in a specific namespace. The value represents the current observed "
+    "total usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaHugepageCountRequestUsed = "{hugepage}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaHugepageCountRequestUsed(metrics::Meter *meter)
@@ -7309,9 +7360,9 @@ CreateAsyncDoubleMetricK8sResourcequotaHugepageCountRequestUsed(metrics::Meter *
 static constexpr const char *kMetricK8sResourcequotaMemoryLimitHard =
     "k8s.resourcequota.memory.limit.hard";
 static constexpr const char *descrMetricK8sResourcequotaMemoryLimitHard =
-    "The memory limits in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaMemoryLimitHard = "By";
+    "The memory limits in a specific namespace. The value represents the configured quota limit of "
+    "the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaMemoryLimitHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaMemoryLimitHard(metrics::Meter *meter)
@@ -7357,9 +7408,9 @@ CreateAsyncDoubleMetricK8sResourcequotaMemoryLimitHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaMemoryLimitUsed =
     "k8s.resourcequota.memory.limit.used";
 static constexpr const char *descrMetricK8sResourcequotaMemoryLimitUsed =
-    "The memory limits in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaMemoryLimitUsed = "By";
+    "The memory limits in a specific namespace. The value represents the current observed total "
+    "usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaMemoryLimitUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaMemoryLimitUsed(metrics::Meter *meter)
@@ -7405,9 +7456,9 @@ CreateAsyncDoubleMetricK8sResourcequotaMemoryLimitUsed(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaMemoryRequestHard =
     "k8s.resourcequota.memory.request.hard";
 static constexpr const char *descrMetricK8sResourcequotaMemoryRequestHard =
-    "The memory requests in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaMemoryRequestHard = "By";
+    "The memory requests in a specific namespace. The value represents the configured quota limit "
+    "of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaMemoryRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaMemoryRequestHard(metrics::Meter *meter)
@@ -7453,9 +7504,9 @@ CreateAsyncDoubleMetricK8sResourcequotaMemoryRequestHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaMemoryRequestUsed =
     "k8s.resourcequota.memory.request.used";
 static constexpr const char *descrMetricK8sResourcequotaMemoryRequestUsed =
-    "The memory requests in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaMemoryRequestUsed = "By";
+    "The memory requests in a specific namespace. The value represents the current observed total "
+    "usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaMemoryRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaMemoryRequestUsed(metrics::Meter *meter)
@@ -7501,9 +7552,9 @@ CreateAsyncDoubleMetricK8sResourcequotaMemoryRequestUsed(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaObjectCountHard =
     "k8s.resourcequota.object_count.hard";
 static constexpr const char *descrMetricK8sResourcequotaObjectCountHard =
-    "The object count limits in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaObjectCountHard = "{object}";
+    "The object count limits in a specific namespace. The value represents the configured quota "
+    "limit of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaObjectCountHard = "{object}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaObjectCountHard(metrics::Meter *meter)
@@ -7549,9 +7600,9 @@ CreateAsyncDoubleMetricK8sResourcequotaObjectCountHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaObjectCountUsed =
     "k8s.resourcequota.object_count.used";
 static constexpr const char *descrMetricK8sResourcequotaObjectCountUsed =
-    "The object count limits in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaObjectCountUsed = "{object}";
+    "The object count limits in a specific namespace. The value represents the current observed "
+    "total usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaObjectCountUsed = "{object}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaObjectCountUsed(metrics::Meter *meter)
@@ -7598,10 +7649,10 @@ CreateAsyncDoubleMetricK8sResourcequotaObjectCountUsed(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaPersistentvolumeclaimCountHard =
     "k8s.resourcequota.persistentvolumeclaim_count.hard";
 static constexpr const char *descrMetricK8sResourcequotaPersistentvolumeclaimCountHard =
-    "The total number of PersistentVolumeClaims that can exist in the namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaPersistentvolumeclaimCountHard =
-        "{persistentvolumeclaim}";
+    "The total number of PersistentVolumeClaims that can exist in the namespace. The value "
+    "represents the configured quota limit of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaPersistentvolumeclaimCountHard =
+    "{persistentvolumeclaim}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaPersistentvolumeclaimCountHard(metrics::Meter *meter)
@@ -7650,10 +7701,10 @@ CreateAsyncDoubleMetricK8sResourcequotaPersistentvolumeclaimCountHard(metrics::M
 static constexpr const char *kMetricK8sResourcequotaPersistentvolumeclaimCountUsed =
     "k8s.resourcequota.persistentvolumeclaim_count.used";
 static constexpr const char *descrMetricK8sResourcequotaPersistentvolumeclaimCountUsed =
-    "The total number of PersistentVolumeClaims that can exist in the namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaPersistentvolumeclaimCountUsed =
-        "{persistentvolumeclaim}";
+    "The total number of PersistentVolumeClaims that can exist in the namespace. The value "
+    "represents the current observed total usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaPersistentvolumeclaimCountUsed =
+    "{persistentvolumeclaim}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaPersistentvolumeclaimCountUsed(metrics::Meter *meter)
@@ -7702,9 +7753,9 @@ CreateAsyncDoubleMetricK8sResourcequotaPersistentvolumeclaimCountUsed(metrics::M
 static constexpr const char *kMetricK8sResourcequotaStorageRequestHard =
     "k8s.resourcequota.storage.request.hard";
 static constexpr const char *descrMetricK8sResourcequotaStorageRequestHard =
-    "The storage requests in a specific namespace.
-    The value represents the configured quota limit of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaStorageRequestHard = "By";
+    "The storage requests in a specific namespace. The value represents the configured quota limit "
+    "of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaStorageRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaStorageRequestHard(metrics::Meter *meter)
@@ -7751,9 +7802,9 @@ CreateAsyncDoubleMetricK8sResourcequotaStorageRequestHard(metrics::Meter *meter)
 static constexpr const char *kMetricK8sResourcequotaStorageRequestUsed =
     "k8s.resourcequota.storage.request.used";
 static constexpr const char *descrMetricK8sResourcequotaStorageRequestUsed =
-    "The storage requests in a specific namespace.
-    The value represents the current observed total usage of the resource in the namespace.";
-    static constexpr const char *unitMetricK8sResourcequotaStorageRequestUsed = "By";
+    "The storage requests in a specific namespace. The value represents the current observed total "
+    "usage of the resource in the namespace.";
+static constexpr const char *unitMetricK8sResourcequotaStorageRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricK8sResourcequotaStorageRequestUsed(metrics::Meter *meter)
