@@ -62,6 +62,54 @@ CreateAsyncDoubleMetricSystemCpuFrequency(metrics::Meter *meter)
 }
 
 /**
+  Total time in which at least some runnable tasks were delayed due to a lack of CPU.
+  <p>
+  Read from the @code total @endcode field of the @code some @endcode line in @code
+  /proc/pressure/cpu @endcode, which is reported in microseconds and SHOULD be converted to seconds.
+  See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall Information
+  (PSI)</a> for details. <p> The kernel also reports a @code full @endcode line for CPU, but it is
+  undefined at the system level and always zero, so no @code full @endcode metric is defined for
+  CPU. <p> counter
+ */
+static constexpr const char *kMetricSystemCpuLinuxPressureSomeTime =
+    "system.cpu.linux.pressure.some_time";
+static constexpr const char *descrMetricSystemCpuLinuxPressureSomeTime =
+    "Total time in which at least some runnable tasks were delayed due to a lack of CPU.";
+static constexpr const char *unitMetricSystemCpuLinuxPressureSomeTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemCpuLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemCpuLinuxPressureSomeTime,
+                                    descrMetricSystemCpuLinuxPressureSomeTime,
+                                    unitMetricSystemCpuLinuxPressureSomeTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemCpuLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemCpuLinuxPressureSomeTime,
+                                    descrMetricSystemCpuLinuxPressureSomeTime,
+                                    unitMetricSystemCpuLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemCpuLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemCpuLinuxPressureSomeTime,
+                                             descrMetricSystemCpuLinuxPressureSomeTime,
+                                             unitMetricSystemCpuLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemCpuLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemCpuLinuxPressureSomeTime,
+                                              descrMetricSystemCpuLinuxPressureSomeTime,
+                                              unitMetricSystemCpuLinuxPressureSomeTime);
+}
+
+/**
   Reports the number of logical (virtual) processor cores created by the operating system to manage
   multitasking. <p> Calculated by multiplying the number of sockets by the number of cores per
   socket, and then by the number of threads per core <p> updowncounter
@@ -644,6 +692,147 @@ CreateAsyncDoubleMetricSystemFilesystemUtilization(metrics::Meter *meter)
 }
 
 /**
+  Total time in which all non-idle tasks were stalled simultaneously waiting for IO.
+  <p>
+  Read from the @code total @endcode field of the @code full @endcode line in @code
+  /proc/pressure/io @endcode, which is reported in microseconds and SHOULD be converted to seconds.
+  See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall Information
+  (PSI)</a> for details. <p> The @code full @endcode time is a subset of the time reported by @code
+  system.io.linux.pressure.some_time @endcode. <p> counter
+ */
+static constexpr const char *kMetricSystemIoLinuxPressureFullTime =
+    "system.io.linux.pressure.full_time";
+static constexpr const char *descrMetricSystemIoLinuxPressureFullTime =
+    "Total time in which all non-idle tasks were stalled simultaneously waiting for IO.";
+static constexpr const char *unitMetricSystemIoLinuxPressureFullTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemIoLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemIoLinuxPressureFullTime,
+                                    descrMetricSystemIoLinuxPressureFullTime,
+                                    unitMetricSystemIoLinuxPressureFullTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemIoLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemIoLinuxPressureFullTime,
+                                    descrMetricSystemIoLinuxPressureFullTime,
+                                    unitMetricSystemIoLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemIoLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemIoLinuxPressureFullTime,
+                                             descrMetricSystemIoLinuxPressureFullTime,
+                                             unitMetricSystemIoLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemIoLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemIoLinuxPressureFullTime,
+                                              descrMetricSystemIoLinuxPressureFullTime,
+                                              unitMetricSystemIoLinuxPressureFullTime);
+}
+
+/**
+  Total time in which at least some non-idle tasks were stalled waiting for IO.
+  <p>
+  Read from the @code total @endcode field of the @code some @endcode line in @code
+  /proc/pressure/io @endcode, which is reported in microseconds and SHOULD be converted to seconds.
+  See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall Information
+  (PSI)</a> for details. <p> counter
+ */
+static constexpr const char *kMetricSystemIoLinuxPressureSomeTime =
+    "system.io.linux.pressure.some_time";
+static constexpr const char *descrMetricSystemIoLinuxPressureSomeTime =
+    "Total time in which at least some non-idle tasks were stalled waiting for IO.";
+static constexpr const char *unitMetricSystemIoLinuxPressureSomeTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemIoLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemIoLinuxPressureSomeTime,
+                                    descrMetricSystemIoLinuxPressureSomeTime,
+                                    unitMetricSystemIoLinuxPressureSomeTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemIoLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemIoLinuxPressureSomeTime,
+                                    descrMetricSystemIoLinuxPressureSomeTime,
+                                    unitMetricSystemIoLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemIoLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemIoLinuxPressureSomeTime,
+                                             descrMetricSystemIoLinuxPressureSomeTime,
+                                             unitMetricSystemIoLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemIoLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemIoLinuxPressureSomeTime,
+                                              descrMetricSystemIoLinuxPressureSomeTime,
+                                              unitMetricSystemIoLinuxPressureSomeTime);
+}
+
+/**
+  Total time in which all non-idle tasks were stalled due to IRQ or softirq handling.
+  <p>
+  Read from the @code total @endcode field of the @code full @endcode line in @code
+  /proc/pressure/irq @endcode, which is reported in microseconds and SHOULD be converted to seconds.
+  See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall Information
+  (PSI)</a> for details. <p> IRQ pressure only reports a @code full @endcode line. @code
+  /proc/pressure/irq @endcode is only available on kernels built with @code
+  CONFIG_IRQ_TIME_ACCOUNTING @endcode (Linux 6.1 or later). <p> counter
+ */
+static constexpr const char *kMetricSystemIrqLinuxPressureFullTime =
+    "system.irq.linux.pressure.full_time";
+static constexpr const char *descrMetricSystemIrqLinuxPressureFullTime =
+    "Total time in which all non-idle tasks were stalled due to IRQ or softirq handling.";
+static constexpr const char *unitMetricSystemIrqLinuxPressureFullTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemIrqLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemIrqLinuxPressureFullTime,
+                                    descrMetricSystemIrqLinuxPressureFullTime,
+                                    unitMetricSystemIrqLinuxPressureFullTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemIrqLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemIrqLinuxPressureFullTime,
+                                    descrMetricSystemIrqLinuxPressureFullTime,
+                                    unitMetricSystemIrqLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemIrqLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemIrqLinuxPressureFullTime,
+                                             descrMetricSystemIrqLinuxPressureFullTime,
+                                             unitMetricSystemIrqLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemIrqLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemIrqLinuxPressureFullTime,
+                                              descrMetricSystemIrqLinuxPressureFullTime,
+                                              unitMetricSystemIrqLinuxPressureFullTime);
+}
+
+/**
   The number of packets transferred.
 
   @deprecated
@@ -795,7 +984,8 @@ CreateAsyncDoubleMetricSystemMemoryLimit(metrics::Meter *meter)
   state=available @endcode. Linux starting from 3.14 exports "available" memory. It takes "free"
   memory as a baseline, and then factors in kernel-specific values. This is supposed to be more
   accurate than just "free" memory. For reference, see the calculations <a
-  href="https://superuser.com/a/980821">here</a>. See also @code MemAvailable @endcode in <a
+  href="https://superuser.com/a/980821?link-check=no&last-validated=2026-11-04">here</a>. See also
+  @code MemAvailable @endcode in <a
   href="https://man7.org/linux/man-pages/man5/proc.5.html">/proc/meminfo</a>. <p> updowncounter
  */
 static constexpr const char *kMetricSystemMemoryLinuxAvailable = "system.memory.linux.available";
@@ -834,6 +1024,142 @@ CreateAsyncDoubleMetricSystemMemoryLinuxAvailable(metrics::Meter *meter)
   return meter->CreateDoubleObservableUpDownCounter(kMetricSystemMemoryLinuxAvailable,
                                                     descrMetricSystemMemoryLinuxAvailable,
                                                     unitMetricSystemMemoryLinuxAvailable);
+}
+
+/**
+  Memory used by kernel buffers.
+  <p>
+  Equivalent of @code buffers @endcode from <a
+  href="https://man7.org/linux/man-pages/man1/free.1.html">@code free @endcode command</a> or
+  @code Buffers @endcode from <a href="https://man7.org/linux/man-pages/man5/proc.5.html">@code
+  /proc/meminfo @endcode</a>. <p> updowncounter
+ */
+static constexpr const char *kMetricSystemMemoryLinuxBuffers     = "system.memory.linux.buffers";
+static constexpr const char *descrMetricSystemMemoryLinuxBuffers = "Memory used by kernel buffers.";
+static constexpr const char *unitMetricSystemMemoryLinuxBuffers  = "By";
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
+CreateSyncInt64MetricSystemMemoryLinuxBuffers(metrics::Meter *meter)
+{
+  return meter->CreateInt64UpDownCounter(kMetricSystemMemoryLinuxBuffers,
+                                         descrMetricSystemMemoryLinuxBuffers,
+                                         unitMetricSystemMemoryLinuxBuffers);
+}
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<double>>
+CreateSyncDoubleMetricSystemMemoryLinuxBuffers(metrics::Meter *meter)
+{
+  return meter->CreateDoubleUpDownCounter(kMetricSystemMemoryLinuxBuffers,
+                                          descrMetricSystemMemoryLinuxBuffers,
+                                          unitMetricSystemMemoryLinuxBuffers);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemMemoryLinuxBuffers(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableUpDownCounter(kMetricSystemMemoryLinuxBuffers,
+                                                   descrMetricSystemMemoryLinuxBuffers,
+                                                   unitMetricSystemMemoryLinuxBuffers);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemMemoryLinuxBuffers(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableUpDownCounter(kMetricSystemMemoryLinuxBuffers,
+                                                    descrMetricSystemMemoryLinuxBuffers,
+                                                    unitMetricSystemMemoryLinuxBuffers);
+}
+
+/**
+  Memory used by the page cache.
+  <p>
+  Corresponds to @code Cached @endcode from <a
+  href="https://man7.org/linux/man-pages/man5/proc.5.html">@code /proc/meminfo @endcode</a>. Note
+  that the @code cache @endcode column of the <a
+  href="https://man7.org/linux/man-pages/man1/free.1.html">@code free @endcode command</a> also
+  includes reclaimable slab memory (@code SReclaimable @endcode), which is reported by @code
+  system.memory.linux.slab.usage @endcode. <p> updowncounter
+ */
+static constexpr const char *kMetricSystemMemoryLinuxCached     = "system.memory.linux.cached";
+static constexpr const char *descrMetricSystemMemoryLinuxCached = "Memory used by the page cache.";
+static constexpr const char *unitMetricSystemMemoryLinuxCached  = "By";
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
+CreateSyncInt64MetricSystemMemoryLinuxCached(metrics::Meter *meter)
+{
+  return meter->CreateInt64UpDownCounter(kMetricSystemMemoryLinuxCached,
+                                         descrMetricSystemMemoryLinuxCached,
+                                         unitMetricSystemMemoryLinuxCached);
+}
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<double>>
+CreateSyncDoubleMetricSystemMemoryLinuxCached(metrics::Meter *meter)
+{
+  return meter->CreateDoubleUpDownCounter(kMetricSystemMemoryLinuxCached,
+                                          descrMetricSystemMemoryLinuxCached,
+                                          unitMetricSystemMemoryLinuxCached);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemMemoryLinuxCached(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableUpDownCounter(kMetricSystemMemoryLinuxCached,
+                                                   descrMetricSystemMemoryLinuxCached,
+                                                   unitMetricSystemMemoryLinuxCached);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemMemoryLinuxCached(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableUpDownCounter(kMetricSystemMemoryLinuxCached,
+                                                    descrMetricSystemMemoryLinuxCached,
+                                                    unitMetricSystemMemoryLinuxCached);
+}
+
+/**
+  Physical memory left completely unused by the system, excluding memory used by buffers and the
+  page cache. <p> Equivalent of @code free @endcode from <a
+  href="https://man7.org/linux/man-pages/man1/free.1.html">@code free @endcode command</a> or
+  @code MemFree @endcode from <a href="https://man7.org/linux/man-pages/man5/proc.5.html">@code
+  /proc/meminfo @endcode</a>. This value does not reflect the memory available for starting new
+  applications, see @code system.memory.linux.available @endcode instead. <p> updowncounter
+ */
+static constexpr const char *kMetricSystemMemoryLinuxFree = "system.memory.linux.free";
+static constexpr const char *descrMetricSystemMemoryLinuxFree =
+    "Physical memory left completely unused by the system, excluding memory used by buffers and "
+    "the page cache.";
+static constexpr const char *unitMetricSystemMemoryLinuxFree = "By";
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
+CreateSyncInt64MetricSystemMemoryLinuxFree(metrics::Meter *meter)
+{
+  return meter->CreateInt64UpDownCounter(kMetricSystemMemoryLinuxFree,
+                                         descrMetricSystemMemoryLinuxFree,
+                                         unitMetricSystemMemoryLinuxFree);
+}
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<double>>
+CreateSyncDoubleMetricSystemMemoryLinuxFree(metrics::Meter *meter)
+{
+  return meter->CreateDoubleUpDownCounter(kMetricSystemMemoryLinuxFree,
+                                          descrMetricSystemMemoryLinuxFree,
+                                          unitMetricSystemMemoryLinuxFree);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemMemoryLinuxFree(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableUpDownCounter(kMetricSystemMemoryLinuxFree,
+                                                   descrMetricSystemMemoryLinuxFree,
+                                                   unitMetricSystemMemoryLinuxFree);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemMemoryLinuxFree(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableUpDownCounter(kMetricSystemMemoryLinuxFree,
+                                                    descrMetricSystemMemoryLinuxFree,
+                                                    unitMetricSystemMemoryLinuxFree);
 }
 
 /**
@@ -1102,6 +1428,99 @@ CreateAsyncDoubleMetricSystemMemoryLinuxHugepagesUtilization(metrics::Meter *met
   return meter->CreateDoubleObservableGauge(kMetricSystemMemoryLinuxHugepagesUtilization,
                                             descrMetricSystemMemoryLinuxHugepagesUtilization,
                                             unitMetricSystemMemoryLinuxHugepagesUtilization);
+}
+
+/**
+  Total time in which all non-idle tasks were stalled simultaneously due to a lack of memory.
+  <p>
+  Read from the @code total @endcode field of the @code full @endcode line in @code
+  /proc/pressure/memory @endcode, which is reported in microseconds and SHOULD be converted to
+  seconds. See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall
+  Information (PSI)</a> for details. <p> The @code full @endcode time is a subset of the time
+  reported by @code system.memory.linux.pressure.some_time @endcode. <p> counter
+ */
+static constexpr const char *kMetricSystemMemoryLinuxPressureFullTime =
+    "system.memory.linux.pressure.full_time";
+static constexpr const char *descrMetricSystemMemoryLinuxPressureFullTime =
+    "Total time in which all non-idle tasks were stalled simultaneously due to a lack of memory.";
+static constexpr const char *unitMetricSystemMemoryLinuxPressureFullTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemMemoryLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemMemoryLinuxPressureFullTime,
+                                    descrMetricSystemMemoryLinuxPressureFullTime,
+                                    unitMetricSystemMemoryLinuxPressureFullTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemMemoryLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemMemoryLinuxPressureFullTime,
+                                    descrMetricSystemMemoryLinuxPressureFullTime,
+                                    unitMetricSystemMemoryLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemMemoryLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemMemoryLinuxPressureFullTime,
+                                             descrMetricSystemMemoryLinuxPressureFullTime,
+                                             unitMetricSystemMemoryLinuxPressureFullTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemMemoryLinuxPressureFullTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemMemoryLinuxPressureFullTime,
+                                              descrMetricSystemMemoryLinuxPressureFullTime,
+                                              unitMetricSystemMemoryLinuxPressureFullTime);
+}
+
+/**
+  Total time in which at least some non-idle tasks were stalled due to a lack of memory.
+  <p>
+  Read from the @code total @endcode field of the @code some @endcode line in @code
+  /proc/pressure/memory @endcode, which is reported in microseconds and SHOULD be converted to
+  seconds. See Linux <a href="https://docs.kernel.org/accounting/psi.html">Pressure Stall
+  Information (PSI)</a> for details. <p> counter
+ */
+static constexpr const char *kMetricSystemMemoryLinuxPressureSomeTime =
+    "system.memory.linux.pressure.some_time";
+static constexpr const char *descrMetricSystemMemoryLinuxPressureSomeTime =
+    "Total time in which at least some non-idle tasks were stalled due to a lack of memory.";
+static constexpr const char *unitMetricSystemMemoryLinuxPressureSomeTime = "s";
+
+static inline nostd::unique_ptr<metrics::Counter<uint64_t>>
+CreateSyncInt64MetricSystemMemoryLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateUInt64Counter(kMetricSystemMemoryLinuxPressureSomeTime,
+                                    descrMetricSystemMemoryLinuxPressureSomeTime,
+                                    unitMetricSystemMemoryLinuxPressureSomeTime);
+}
+
+static inline nostd::unique_ptr<metrics::Counter<double>>
+CreateSyncDoubleMetricSystemMemoryLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleCounter(kMetricSystemMemoryLinuxPressureSomeTime,
+                                    descrMetricSystemMemoryLinuxPressureSomeTime,
+                                    unitMetricSystemMemoryLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricSystemMemoryLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableCounter(kMetricSystemMemoryLinuxPressureSomeTime,
+                                             descrMetricSystemMemoryLinuxPressureSomeTime,
+                                             unitMetricSystemMemoryLinuxPressureSomeTime);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricSystemMemoryLinuxPressureSomeTime(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableCounter(kMetricSystemMemoryLinuxPressureSomeTime,
+                                              descrMetricSystemMemoryLinuxPressureSomeTime,
+                                              unitMetricSystemMemoryLinuxPressureSomeTime);
 }
 
 /**
