@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [API] Fix a crash when logging an `EventId` without a name in either ABI
+  version. Pass the numeric ID and an empty name to `SetEventId`.
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
+
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
   [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
@@ -112,6 +116,15 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+Breaking changes:
+
+* [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
+  owned by the recordable
+  [#4580](https://github.com/open-telemetry/opentelemetry-cpp/pull/4580)
+  * Recording a field is an Arena bump instead of a heap allocation.
+  * `OtlpRecordable` and `OtlpLogRecordable` are larger and no longer
+    copyable or movable. `span()`, `log_record()` and
+    `OtlpRecordableUtils::PopulateRequest` are unchanged.
 Important changes:
 
 * [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
