@@ -15,6 +15,9 @@ Increment the:
 
 ## [Unreleased]
 
+* [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
+  [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
+
 * [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
   back to 1.0 for positive ratios below 2^-56. These ratios now round like any
   other, and a ratio rounding to a threshold of 2^56 drops every span
