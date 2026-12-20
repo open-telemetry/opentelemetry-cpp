@@ -6,7 +6,7 @@
 
 abseil=20250512.1
 zlib=v1.3.2
-curl=curl-8_21_0
+curl=curl-8_24_0
 protobuf=v35.1
 grpc=v1.83.1
 benchmark=v1.9.5
