@@ -21,15 +21,19 @@ namespace device
 
 /**
   This event represents an occurrence of a lifecycle transition on Android or iOS platform.
-  <p>
-  The event body fields MUST be used to describe the state of the application at the time of the
-  event. This event is meant to be used in conjunction with @code os.name @endcode <a
+
+  @deprecated
+  {"note": "Moved to the <a
+  href="https://github.com/open-telemetry/semantic-conventions-client-side">OpenTelemetry
+  Client-Side semantic conventions repository</a>.\n", "reason": "uncategorized"} <p> The event body
+  fields MUST be used to describe the state of the application at the time of the event. This event
+  is meant to be used in conjunction with @code os.name @endcode <a
   href="/docs/resource/os.md">resource semantic convention</a> to identify the mobile operating
   system (e.g. Android, iOS). The @code android.app.state @endcode and @code ios.app.state @endcode
   fields are mutually exclusive and MUST NOT be used together, each field MUST be used with its
   corresponding @code os.name @endcode value.
  */
-static constexpr const char *kDeviceAppLifecycle = "device.app.lifecycle";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kDeviceAppLifecycle = "device.app.lifecycle";
 
 }  // namespace device
 }  // namespace semconv

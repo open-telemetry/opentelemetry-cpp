@@ -31,6 +31,16 @@ static constexpr const char *kGeoContinentCode = "geo.continent.code";
 static constexpr const char *kGeoCountryIsoCode = "geo.country.iso_code";
 
 /**
+  The identifier assigned by the <a href="https://www.geonames.org/">GeoNames</a> database to the
+  geographic feature associated with the location. <p> The value is the integer record identifier
+  from the <a href="https://download.geonames.org/export/dump/readme.txt">GeoNames database</a>. If
+  the identifier is unknown, the attribute SHOULD NOT be set. The identifier describes a geographic
+  feature, such as a city, region, or country, and does not establish the exact physical location of
+  a device or IP address.
+ */
+static constexpr const char *kGeoGeonameId = "geo.geoname.id";
+
+/**
   Locality name. Represents the name of a city, town, village, or similar populated place.
  */
 static constexpr const char *kGeoLocalityName = "geo.locality.name";
