@@ -5,7 +5,7 @@
 # Format: <dependency_name>=<release_git_tag>
 
 abseil=20250512.1
-zlib=v1.3.2
+zlib=v1.4
 curl=curl-8_21_0
 protobuf=v35.1
 grpc=v1.83.1
