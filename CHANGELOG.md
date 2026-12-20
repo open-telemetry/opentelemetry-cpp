@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [CMAKE] Upgrade to abseil 20260817.0, protobuf 37.1 and grpc 1.86.1.
+  Fetching gRPC 1.84+ with FetchContent requires CMake 3.22+
+  [#4854](https://github.com/open-telemetry/opentelemetry-cpp/pull/4854)
+
 * [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
   back to 1.0 for positive ratios below 2^-56. These ratios now round like any
   other, and a ratio rounding to a threshold of 2^56 drops every span
