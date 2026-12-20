@@ -31,3 +31,17 @@ cc_test(
         "@curl",
     ],
 )
+
+cc_test(
+    name = "curl_allocation_failure_test",
+    srcs = ["curl_allocation_failure_test.cc"],
+    # Preserve the test's new/delete overrides; libc malloc/free are still checked.
+    env = {"VALGRIND_OPTS": "--soname-synonyms=somalloc=nouserintercepts"},
+    tags = ["test"],
+    deps = [
+        "//ext:headers",
+        "//ext/src/http/client/curl:http_client_curl",
+        "@com_google_googletest//:gtest_main",
+        "@curl",
+    ],
+)

@@ -17,6 +17,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include "opentelemetry/common/macros.h"
 #include "opentelemetry/ext/http/client/curl/http_client_curl.h"
 #include "opentelemetry/ext/http/client/curl/http_operation_curl.h"
 #include "opentelemetry/ext/http/client/http_client.h"
@@ -157,113 +158,168 @@ void Session::SendRequest(
   }
 
   is_session_active_.store(true, std::memory_order_release);
-  const auto &url       = host_ + http_request_->uri_;
-  auto callback_ptr     = callback.get();
-  bool reuse_connection = false;
-
-  // Set CURLOPT_FRESH_CONNECT and CURLOPT_FORBID_REUSE to 1L every max_sessions_per_connection_
-  // requests. So libcurl will create a new connection instead of queue the request to the existing
-  // connection.
-  if (http_client_.GetMaxSessionsPerConnection() > 0)
+  bool success = false;
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
   {
-    reuse_connection = session_id_ % http_client_.GetMaxSessionsPerConnection() != 0;
-  }
+#endif
+    const auto &url       = host_ + http_request_->uri_;
+    auto callback_ptr     = callback.get();
+    bool reuse_connection = false;
 
-  if (http_request_->compression_ == opentelemetry::ext::http::client::Compression::kGzip)
-  {
-#ifdef ENABLE_OTLP_COMPRESSION_PREVIEW
-    z_stream zs{};
-    zs.zalloc = Z_NULL;
-    zs.zfree  = Z_NULL;
-    zs.opaque = Z_NULL;
-
-    // ZLIB: Have to maually specify 16 bits for the Gzip headers
-    static constexpr int kWindowBits = MAX_WBITS + 16;
-    static constexpr int kMemLevel   = MAX_MEM_LEVEL;
-
-    auto stream = deflateInit2(&zs, Z_DEFAULT_COMPRESSION, Z_DEFLATED, kWindowBits, kMemLevel,
-                               Z_DEFAULT_STRATEGY);
-
-    if (stream == Z_OK)
+    // Set CURLOPT_FRESH_CONNECT and CURLOPT_FORBID_REUSE to 1L every max_sessions_per_connection_
+    // requests. So libcurl will create a new connection instead of queue the request to the
+    // existing connection.
+    if (http_client_.GetMaxSessionsPerConnection() > 0)
     {
-      auto size     = static_cast<uInt>(http_request_->body_.size());
-      auto max_size = size;
-      stream        = deflateInPlace(&zs, http_request_->body_.data(), size, &max_size);
+      reuse_connection = session_id_ % http_client_.GetMaxSessionsPerConnection() != 0;
+    }
+
+    if (http_request_->compression_ == opentelemetry::ext::http::client::Compression::kGzip)
+    {
+#ifdef ENABLE_OTLP_COMPRESSION_PREVIEW
+      z_stream zs{};
+      zs.zalloc = Z_NULL;
+      zs.zfree  = Z_NULL;
+      zs.opaque = Z_NULL;
+
+      // ZLIB: Have to maually specify 16 bits for the Gzip headers
+      static constexpr int kWindowBits = MAX_WBITS + 16;
+      static constexpr int kMemLevel   = MAX_MEM_LEVEL;
+
+      auto stream = deflateInit2(&zs, Z_DEFAULT_COMPRESSION, Z_DEFLATED, kWindowBits, kMemLevel,
+                                 Z_DEFAULT_STRATEGY);
 
       if (stream == Z_OK)
       {
-        http_request_->AddHeader("Content-Encoding", "gzip");
-        http_request_->body_.resize(max_size);
+        auto size     = static_cast<uInt>(http_request_->body_.size());
+        auto max_size = size;
+        stream        = deflateInPlace(&zs, http_request_->body_.data(), size, &max_size);
+
+        if (stream == Z_OK)
+        {
+#  if OPENTELEMETRY_HAVE_EXCEPTIONS
+          try
+          {
+#  endif
+            http_request_->headers_.emplace("Content-Encoding", "gzip");
+            http_request_->body_.resize(max_size);
+#  if OPENTELEMETRY_HAVE_EXCEPTIONS
+          }
+          catch (...)
+          {
+            deflateEnd(&zs);
+            throw;
+          }
+#  endif
+        }
       }
-    }
 
-    if (stream != Z_OK)
-    {
-      // zs.msg points into the stream deflateEnd() releases.
-      const std::string reason = (nullptr != zs.msg) ? zs.msg : "";
-      deflateEnd(&zs);
-
-      // The handler may start another request on this session or drop the last reference to it,
-      // so nothing below this point may touch the session.
-      is_session_active_.store(false, std::memory_order_release);
-
-      if (callback)
+      if (stream != Z_OK)
       {
-        callback->OnEvent(opentelemetry::ext::http::client::SessionState::CreateFailed, reason);
+        std::string reason;
+#  if OPENTELEMETRY_HAVE_EXCEPTIONS
+        try
+        {
+#  endif
+          // zs.msg points into the stream deflateEnd() releases.
+          reason = (nullptr != zs.msg) ? zs.msg : "";
+#  if OPENTELEMETRY_HAVE_EXCEPTIONS
+        }
+        catch (...)
+        {
+          // Report the failure without zlib's message; zs must still be released.
+        }
+#  endif
+        deflateEnd(&zs);
+
+        // The handler may start another request on this session or drop the last reference to it,
+        // so nothing below this point may touch the session.
+        is_session_active_.store(false, std::memory_order_release);
+
+        if (callback)
+        {
+          callback->OnEvent(opentelemetry::ext::http::client::SessionState::CreateFailed, reason);
+        }
+
+        // deflateInPlace() rewrote part of the body before reporting that it would not fit, and no
+        // Content-Encoding header describes what is left. The request does not go out.
+        return;
       }
 
-      // deflateInPlace() rewrote part of the body before reporting that it would not fit, and no
-      // Content-Encoding header describes what is left. The request does not go out.
-      return;
-    }
-
-    deflateEnd(&zs);
+      deflateEnd(&zs);
 #else
     OTEL_INTERNAL_LOG_ERROR(
-        "[HTTP Client Curl] Set OTELCPP_WITH_OTLP_HTTP_COMPRESSION=ON to use gzip compression with "
-        "the OTLP HTTP Exporter");
+        "[HTTP Client Curl] Set OTELCPP_WITH_OTLP_HTTP_COMPRESSION=ON to use gzip compression "
+        "with the OTLP HTTP Exporter");
 #endif  // ENABLE_OTLP_COMPRESSION_PREVIEW
+    }
+
+    curl_operation_.reset(new HttpOperation(
+        http_request_->method_, url, http_request_->ssl_options_, callback_ptr,
+        http_request_->headers_, http_request_->body_, http_request_->compression_, false,
+        http_request_->timeout_ms_, reuse_connection, http_request_->is_log_enabled_,
+        http_request_->retry_policy_));
+    success = CURLE_OK == curl_operation_->SendAsync(this, [this,
+                                                            callback](HttpOperation &operation) {
+      // Both can hold at once: cancelling only raises a flag, and the transfer may already
+      // have been answered. A request that was answered is reported as answered.
+      if (operation.GetSessionState() == opentelemetry::ext::http::client::SessionState::Response)
+      {
+        // we have a http response
+        auto response          = std::unique_ptr<Response>(new Response());
+        response->headers_     = operation.GetResponseHeaders();
+        response->body_        = operation.GetResponseBody();
+        response->status_code_ = operation.GetResponseCode();
+        callback->OnResponse(*response);
+      }
+      else if (operation.WasAborted())
+      {
+        // Manually cancelled
+        callback->OnEvent(opentelemetry::ext::http::client::SessionState::Cancelled, "");
+      }
+      is_session_active_.store(false, std::memory_order_release);
+    });
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
   }
+  catch (...)
+  {
+    // Not yet scheduled on the background thread (SendAsync handles its own failures).
+    if (curl_operation_)
+    {
+      curl_operation_->DiscardAsyncState();
+    }
+    success = false;
+  }
+#endif
 
-  curl_operation_.reset(
-      new HttpOperation(http_request_->method_, url, http_request_->ssl_options_, callback_ptr,
-                        http_request_->headers_, http_request_->body_, http_request_->compression_,
-                        false, http_request_->timeout_ms_, reuse_connection,
-                        http_request_->is_log_enabled_, http_request_->retry_policy_));
-  bool success =
-      CURLE_OK == curl_operation_->SendAsync(this, [this, callback](HttpOperation &operation) {
-        // Both can hold at once: cancelling only raises a flag, and the transfer may already
-        // have been answered. A request that was answered is reported as answered.
-        if (operation.GetSessionState() == opentelemetry::ext::http::client::SessionState::Response)
-        {
-          // we have a http response
-          auto response          = std::unique_ptr<Response>(new Response());
-          response->headers_     = operation.GetResponseHeaders();
-          response->body_        = operation.GetResponseBody();
-          response->status_code_ = operation.GetResponseCode();
-          callback->OnResponse(*response);
-        }
-        else if (operation.WasAborted())
-        {
-          // Manually cancelled
-          callback->OnEvent(opentelemetry::ext::http::client::SessionState::Cancelled, "");
-        }
-        is_session_active_.store(false, std::memory_order_release);
-      });
-
+  // Keeps this session alive until the handler below has run, if the client held the last
+  // reference.
+  std::shared_ptr<Session> cancelled_session;
   if (success)
   {
     // We will try to create a background to poll events. But when the background is running, we
     // will reuse it instead of creating a new one.
-    http_client_.MaybeSpawnBackgroundThread();
+    bool spawn_failed = false;
+    http_client_.maybeSpawnBackgroundThread(&spawn_failed);
+    if (spawn_failed && http_client_.tryCancelPendingSession(session_id_, cancelled_session))
+    {
+      if (curl_operation_)
+      {
+        curl_operation_->DiscardAsyncState();
+      }
+      success = false;
+    }
   }
-  else
+
+  if (!success)
   {
+    // Clear active state before invoking the handler so CleanupSession won't enqueue an abort.
+    is_session_active_.store(false, std::memory_order_release);
     if (callback)
     {
       callback->OnEvent(opentelemetry::ext::http::client::SessionState::CreateFailed, "");
     }
-    is_session_active_.store(false, std::memory_order_release);
   }
 }
 
@@ -279,11 +335,24 @@ bool Session::CancelSession() noexcept
 
 bool Session::FinishSession() noexcept
 {
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
+  {
+    if (curl_operation_)
+    {
+      curl_operation_->Finish();
+    }
+    http_client_.CleanupSession(session_id_);
+  }
+  catch (...)
+  {}
+#else
   if (curl_operation_)
   {
     curl_operation_->Finish();
   }
   http_client_.CleanupSession(session_id_);
+#endif
   return true;
 }
 
@@ -663,11 +732,88 @@ bool HttpClient::MaybeSpawnBackgroundThread()
   return true;
 }
 
+bool HttpClient::maybeSpawnBackgroundThread(bool *spawn_failed) noexcept
+{
+  *spawn_failed = false;
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
+  {
+    return MaybeSpawnBackgroundThread();
+  }
+  catch (...)
+  {
+    *spawn_failed = true;
+    return false;
+  }
+#else
+  return MaybeSpawnBackgroundThread();
+#endif
+}
+
+bool HttpClient::tryCancelPendingSession(uint64_t session_id,
+                                         std::shared_ptr<Session> &removed) noexcept
+{
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
+  {
+#endif
+    std::lock_guard<std::mutex> background_lock{background_thread_m_};
+    std::lock_guard<std::mutex> sessions_lock{sessions_m_};
+    std::lock_guard<std::recursive_mutex> session_ids_lock{session_ids_m_};
+    // Hand the session back so its last reference is not dropped under these locks.
+    auto it = pending_to_add_session_ids_.find(session_id);
+    if (it != pending_to_add_session_ids_.end())
+    {
+      pending_to_add_session_ids_.erase(it);
+      auto session_it = sessions_.find(session_id);
+      if (session_it != sessions_.end())
+      {
+        removed = std::move(session_it->second);
+        sessions_.erase(session_it);
+      }
+      return true;
+    }
+    if (!background_thread_)
+    {
+      auto abort_it = pending_to_abort_sessions_.find(session_id);
+      if (abort_it != pending_to_abort_sessions_.end())
+      {
+        removed = std::move(abort_it->second);
+        pending_to_abort_sessions_.erase(abort_it);
+        return true;
+      }
+    }
+    return false;
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  }
+  catch (...)
+  {
+    return false;
+  }
+#endif
+}
+
 void HttpClient::ScheduleAddSession(uint64_t session_id)
 {
   {
     std::lock_guard<std::recursive_mutex> lock_guard{session_ids_m_};
     pending_to_add_session_ids_.insert(session_id);
+    pending_to_remove_session_handles_.erase(session_id);
+    pending_to_abort_sessions_.erase(session_id);
+  }
+
+  wakeupBackgroundThread();
+}
+
+void HttpClient::ScheduleAddSession(uint64_t session_id,
+                                    std::atomic<Session *> &owner,
+                                    Session *session)
+{
+  {
+    std::lock_guard<std::recursive_mutex> lock_guard{session_ids_m_};
+    pending_to_add_session_ids_.insert(session_id);
+    // Nothing below can throw, so a caller that catches never has to undo a published session.
+    owner.store(session, std::memory_order_release);
     pending_to_remove_session_handles_.erase(session_id);
     pending_to_abort_sessions_.erase(session_id);
   }

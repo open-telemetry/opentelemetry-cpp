@@ -31,6 +31,7 @@
 #  include "opentelemetry/common/detail/ascii.h"
 #endif
 
+#include "opentelemetry/common/macros.h"
 #include "opentelemetry/common/string_util.h"
 #include "opentelemetry/ext/http/client/curl/http_client_curl.h"
 #include "opentelemetry/ext/http/client/curl/http_operation_curl.h"
@@ -459,6 +460,21 @@ void HttpOperation::DispatchEvent(opentelemetry::ext::http::client::SessionState
   session_state_ = type;
 }
 
+static void ReleaseCurlResource(HttpCurlEasyResource &resource) noexcept
+{
+  if (resource.easy_handle != nullptr)
+  {
+    curl_easy_cleanup(resource.easy_handle);
+    resource.easy_handle = nullptr;
+  }
+
+  if (resource.headers_chunk != nullptr)
+  {
+    curl_slist_free_all(resource.headers_chunk);
+    resource.headers_chunk = nullptr;
+  }
+}
+
 HttpOperation::HttpOperation(opentelemetry::ext::http::client::Method method,
                              std::string url,
                              const HttpSslOptions &ssl_options,
@@ -505,32 +521,44 @@ HttpOperation::HttpOperation(opentelemetry::ext::http::client::Method method,
     return;
   }
 
-  // Validate before libcurl copies these borrowed headers. Setup reports any
-  // failure before either the synchronous or asynchronous path can send.
-  for (const auto &kv : request_headers_)
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
   {
-    if (!IsValidRequestHeader(kv.first, kv.second))
-    {
-      header_setup_result_ = CURLE_BAD_FUNCTION_ARGUMENT;
-      break;
-    }
-  }
-  if (header_setup_result_ == CURLE_OK)
-  {
+#endif
+    // Validate before libcurl copies these borrowed headers. Setup reports any
+    // failure before either the synchronous or asynchronous path can send.
     for (const auto &kv : request_headers_)
     {
-      const auto header = std::string(kv.first).append(": ").append(kv.second);
-      auto *headers     = curl_slist_append(curl_resource_.headers_chunk, header.c_str());
-      if (headers == nullptr)
+      if (!IsValidRequestHeader(kv.first, kv.second))
       {
-        curl_slist_free_all(curl_resource_.headers_chunk);
-        curl_resource_.headers_chunk = nullptr;
-        header_setup_result_         = CURLE_OUT_OF_MEMORY;
+        header_setup_result_ = CURLE_BAD_FUNCTION_ARGUMENT;
         break;
       }
-      curl_resource_.headers_chunk = headers;
     }
+    if (header_setup_result_ == CURLE_OK)
+    {
+      for (const auto &kv : request_headers_)
+      {
+        const auto header = std::string(kv.first).append(": ").append(kv.second);
+        auto *headers     = curl_slist_append(curl_resource_.headers_chunk, header.c_str());
+        if (headers == nullptr)
+        {
+          curl_slist_free_all(curl_resource_.headers_chunk);
+          curl_resource_.headers_chunk = nullptr;
+          header_setup_result_         = CURLE_OUT_OF_MEMORY;
+          break;
+        }
+        curl_resource_.headers_chunk = headers;
+      }
+    }
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
   }
+  catch (...)
+  {
+    ReleaseCurlResource(curl_resource_);
+    throw;
+  }
+#endif
 
   DispatchEvent(opentelemetry::ext::http::client::SessionState::Created);
 }
@@ -636,17 +664,26 @@ void HttpOperation::Cleanup()
   }
 
   // Sync mode
+  ReleaseCurlResource(curl_resource_);
+}
+
+void HttpOperation::DiscardAsyncState() noexcept
+{
   if (curl_resource_.easy_handle != nullptr)
   {
-    curl_easy_cleanup(curl_resource_.easy_handle);
-    curl_resource_.easy_handle = nullptr;
+    curl_easy_setopt(curl_resource_.easy_handle, CURLOPT_PRIVATE, NULL);
   }
-
-  if (curl_resource_.headers_chunk != nullptr)
+  if (async_data_)
   {
-    curl_slist_free_all(curl_resource_.headers_chunk);
-    curl_resource_.headers_chunk = nullptr;
+    // Abort() on a cancelling thread may still read async_data_, so keep it and only unpublish
+    // the session. Without the callback, Cleanup() does not report this request.
+    async_data_->session.store(nullptr, std::memory_order_release);
+    async_data_->callback = nullptr;
   }
+  last_curl_result_ = CURLE_FAILED_INIT;
+  session_state_    = opentelemetry::ext::http::client::SessionState::CreateFailed;
+  Cleanup();
+  ReleaseCurlResource(curl_resource_);
 }
 
 bool HttpOperation::IsRetryable()
@@ -1516,45 +1553,58 @@ CURLcode HttpOperation::SendAsync(Session *session, std::function<void(HttpOpera
     return CURLE_FAILED_INIT;
   }
 
-  async_data_.reset(new AsyncData());
-  async_data_->is_promise_running.store(false, std::memory_order_release);
-  async_data_->session.store(nullptr, std::memory_order_release);
-
-  ReleaseResponse();
-
-  CURLcode code     = Setup();
-  last_curl_result_ = code;
-  if (code != CURLE_OK)
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+  try
   {
-    // No session owns the curl resources yet. Leave cleanup on the synchronous
-    // path so a rejected request does not leak its easy handle or header list.
-    async_data_.reset();
-    const char *message = GetCurlErrorMessage(code);
-    DispatchEvent(opentelemetry::ext::http::client::SessionState::ConnectFailed, message);
-    return code;
+#endif
+    async_data_.reset(new AsyncData());
+    async_data_->is_promise_running.store(false, std::memory_order_release);
+    async_data_->session.store(nullptr, std::memory_order_release);
+
+    ReleaseResponse();
+
+    CURLcode code     = Setup();
+    last_curl_result_ = code;
+    if (code != CURLE_OK)
+    {
+      // No session owns the curl resources yet. Leave cleanup on the synchronous
+      // path so a rejected request does not leak its easy handle or header list.
+      async_data_.reset();
+      const char *message = GetCurlErrorMessage(code);
+      DispatchEvent(opentelemetry::ext::http::client::SessionState::ConnectFailed, message);
+      return code;
+    }
+    curl_easy_setopt(curl_resource_.easy_handle, CURLOPT_PRIVATE, session);
+
+    // Only a session can be cancelled, so only this path needs the progress callback live. Setting
+    // it here, on the thread that owns the handle and before the handle is scheduled, leaves
+    // Abort() with nothing to do but raise the flag.
+    curl_easy_setopt(curl_resource_.easy_handle, CURLOPT_NOPROGRESS, 0L);
+
+    DispatchEvent(opentelemetry::ext::http::client::SessionState::Connecting);
+    is_finished_.store(false, std::memory_order_release);
+    is_aborted_.store(false, std::memory_order_release);
+    is_cleaned_.store(false, std::memory_order_release);
+
+    if (false == async_data_->is_promise_running.exchange(true, std::memory_order_acq_rel))
+    {
+      async_data_->result_promise = std::promise<CURLcode>();
+      async_data_->result_future  = async_data_->result_promise.get_future();
+    }
+    async_data_->callback = std::move(callback);
+
+    // Publishes the session last, so the rollback below never races a cancelling thread.
+    session->GetHttpClient().ScheduleAddSession(session->GetSessionId(), async_data_->session,
+                                                session);
+    return CURLE_OK;
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
   }
-  curl_easy_setopt(curl_resource_.easy_handle, CURLOPT_PRIVATE, session);
-
-  // Only a session can be cancelled, so only this path needs the progress callback live. Setting
-  // it here, on the thread that owns the handle and before the handle is scheduled, leaves
-  // Abort() with nothing to do but raise the flag.
-  curl_easy_setopt(curl_resource_.easy_handle, CURLOPT_NOPROGRESS, 0L);
-
-  DispatchEvent(opentelemetry::ext::http::client::SessionState::Connecting);
-  is_finished_.store(false, std::memory_order_release);
-  is_aborted_.store(false, std::memory_order_release);
-  is_cleaned_.store(false, std::memory_order_release);
-
-  async_data_->session.store(session, std::memory_order_release);
-  if (false == async_data_->is_promise_running.exchange(true, std::memory_order_acq_rel))
+  catch (...)
   {
-    async_data_->result_promise = std::promise<CURLcode>();
-    async_data_->result_future  = async_data_->result_promise.get_future();
+    DiscardAsyncState();
+    return CURLE_FAILED_INIT;
   }
-  async_data_->callback = std::move(callback);
-
-  session->GetHttpClient().ScheduleAddSession(session->GetSessionId());
-  return CURLE_OK;
+#endif
 }
 
 Headers HttpOperation::GetResponseHeaders()

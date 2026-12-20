@@ -1111,6 +1111,20 @@ if(OTELCPP_BUILD_TESTING)
       TEST_PREFIX exporter.otlp.
       TEST_LIST otlp_http_exporter_custom_client_test)
 
+    # Executable allocation overrides cannot intercept Windows DLL allocations.
+    if(NOT (WIN32 AND BUILD_SHARED_LIBS))
+      add_executable(otlp_http_client_allocation_failure_test
+                     test/otlp_http_client_allocation_failure_test.cc)
+      target_link_libraries(
+        otlp_http_client_allocation_failure_test
+        ${GTEST_BOTH_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT} ${GMOCK_LIB}
+        opentelemetry_exporter_otlp_http opentelemetry_http_client_nosend)
+      gtest_add_tests(
+        TARGET otlp_http_client_allocation_failure_test
+        TEST_PREFIX exporter.otlp.
+        TEST_LIST otlp_http_client_allocation_failure_test)
+    endif()
+
     add_executable(otlp_http_metric_exporter_custom_client_test
                    test/otlp_http_metric_exporter_custom_client_test.cc)
     target_link_libraries(

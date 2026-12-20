@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <functional>
 #include <iostream>
+#include <iterator>
 #include <list>
 #include <memory>
 #include <mutex>
@@ -19,6 +20,7 @@
 
 #include "nlohmann/json.hpp"
 #include "opentelemetry/common/detail/ascii.h"
+#include "opentelemetry/common/macros.h"
 #include "opentelemetry/common/timestamp.h"
 #include "opentelemetry/exporters/otlp/otlp_http.h"
 #include "opentelemetry/exporters/otlp/otlp_http_client.h"
@@ -206,7 +208,76 @@ public:
         break;
     }
 
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+    try
+    {
+      LogSessionState(state, reason);
+    }
+    catch (...)
+    {
+      // Keep Unbind below running even if diagnostic formatting/logging throws.
+    }
+#else
+    LogSessionState(state, reason);
+#endif
+
     // If any failure event occurs, release the condition variable to unblock main thread
+    if (need_stop)
+    {
+      bool expected = false;
+      if (stopping_.compare_exchange_strong(expected, true, std::memory_order_release))
+      {
+        Unbind(sdk::common::ExportResult::kFailure);
+      }
+    }
+  }
+
+  void Unbind(sdk::common::ExportResult result)
+  {
+    // ReleaseSession may destroy this object, so we need to move owner and session into stack
+    // first.
+    OtlpHttpClient *owner                                    = owner_;
+    const opentelemetry::ext::http::client::Session *session = session_;
+    auto callback                                            = std::move(result_callback_);
+    google::protobuf::Message *response                      = response_;
+
+    owner_    = nullptr;
+    session_  = nullptr;
+    response_ = nullptr;
+
+    // Run the callback before releasing the session, so the arena-owned response stays alive.
+    if (callback)
+    {
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+      try
+      {
+        callback(result, response);
+      }
+      catch (...)
+      {}
+#else
+      callback(result, response);
+#endif
+    }
+
+    if (nullptr != owner && nullptr != session)
+    {
+      // Release the session at last
+      owner->ReleaseSession(*session);
+    }
+  }
+
+  void Bind(OtlpHttpClient *owner,
+            const opentelemetry::ext::http::client::Session &session) noexcept
+  {
+    session_ = &session;
+    owner_   = owner;
+  }
+
+private:
+  void LogSessionState(http_client::SessionState state,
+                       opentelemetry::nostd::string_view reason) const
+  {
     switch (state)
     {
       case http_client::SessionState::CreateFailed: {
@@ -345,51 +416,8 @@ public:
       default:
         break;
     }
-
-    if (need_stop)
-    {
-      bool expected = false;
-      if (stopping_.compare_exchange_strong(expected, true, std::memory_order_release))
-      {
-        Unbind(sdk::common::ExportResult::kFailure);
-      }
-    }
   }
 
-  void Unbind(sdk::common::ExportResult result)
-  {
-    // ReleaseSession may destroy this object, so we need to move owner and session into stack
-    // first.
-    OtlpHttpClient *owner                                    = owner_;
-    const opentelemetry::ext::http::client::Session *session = session_;
-    auto callback                                            = std::move(result_callback_);
-    google::protobuf::Message *response                      = response_;
-
-    owner_    = nullptr;
-    session_  = nullptr;
-    response_ = nullptr;
-
-    // Run the callback before releasing the session, so the arena-owned response stays alive.
-    if (callback)
-    {
-      callback(result, response);
-    }
-
-    if (nullptr != owner && nullptr != session)
-    {
-      // Release the session at last
-      owner->ReleaseSession(*session);
-    }
-  }
-
-  void Bind(OtlpHttpClient *owner,
-            const opentelemetry::ext::http::client::Session &session) noexcept
-  {
-    session_ = &session;
-    owner_   = owner;
-  }
-
-private:
   // Define a mutex to keep thread safety
   std::mutex mutex_;
 
@@ -899,7 +927,7 @@ void OtlpHttpClient::ReleaseSession(
   if (session_iter != running_sessions_.end())
   {
     // Move session and handle into gc list, and they will be destroyed later
-    gc_sessions_.emplace_back(std::move(session_iter->second));
+    gc_sessions_.splice(gc_sessions_.end(), running_session_data_, session_iter->second);
     running_sessions_.erase(session_iter);
 
     finished_session_counter_.fetch_add(1, std::memory_order_release);
@@ -1070,12 +1098,45 @@ void OtlpHttpClient::addSession(HttpSessionData &&session_data) noexcept
   std::shared_ptr<opentelemetry::ext::http::client::Session> session = session_data.session;
   std::shared_ptr<opentelemetry::ext::http::client::EventHandler> handle =
       session_data.event_handle;
+  bool added = true;
   {
     std::lock_guard<std::recursive_mutex> guard{session_manager_lock_};
     static_cast<ResponseHandler *>(handle.get())->Bind(this, *session);
 
-    HttpSessionData &store_session_data = running_sessions_[session.get()];
-    store_session_data                  = std::move(session_data);
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+    try
+    {
+#endif
+      running_session_data_.emplace_back(std::move(session_data));
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+      try
+      {
+#endif
+        running_sessions_[session.get()] = std::prev(running_session_data_.end());
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+      }
+      catch (...)
+      {
+        // Take the data back so the arena outlives the handler's failure report below.
+        session_data = std::move(running_session_data_.back());
+        running_session_data_.pop_back();
+        throw;
+      }
+    }
+    catch (...)
+    {
+      added = false;
+    }
+#endif
+  }
+
+  if (!added)
+  {
+    // ReleaseSession cannot find an untracked session, so drop it from the HTTP client here.
+    session->FinishSession();
+    // Ends the request through Unbind, as a failed send would.
+    handle->OnEvent(opentelemetry::ext::http::client::SessionState::CreateFailed, "");
+    return;
   }
 
   start_session_counter_.fetch_add(1, std::memory_order_release);

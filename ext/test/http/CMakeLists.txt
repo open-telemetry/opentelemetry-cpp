@@ -15,6 +15,17 @@ if(OTELCPP_WITH_HTTP_CLIENT_CURL)
     TARGET ${FILENAME}
     TEST_PREFIX ext.http.curl.
     TEST_LIST ${FILENAME})
+
+  # Executable allocation overrides cannot intercept Windows DLL allocations.
+  if(NOT (WIN32 AND BUILD_SHARED_LIBS))
+    add_executable(curl_allocation_failure_test curl_allocation_failure_test.cc)
+    target_link_libraries(
+      curl_allocation_failure_test
+      PRIVATE ${GTEST_BOTH_LIBRARIES} opentelemetry_http_client_curl
+              CURL::libcurl)
+    gtest_add_tests(TARGET curl_allocation_failure_test
+                    TEST_PREFIX ext.http.curl.)
+  endif()
 endif()
 
 set(SOCKET_TOOLS_FILENAME socket_tools_test)

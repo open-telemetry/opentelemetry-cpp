@@ -805,6 +805,24 @@ cc_test(
 )
 
 cc_test(
+    name = "otlp_http_client_allocation_failure_test",
+    srcs = ["test/otlp_http_client_allocation_failure_test.cc"],
+    # Preserve the test's new/delete overrides; libc malloc/free are still checked.
+    env = {"VALGRIND_OPTS": "--soname-synonyms=somalloc=nouserintercepts"},
+    tags = [
+        "otlp",
+        "otlp_http",
+        "test",
+    ],
+    deps = [
+        ":otlp_http_client",
+        ":otlp_http_exporter",
+        "//test_common/src/http/client/nosend:http_client_nosend",
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+cc_test(
     name = "otlp_http_exporter_factory_test",
     srcs = ["test/otlp_http_exporter_factory_test.cc"],
     tags = [
