@@ -14,15 +14,22 @@ find_package(gRPC CONFIG QUIET)
 set(gRPC_PROVIDER "find_package")
 
 if(NOT gRPC_FOUND)
+  set(_grpc_GIT_SUBMODULES
+      "third_party/re2"
+      "third_party/abseil-cpp"
+      "third_party/protobuf"
+      "third_party/cares/cares")
+  # grpc-proto became a required submodule in grpc v1.84.0. Older tags do not
+  # have it and the submodule update fails on an unknown path.
+  string(REGEX MATCH "[0-9]+\\.[0-9]+(\\.[0-9]+)?" _grpc_VERSION "${grpc_GIT_TAG}")
+  if(_grpc_VERSION AND _grpc_VERSION VERSION_GREATER_EQUAL "1.84")
+    list(APPEND _grpc_GIT_SUBMODULES "third_party/grpc-proto")
+  endif()
   FetchContent_Declare(
       "grpc"
       GIT_REPOSITORY  "https://github.com/grpc/grpc.git"
       GIT_TAG "${grpc_GIT_TAG}"
-      GIT_SUBMODULES
-          "third_party/re2"
-          "third_party/abseil-cpp"
-          "third_party/protobuf"
-          "third_party/cares/cares"
+      GIT_SUBMODULES ${_grpc_GIT_SUBMODULES}
       )
   set(gRPC_PROVIDER "fetch_repository")
 
