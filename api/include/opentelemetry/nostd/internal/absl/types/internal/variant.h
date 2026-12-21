@@ -1390,11 +1390,21 @@ class VariantCopyBaseNontrivial : protected VariantMoveBase<T...> {
     const VariantCopyBaseNontrivial* other;
   };
 
+// If Construct throws, ~Base runs destroy() with index_ still variant_npos,
+// so no alternative is destroyed. GCC 15 (-O3, C++20+) cannot prove that and
+// reports a false positive -Wmaybe-uninitialized on that unwinding path.
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wmaybe-uninitialized"
+#endif
   VariantCopyBaseNontrivial(VariantCopyBaseNontrivial const& other)
       : Base(NoopConstructorTag()) {
     VisitIndices<sizeof...(T)>::Run(Construct{this, &other}, other.index_);
     index_ = other.index_;
   }
+#if defined(__GNUC__) && !defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
   VariantCopyBaseNontrivial& operator=(VariantCopyBaseNontrivial&&) = default;
   VariantCopyBaseNontrivial& operator=(VariantCopyBaseNontrivial const&) =
