@@ -14,7 +14,7 @@
 #     - opentelemetry-cpp/MODULE.bazel
 
 abseil=20260817.0
-zlib=v1.3.2
+zlib=v1.4
 curl=curl-8_24_0
 protobuf=v37.1
 grpc=v1.86.1
