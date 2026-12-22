@@ -2,103 +2,122 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // clang-format off
-Create@OStreamSpanExporterFactory@trace@exporter@v1@opentelemetry
-Create@SimpleSpanProcessorFactory@trace@sdk@v1@opentelemetry
-Create@BatchSpanProcessorFactory@trace@sdk@v1@opentelemetry
-BatchSpanProcessorOptions@trace@sdk@v1@opentelemetry
-GetMaxQueueSizeFromEnv@batch_span_processor_options_env@trace@sdk@v1@opentelemetry
-GetScheduleDelayFromEnv@batch_span_processor_options_env@trace@sdk@v1@opentelemetry
-GetExportTimeoutFromEnv@batch_span_processor_options_env@trace@sdk@v1@opentelemetry
-GetMaxExportBatchSizeFromEnv@batch_span_processor_options_env@trace@sdk@v1@opentelemetry
-Create@TracerProviderFactory@trace@sdk@v1@opentelemetry
-Create@LoggerProviderFactory@logs@sdk@v1@opentelemetry
-Create@BatchLogRecordProcessorFactory@logs@sdk@v1@opentelemetry
-BatchLogRecordProcessorOptions@logs@sdk@v1@opentelemetry
-GetMaxQueueSizeFromEnv@batch_log_record_processor_options_env@logs@sdk@v1@opentelemetry
-GetScheduleDelayFromEnv@batch_log_record_processor_options_env@logs@sdk@v1@opentelemetry
-GetExportTimeoutFromEnv@batch_log_record_processor_options_env@logs@sdk@v1@opentelemetry
-GetMaxExportBatchSizeFromEnv@batch_log_record_processor_options_env@logs@sdk@v1@opentelemetry
-Create@SimpleLogRecordProcessorFactory@logs@sdk@v1@opentelemetry
-Create@MultiLogRecordProcessorFactory@logs@sdk@v1@opentelemetry
-TracerProvider@trace@sdk@v1@opentelemetry
-ForceFlush@TracerProvider@trace@sdk@v1@opentelemetry
-Shutdown@TracerProvider@trace@sdk@v1@opentelemetry
-LoggerProvider@logs@sdk@v1@opentelemetry
-ForceFlush@LoggerProvider@logs@sdk@v1@opentelemetry
-Shutdown@LoggerProvider@logs@sdk@v1@opentelemetry
-OStreamLogRecordExporter@logs@exporter@v1@opentelemetry
-Create@OStreamMetricExporterFactory@metrics@exporter@v1@opentelemetry
-Create@PeriodicExportingMetricReaderFactory@metrics@sdk@v1@opentelemetry
-PeriodicExportingMetricReaderOptions@metrics@sdk@v1@opentelemetry
-Create@MeterProviderFactory@metrics@sdk@v1@opentelemetry
-Create@MeterContextFactory@metrics@sdk@v1@opentelemetry
-Create@ViewFactory@metrics@sdk@v1@opentelemetry
-Create@MeterSelectorFactory@metrics@sdk@v1@opentelemetry
-Create@InstrumentSelectorFactory@metrics@sdk@v1@opentelemetry
-AddMetricReader@MeterContext@metrics@sdk@v1@opentelemetry
-AddMetricReader@MeterProvider@metrics@sdk@v1@opentelemetry
-MeterProvider@metrics@sdk@v1@opentelemetry
-ForceFlush@MeterProvider@metrics@sdk@v1@opentelemetry
-Shutdown@MeterProvider@metrics@sdk@v1@opentelemetry
-AddView@MeterProvider@metrics@sdk@v1@opentelemetry
-SetTracerProvider@Provider@trace@sdk@v1@opentelemetry
-SetMeterProvider@Provider@metrics@sdk@v1@opentelemetry
-SetLoggerProvider@Provider@logs@sdk@v1@opentelemetry
-SetLogLevel@GlobalLogHandler@internal_log@common@sdk@v1@opentelemetry
+
+// Symbols exported by opentelemetry_cpp.dll.
+//
+// This file is preprocessed with the compile definitions of the
+// opentelemetry_cpp target. Each remaining line is then matched by
+// make_def.ps1 against the start of the decorated symbol names.
+//
+// The inline ABI namespace (v1, v2, ...) is part of every decorated name.
+// Spell it OTEL_ABI_NAMESPACE, so the list follows the ABI version of the
+// build.
+
+#ifndef OPENTELEMETRY_ABI_VERSION_NO
+#  error "OPENTELEMETRY_ABI_VERSION_NO must be defined to preprocess input.src"
+#endif
+
+#define OTEL_ABI_NAMESPACE_CONCAT_(A, B) A##B
+#define OTEL_ABI_NAMESPACE_CONCAT(A, B) OTEL_ABI_NAMESPACE_CONCAT_(A, B)
+#define OTEL_ABI_NAMESPACE OTEL_ABI_NAMESPACE_CONCAT(v, OPENTELEMETRY_ABI_VERSION_NO)
+
+Create@OStreamSpanExporterFactory@trace@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@SimpleSpanProcessorFactory@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@BatchSpanProcessorFactory@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+BatchSpanProcessorOptions@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetMaxQueueSizeFromEnv@batch_span_processor_options_env@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetScheduleDelayFromEnv@batch_span_processor_options_env@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetExportTimeoutFromEnv@batch_span_processor_options_env@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetMaxExportBatchSizeFromEnv@batch_span_processor_options_env@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@TracerProviderFactory@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@LoggerProviderFactory@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@BatchLogRecordProcessorFactory@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+BatchLogRecordProcessorOptions@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetMaxQueueSizeFromEnv@batch_log_record_processor_options_env@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetScheduleDelayFromEnv@batch_log_record_processor_options_env@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetExportTimeoutFromEnv@batch_log_record_processor_options_env@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+GetMaxExportBatchSizeFromEnv@batch_log_record_processor_options_env@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@SimpleLogRecordProcessorFactory@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@MultiLogRecordProcessorFactory@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+TracerProvider@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+ForceFlush@TracerProvider@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Shutdown@TracerProvider@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+LoggerProvider@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+ForceFlush@LoggerProvider@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Shutdown@LoggerProvider@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+OStreamLogRecordExporter@logs@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OStreamMetricExporterFactory@metrics@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@PeriodicExportingMetricReaderFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+PeriodicExportingMetricReaderOptions@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@MeterProviderFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@MeterContextFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@ViewFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@MeterSelectorFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Create@InstrumentSelectorFactory@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+AddMetricReader@MeterContext@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+AddMetricReader@MeterProvider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+MeterProvider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+ForceFlush@MeterProvider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+Shutdown@MeterProvider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+AddView@MeterProvider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+SetTracerProvider@Provider@trace@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+SetMeterProvider@Provider@metrics@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+SetLoggerProvider@Provider@logs@sdk@OTEL_ABI_NAMESPACE@opentelemetry
+SetLogLevel@GlobalLogHandler@internal_log@common@sdk@OTEL_ABI_NAMESPACE@opentelemetry
 
 #if defined(WITH_OTLP_GRPC) || defined(WITH_OTLP_HTTP)
-GetOtlpDefaultTracesTimeout@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultTracesHeaders@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultLogsTimeout@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultLogsHeaders@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultMetricsTimeout@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultMetricsHeaders@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultTracesSslCertificatePath@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultMetricsSslCertificatePath@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultLogsSslCertificatePath@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultTracesSslCertificateString@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultMetricsSslCertificateString@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultLogsSslCertificateString@otlp@exporter@v1@opentelemetry
+GetOtlpDefaultTracesTimeout@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultTracesHeaders@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultLogsTimeout@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultLogsHeaders@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultMetricsTimeout@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultMetricsHeaders@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultTracesSslCertificatePath@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultMetricsSslCertificatePath@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultLogsSslCertificatePath@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultTracesSslCertificateString@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultMetricsSslCertificateString@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultLogsSslCertificateString@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
 #endif  // defined(WITH_OTLP_GRPC) || defined(WITH_OTLP_HTTP)
 
 #if defined(WITH_OTLP_GRPC)
-Create@OtlpGrpcClientFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpGrpcExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpGrpcMetricExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpGrpcLogRecordExporterFactory@otlp@exporter@v1@opentelemetry
-OtlpGrpcExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpGrpcMetricExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpGrpcLogRecordExporterOptions@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcTracesEndpoint@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcMetricsEndpoint@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcLogsEndpoint@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcTracesIsInsecure@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcMetricsIsInsecure@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultGrpcLogsIsInsecure@otlp@exporter@v1@opentelemetry
+Create@OtlpGrpcClientFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpGrpcExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpGrpcMetricExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpGrpcLogRecordExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpGrpcExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpGrpcMetricExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpGrpcLogRecordExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcTracesEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcMetricsEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcLogsEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcTracesIsInsecure@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcMetricsIsInsecure@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultGrpcLogsIsInsecure@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
 #endif  // defined(WITH_OTLP_GRPC)
 
 #if defined(WITH_OTLP_HTTP)
-Create@OtlpHttpExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpHttpMetricExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpHttpLogRecordExporterFactory@otlp@exporter@v1@opentelemetry
-OtlpHttpExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpHttpMetricExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpHttpLogRecordExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpHttpExporterRuntimeOptions@otlp@exporter@v1@opentelemetry
-OtlpHttpMetricExporterRuntimeOptions@otlp@exporter@v1@opentelemetry
-OtlpHttpLogRecordExporterRuntimeOptions@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultHttpTracesEndpoint@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultHttpMetricsEndpoint@otlp@exporter@v1@opentelemetry
-GetOtlpDefaultHttpLogsEndpoint@otlp@exporter@v1@opentelemetry
+Create@OtlpHttpExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpHttpMetricExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpHttpLogRecordExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpMetricExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpLogRecordExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpExporterRuntimeOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpMetricExporterRuntimeOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpHttpLogRecordExporterRuntimeOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultHttpTracesEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultHttpMetricsEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+GetOtlpDefaultHttpLogsEndpoint@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
 #endif  // defined(WITH_OTLP_HTTP)
 
 #if defined(WITH_OTLP_FILE)
-Create@OtlpFileExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpFileLogRecordExporterFactory@otlp@exporter@v1@opentelemetry
-Create@OtlpFileMetricExporterFactory@otlp@exporter@v1@opentelemetry
-OtlpFileExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpFileLogRecordExporterOptions@otlp@exporter@v1@opentelemetry
-OtlpFileMetricExporterOptions@otlp@exporter@v1@opentelemetry
+Create@OtlpFileExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpFileLogRecordExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+Create@OtlpFileMetricExporterFactory@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpFileExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpFileLogRecordExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
+OtlpFileMetricExporterOptions@otlp@exporter@OTEL_ABI_NAMESPACE@opentelemetry
 #endif  // defined(WITH_OTLP_FILE)
 
 // clang-format on
