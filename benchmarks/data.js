@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797935535745,
+  "lastUpdate": 1797935571016,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -930316,6 +930316,132 @@ window.BENCHMARK_DATA = {
             "value": 61.925397151046326,
             "unit": "us/iter",
             "extra": "iterations: 2304\ncpu: 61.72447178819443 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "Tom.Tan@microsoft.com",
+            "name": "Tom Tan",
+            "username": "ThomsonTan"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "99958859cfc96c1dd98719a3ab38b2463e7ac6ad",
+          "message": "[BUILD] Export DLL symbols for the configured ABI version (#4859)\n\n* [BUILD] Export DLL symbols for the configured ABI version\n\nFixes #3646\n\next/src/dll/input.src hardcoded the v1 inline namespace in every symbol\npattern. With OTELCPP_BUILD_DLL and OTELCPP_WITH_ABI_VERSION_2 no\npattern matched, so the generated .def file had no exports and anything\nlinking against opentelemetry_cpp.dll failed with unresolved externals.\n\nChanges:\n\n- input.src spells the namespace OTEL_ABI_NAMESPACE, a macro built from\n  OPENTELEMETRY_ABI_VERSION_NO the way version.h builds it. If that\n  definition is missing, preprocessing stops on an #error instead of\n  producing an empty export list.\n- make_def.ps1 removes whitespace from each pattern. With\n  /Zc:preprocessor, cl prints \"v2 @opentelemetry\" after expanding the\n  macro, and that pattern would match nothing.\n- The preprocessed list, input.txt, moves from the source tree to the\n  build tree. Its content now depends on the ABI version, so two build\n  trees of one checkout must not share it.\n\nValidation (MSVC 19.44, Ninja, Debug, OTLP exporters off):\n\n- ABI v2: the .def file goes from 0 to 174 exports. The three examples\n  that import the DLL (example_simple, example_logs_simple,\n  metrics_ostream_example) fail to link on main; they now link and\n  exit 0.\n- ABI v1: the .def file is byte-identical to the one built from main.\n\nNot built: a DLL with the OTLP exporters enabled. For those sections\nonly the preprocessed symbol list was checked.\n\n* [BUILD] Link the changelog entry to PR 4859",
+          "timestamp": "2026-12-22T11:04:20+01:00",
+          "tree_id": "5fd845149b555f561ef18dc2405157df032ab2c3",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/99958859cfc96c1dd98719a3ab38b2463e7ac6ad"
+        },
+        "date": 1797935483312,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 18.32637050765867,
+            "unit": "ns/iter",
+            "extra": "iterations: 7618000\ncpu: 18.325337752691 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 65.78251733519242,
+            "unit": "ns/iter",
+            "extra": "iterations: 2122000\ncpu: 65.7766531573987 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 362.33572790465377,
+            "unit": "ns/iter",
+            "extra": "iterations: 394000\ncpu: 362.31307360406083 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 2207516.9689052706,
+            "unit": "ns/iter",
+            "extra": "iterations: 364\ncpu: 383280.5247252747 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 2084.7294592764147,
+            "unit": "ns/iter",
+            "extra": "iterations: 63177\ncpu: 2125.995473036043 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 2883.59367915455,
+            "unit": "ns/iter",
+            "extra": "iterations: 50830\ncpu: 2889.941569939124 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 2563.1042802196657,
+            "unit": "ns/iter",
+            "extra": "iterations: 57008\ncpu: 2187.8694042938205 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 3791.996341415881,
+            "unit": "ns/iter",
+            "extra": "iterations: 38471\ncpu: 3815.132177484433 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 21430.620639757744,
+            "unit": "ns/iter",
+            "extra": "iterations: 6522\ncpu: 21425.8728917519 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2526.5458019920834,
+            "unit": "ns/iter",
+            "extra": "iterations: 50710\ncpu: 2569.6831788602803 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 6570.994602937529,
+            "unit": "ns/iter",
+            "extra": "iterations: 21844\ncpu: 6540.38990111676 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 54163.08568604889,
+            "unit": "ns/iter",
+            "extra": "iterations: 2488\ncpu: 54215.3319935685 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 2585.209977617745,
+            "unit": "ns/iter",
+            "extra": "iterations: 57924\ncpu: 2619.502416959271 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 6829.527419337431,
+            "unit": "ns/iter",
+            "extra": "iterations: 20539\ncpu: 6877.135206192812 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 65808.02629578789,
+            "unit": "ns/iter",
+            "extra": "iterations: 2120\ncpu: 62451.415566031326 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.672474895710662,
+            "unit": "us/iter",
+            "extra": "iterations: 121535\ncpu: 1.6632526268153205 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 114.72157295176525,
+            "unit": "us/iter",
+            "extra": "iterations: 1208\ncpu: 114.5184321192052 us\nthreads: 1"
           }
         ]
       }
