@@ -83,6 +83,8 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
     metric_data.end_ts                  = collection_ts;
     last_delta_collection_ts_           = collection_ts;
 
+    metric_data.point_data_attr_.reserve(delta_metrics->Size());
+
     // Direct conversion of delta metrics to point data
     delta_metrics->GetAllEntries(
         [&metric_data](const MetricAttributes &attributes, Aggregation &aggregation) {
@@ -92,7 +94,7 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
           metric_data.point_data_attr_.emplace_back(std::move(point_data_attr));
           return true;
         });
-    return callback(metric_data);
+    return callback(std::move(metric_data));
   }
 
   if (delta_metrics->Size())
@@ -192,6 +194,7 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
   metric_data.aggregation_temporality = aggregation_temporarily;
   metric_data.start_ts                = last_collection_ts;
   metric_data.end_ts                  = collection_ts;
+  metric_data.point_data_attr_.reserve(result_to_export->Size());
   result_to_export->GetAllEntries(
       [&metric_data](const MetricAttributes &attributes, Aggregation &aggregation) {
         PointDataAttributes point_data_attr;
@@ -200,7 +203,7 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
         metric_data.point_data_attr_.emplace_back(std::move(point_data_attr));
         return true;
       });
-  return callback(metric_data);
+  return callback(std::move(metric_data));
 }
 
 }  // namespace metrics

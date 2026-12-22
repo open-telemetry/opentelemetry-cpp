@@ -687,8 +687,8 @@ std::vector<MetricData> Meter::Collect(CollectorHandle *collector,
       continue;
     }
     metric_storage.second->Collect(collector, ctx->GetCollectors(), ctx->GetSDKStartTime(),
-                                   collect_ts, [&metric_data_list](const MetricData &metric_data) {
-                                     metric_data_list.push_back(metric_data);
+                                   collect_ts, [&metric_data_list](MetricData metric_data) {
+                                     metric_data_list.push_back(std::move(metric_data));
                                      return true;
                                    });
   }

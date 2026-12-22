@@ -196,6 +196,22 @@ otel_cc_benchmark(
 )
 
 otel_cc_benchmark(
+    name = "metric_collection_benchmark",
+    srcs = [
+        "metric_collection_benchmark.cc",
+    ],
+    tags = [
+        "benchmark",
+        "metrics",
+        "test",
+    ],
+    deps = [
+        "//sdk/src/metrics",
+        "//sdk/src/resource",
+    ],
+)
+
+otel_cc_benchmark(
     name = "sync_instruments_benchmark",
     srcs = [
         "sync_instruments_benchmark.cc",
