@@ -168,7 +168,9 @@ message(STATUS "DUMPBIN PATH: ${DUMPBIN_PATH}")
 # find Powershell executable
 find_program(POWERSHELL_PATH NAMES pwsh powershell REQUIRED)
 
-set(OPENTELEMETRY_INPUT_DEF "${CMAKE_CURRENT_SOURCE_DIR}/input.txt")
+# The preprocessed symbol list depends on the build options (ABI version,
+# exporters), so it belongs to the build tree, not the source tree.
+set(OPENTELEMETRY_INPUT_DEF "${CMAKE_CURRENT_BINARY_DIR}/input.txt")
 
 add_custom_command(
   OUTPUT ${OPENTELEMETRY_INPUT_DEF}

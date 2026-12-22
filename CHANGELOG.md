@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [BUILD] Export the DLL symbols of the configured ABI version, so that
+  `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
+  [#3646](https://github.com/open-telemetry/opentelemetry-cpp/issues/3646)
+
 * [CMAKE] Upgrade zlib from 1.3.2 to 1.4
   [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
 * [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
