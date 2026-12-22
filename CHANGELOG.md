@@ -21,6 +21,21 @@ Increment the:
   the configured cardinality limit.
   [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
 
+* [CMAKE] Upgrade zlib from 1.3.2 to 1.4
+  [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
+
+* [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
+  [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
+
+* [CMAKE] Upgrade to abseil 20260817.0, protobuf 37.1 and grpc 1.86.1.
+  Fetching gRPC 1.84+ with FetchContent requires CMake 3.22+
+  [#4854](https://github.com/open-telemetry/opentelemetry-cpp/pull/4854)
+
+* [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
+  back to 1.0 for positive ratios below 2^-56. These ratios now round like any
+  other, and a ratio rounding to a threshold of 2^56 drops every span
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
 * [API] Fix a crash when logging an `EventId` without a name in either ABI
   version. Pass the numeric ID and an empty name to `SetEventId`.
   [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
