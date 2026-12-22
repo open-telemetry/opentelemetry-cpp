@@ -18,6 +18,8 @@ Increment the:
 * [SDK] Add Entity support to Resource
   [#3652](https://github.com/open-telemetry/opentelemetry-cpp/issues/3652)
 
+* [CMAKE] Upgrade zlib from 1.3.2 to 1.4
+  [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
 * [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
   [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
 
