@@ -50,7 +50,7 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
   try
   {
 #endif
-    return buildMetricsLocked(collector, collectors, sdk_start_ts, collection_ts, delta_metrics,
+    return BuildMetricsLocked(collector, collectors, sdk_start_ts, collection_ts, delta_metrics,
                               callback);
 #if OPENTELEMETRY_HAVE_EXCEPTIONS
   }
@@ -61,7 +61,7 @@ bool TemporalMetricStorage::buildMetrics(CollectorHandle *collector,
 #endif
 }
 
-bool TemporalMetricStorage::buildMetricsLocked(
+bool TemporalMetricStorage::BuildMetricsLocked(
     CollectorHandle *collector,
     nostd::span<std::shared_ptr<CollectorHandle>> collectors,
     opentelemetry::common::SystemTimestamp sdk_start_ts,

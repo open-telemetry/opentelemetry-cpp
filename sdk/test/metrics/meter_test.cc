@@ -1106,6 +1106,35 @@ TEST_F(MeterCreateInstrumentTest, IdenticalAsyncInstruments)
   EXPECT_FALSE(log_handler_->HasWarnings());
 }
 
+TEST_F(MeterCreateInstrumentTest, ObservableCounterCallbacksSumIdenticalAttributes)
+{
+  auto observable_counter = meter_->CreateDoubleObservableCounter("observable_counter");
+  auto callback1          = ObservableResultDouble{20, {{"key", "value"}}};
+  auto callback2          = ObservableResultDouble{10, {{"key", "value"}}};
+
+  observable_counter->AddCallback(ObservableResultDouble::Callback, &callback1);
+  observable_counter->AddCallback(ObservableResultDouble::Callback, &callback2);
+
+  auto collect_and_check = [this](double expected) {
+    EXPECT_TRUE(metric_reader_ptr_->Collect([expected](ResourceMetrics &metric_data) {
+      const auto &data = metric_data.scope_metric_data_.at(0).metric_data_;
+      InstrumentDescriptor descriptor{"observable_counter", "", "",
+                                      InstrumentType::kObservableCounter,
+                                      InstrumentValueType::kDouble};
+      EXPECT_EQ(GetPointDataSize(data, descriptor), 1u);
+      EXPECT_DOUBLE_EQ(GetPointDataTotalSum(data, descriptor), expected);
+      return true;
+    }));
+  };
+
+  collect_and_check(30);
+  callback1.value = 25;
+  collect_and_check(35);
+
+  observable_counter->RemoveCallback(ObservableResultDouble::Callback, &callback1);
+  observable_counter->RemoveCallback(ObservableResultDouble::Callback, &callback2);
+}
+
 TEST_F(MeterCreateInstrumentTest, NameCaseConflictAsyncInstruments)
 {
   auto observable_counter1 =

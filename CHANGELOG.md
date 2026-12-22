@@ -18,7 +18,9 @@ Increment the:
 * [METRICS SDK] Stop exporting stale async attribute sets with cumulative
   temporality. Preserve reader-scoped callback behavior and overflow
   contributions, and bound per-reader monotonic counter baseline storage by
-  the configured cardinality limit.
+  the configured cardinality limit. Synchronous cumulative instruments retain
+  previously exported series at the cardinality limit, routing new series to
+  overflow.
   [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
 
 * [CMAKE] Upgrade zlib from 1.3.2 to 1.4
