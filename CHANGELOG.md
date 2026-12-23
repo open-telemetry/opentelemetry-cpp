@@ -23,6 +23,10 @@ Increment the:
   overflow.
   [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
 
+* [BUILD] Export the DLL symbols of the configured ABI version, so that
+  `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
+  [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
+
 * [CMAKE] Upgrade zlib from 1.3.2 to 1.4
   [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
 
