@@ -19,8 +19,8 @@ namespace trace
  * Controls how long a span is active.
  *
  * Creating a Scope makes the given span active. Destroying the Scope
- * restores the previous context without explicitly calling Span::End().
- * A span can remain open after it is no longer active.
+ * restores the previous context, and does not end a span the caller still
+ * holds. Call Span::End() to end it.
  */
 class Scope final
 {
