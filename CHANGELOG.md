@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `Resource::Create` falls back to `unknown_service` instead of throwing
+  `bad_variant_access` when `process.executable.name` holds a non-string value
+  and `service.name` is not set
+  [#4535](https://github.com/open-telemetry/opentelemetry-cpp/issues/4535)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
