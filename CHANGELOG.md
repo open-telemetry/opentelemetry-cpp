@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Keep the default internal log handler in static storage instead of a heap
+  allocation that is released only after `main` returns
+  [#4844](https://github.com/open-telemetry/opentelemetry-cpp/pull/4844)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
