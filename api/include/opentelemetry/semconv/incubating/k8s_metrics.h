@@ -5159,6 +5159,57 @@ CreateAsyncDoubleMetricK8sPodFilesystemCapacity(metrics::Meter *meter)
 }
 
 /**
+  The inodes used by the Pod's ephemeral storage.
+  <p>
+  This metric is derived from the
+  <a
+  href="https://pkg.go.dev/k8s.io/kubelet@v0.34.0/pkg/apis/stats/v1alpha1#FsStats">FsStats.InodesUsed</a>
+  field of the <a
+  href="https://pkg.go.dev/k8s.io/kubelet@v0.34.0/pkg/apis/stats/v1alpha1#PodStats">PodStats.EphemeralStorage</a>
+  of the Kubelet's stats API.
+  <p>
+  The total and free inodes of the backing filesystem are not reported per Pod
+  because they are the same as the node's root filesystem; see @code k8s.node.filesystem.inode.count
+  @endcode and @code k8s.node.filesystem.inode.free @endcode. <p> updowncounter
+ */
+static constexpr const char *kMetricK8sPodFilesystemInodeUsed = "k8s.pod.filesystem.inode.used";
+static constexpr const char *descrMetricK8sPodFilesystemInodeUsed =
+    "The inodes used by the Pod's ephemeral storage.";
+static constexpr const char *unitMetricK8sPodFilesystemInodeUsed = "{inode}";
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
+CreateSyncInt64MetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateInt64UpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                         descrMetricK8sPodFilesystemInodeUsed,
+                                         unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::unique_ptr<metrics::UpDownCounter<double>>
+CreateSyncDoubleMetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateDoubleUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                          descrMetricK8sPodFilesystemInodeUsed,
+                                          unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncInt64MetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateInt64ObservableUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                                   descrMetricK8sPodFilesystemInodeUsed,
+                                                   unitMetricK8sPodFilesystemInodeUsed);
+}
+
+static inline nostd::shared_ptr<metrics::ObservableInstrument>
+CreateAsyncDoubleMetricK8sPodFilesystemInodeUsed(metrics::Meter *meter)
+{
+  return meter->CreateDoubleObservableUpDownCounter(kMetricK8sPodFilesystemInodeUsed,
+                                                    descrMetricK8sPodFilesystemInodeUsed,
+                                                    unitMetricK8sPodFilesystemInodeUsed);
+}
+
+/**
   Pod filesystem usage.
   <p>
   This metric is derived from the
