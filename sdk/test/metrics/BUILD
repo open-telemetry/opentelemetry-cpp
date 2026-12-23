@@ -37,7 +37,10 @@ cc_test(
 
 cc_test(
     name = "all_tests",
-    srcs = glob(["*_test.cc"]),
+    srcs = glob(
+        ["*_test.cc"],
+        exclude = ["attributes_hashmap_allocation_test.cc"],
+    ),
     copts = [
         "-DUNIT_TESTING",
     ],
@@ -49,6 +52,21 @@ cc_test(
         "metrics_common_test_utils",
         "//sdk/src/metrics",
         "//test_common:headers",
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "attributes_hashmap_allocation_test",
+    srcs = ["attributes_hashmap_allocation_test.cc"],
+    # Preserve the test's new/delete overrides; libc malloc/free are still checked.
+    env = {"VALGRIND_OPTS": "--soname-synonyms=somalloc=nouserintercepts"},
+    tags = [
+        "metrics",
+        "test",
+    ],
+    deps = [
+        "//sdk/src/metrics",
         "@com_google_googletest//:gtest_main",
     ],
 )

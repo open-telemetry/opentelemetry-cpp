@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Keep the metric cardinality overflow attributes in each
+  `AttributesHashMap` instead of a function-local static
+  [#4846](https://github.com/open-telemetry/opentelemetry-cpp/pull/4846)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
