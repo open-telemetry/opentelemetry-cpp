@@ -15,12 +15,21 @@ Increment the:
 
 ## [Unreleased]
 
+* [METRICS SDK] Stop exporting stale async attribute sets with cumulative
+  temporality. Preserve reader-scoped callback behavior and overflow
+  contributions, and bound per-reader monotonic counter baseline storage by
+  the configured cardinality limit. Synchronous cumulative instruments retain
+  previously exported series at the cardinality limit, routing new series to
+  overflow.
+  [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
 
 * [CMAKE] Upgrade zlib from 1.3.2 to 1.4
   [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
+
 * [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
   [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
 
