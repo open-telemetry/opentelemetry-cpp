@@ -111,14 +111,12 @@ uint64_t CalculateThreshold(double sampling_probability) noexcept
 
 double ValidateRatio(double ratio, const char *sampler_name) noexcept
 {
-  // 2^-56; hex float literals would need C++17.
-  constexpr double kMinRatio = 1.0 / static_cast<double>(kMaxThreshold);
-  if (ratio == 0.0 || (ratio >= kMinRatio && ratio <= 1.0))
+  if (ratio >= 0.0 && ratio <= 1.0)
   {
     return ratio;
   }
   OTEL_INTERNAL_LOG_WARN("[" << sampler_name << "] ratio " << ratio
-                             << " is not 0 or within [2^-56, 1.0], using the default 1.0");
+                             << " is not within [0, 1.0], using the default 1.0");
   return 1.0;
 }
 
