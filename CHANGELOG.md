@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `Resource::Create` falls back to `unknown_service` instead of throwing
+  `bad_variant_access` when `process.executable.name` holds a non-string value
+  and `service.name` is not set
+  [#4535](https://github.com/open-telemetry/opentelemetry-cpp/issues/4535)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 
