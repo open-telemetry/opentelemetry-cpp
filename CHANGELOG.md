@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [BUILD] Enable baseline compiler warnings for default builds: `/W3` for
+  MSVC and `-Wall` for GCC, Clang, and AppleClang.
+  [#4835](https://github.com/open-telemetry/opentelemetry-cpp/pull/4835)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
