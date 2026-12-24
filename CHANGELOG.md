@@ -22,6 +22,9 @@ Increment the:
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
 
+* [DOC] Document that a `LogHandler` must not call `ForceFlush` or `Shutdown`
+  [#4435](https://github.com/open-telemetry/opentelemetry-cpp/issues/4435)
+
 * [CMAKE] Upgrade zlib from 1.3.2 to 1.4
   [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
 * [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
