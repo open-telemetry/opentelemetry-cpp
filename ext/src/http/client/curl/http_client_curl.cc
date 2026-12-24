@@ -801,6 +801,10 @@ bool HttpClient::doAbortSessions()
     {
       session.second->FinishOperation();
       has_data = true;
+
+      // libcurl can call the operation until the easy handle is removed.
+      std::lock_guard<std::recursive_mutex> session_id_lock_guard{session_ids_m_};
+      pending_to_remove_sessions_.push_back(session.second);
     }
   }
   return has_data;

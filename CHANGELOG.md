@@ -27,6 +27,9 @@ Increment the:
 * [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
   [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
 
+* [BUG] Keep a cancelled curl session until its easy handle is removed
+  [#4391](https://github.com/open-telemetry/opentelemetry-cpp/issues/4391)
+
 * [CMAKE] Upgrade to abseil 20260817.0, protobuf 37.1 and grpc 1.86.1.
   Fetching gRPC 1.84+ with FetchContent requires CMake 3.22+
   [#4854](https://github.com/open-telemetry/opentelemetry-cpp/pull/4854)
