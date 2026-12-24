@@ -12,6 +12,10 @@
 #else
 #  include <ctime>
 #endif
+#ifdef __linux__
+#  include <poll.h>
+#  include <sys/resource.h>
+#endif
 
 #ifdef ENABLE_OTLP_COMPRESSION_PREVIEW
 #  include <numeric>
@@ -27,7 +31,6 @@
 #include <functional>
 #include <limits>
 #include <map>
-#include <memory>
 #include <mutex>
 #include <sstream>
 #include <string>
@@ -41,14 +44,17 @@
 #include "opentelemetry/ext/http/client/http_client.h"
 #include "opentelemetry/ext/http/server/http_server.h"
 #include "opentelemetry/nostd/function_ref.h"
+#include "opentelemetry/nostd/shared_ptr.h"
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/common/global_log_handler.h"
 #include "opentelemetry/version.h"
 
 constexpr int HTTP_PORT{19000};
 
-namespace curl        = opentelemetry::ext::http::client::curl;
-namespace http_client = opentelemetry::ext::http::client;
-namespace nostd       = opentelemetry::nostd;
+namespace curl         = opentelemetry::ext::http::client::curl;
+namespace http_client  = opentelemetry::ext::http::client;
+namespace nostd        = opentelemetry::nostd;
+namespace internal_log = opentelemetry::sdk::common::internal_log;
 
 OPENTELEMETRY_BEGIN_NAMESPACE
 namespace ext
@@ -1057,6 +1063,66 @@ TEST_F(BasicCurlHttpTests, ShutdownDoesNotSpinWhileARetryIsQueued)
       << "join ms: " << std::chrono::duration_cast<std::chrono::milliseconds>(joined_in).count()
       << ", CPU ms: " << std::chrono::duration_cast<std::chrono::milliseconds>(cpu_used).count();
 }
+
+// libcurl reports a failed poll since 7.84.0.
+#if defined(__linux__) && LIBCURL_VERSION_NUM >= 0x075400
+class WaitFailureCounter : public internal_log::LogHandler
+{
+public:
+  void Handle(internal_log::LogLevel /* level */,
+              const char * /* file */,
+              int /* line */,
+              const char *msg,
+              const opentelemetry::sdk::common::AttributeMap & /* attributes */) noexcept override
+  {
+    if (std::strstr(msg, "Waiting for activity failed") != nullptr)
+    {
+      ++count;
+    }
+  }
+
+  std::atomic<int> count{0};
+};
+
+// The IO loop used to ignore a failed poll and spin.
+TEST_F(BasicCurlHttpTests, AFailedPollDoesNotSpin)
+{
+  auto *counter = new WaitFailureCounter;
+  const nostd::shared_ptr<internal_log::LogHandler> log_handler(counter);
+  const auto previous_log_handler = internal_log::GlobalLogHandler::GetLogHandler();
+
+  rlimit limit{};
+  ASSERT_EQ(0, getrlimit(RLIMIT_NOFILE, &limit));
+  rlimit no_files   = limit;
+  no_files.rlim_cur = 0;
+
+  const std::chrono::microseconds poll_fails_for{500000};
+  std::chrono::microseconds cpu_used{};
+  int poll_result = 0;
+  {
+    curl::HttpClient http_client;
+    internal_log::GlobalLogHandler::SetLogHandler(log_handler);
+    http_client.MaybeSpawnBackgroundThread();
+
+    // poll() fails when it gets more descriptors than RLIMIT_NOFILE.
+    EXPECT_EQ(0, setrlimit(RLIMIT_NOFILE, &no_files));
+    pollfd ignored{-1, POLLIN, 0};
+    poll_result           = poll(&ignored, 1, 0);
+    const auto cpu_before = ProcessCpuTime();
+    std::this_thread::sleep_for(poll_fails_for);
+    cpu_used = ProcessCpuTime() - cpu_before;
+    EXPECT_EQ(0, setrlimit(RLIMIT_NOFILE, &limit));
+  }
+  internal_log::GlobalLogHandler::SetLogHandler(previous_log_handler);
+
+  if (poll_result != -1)
+  {
+    GTEST_SKIP() << "RLIMIT_NOFILE does not reach poll() here, as under valgrind";
+  }
+  EXPECT_EQ(1, counter->count);
+  EXPECT_LT(cpu_used.count() * 2, poll_fails_for.count());
+}
+#endif
 
 // A cancel that arrives once the server has answered used to deliver Cancelled and the response,
 // so a handler treating either as terminal saw one request finish twice.
