@@ -5,15 +5,17 @@
 #include <atomic>
 #include <chrono>
 #include <cstddef>  // IWYU pragma: keep
+#include <cstdint>
 #include <cstdlib>
 #include <functional>
+#include <list>
 #include <memory>
 #include <mutex>
 #include <new>
 #include <string>
+#include <unordered_map>
 #include <utility>
 
-#include "opentelemetry/common/macros.h"
 #include "opentelemetry/exporters/otlp/otlp_http_client.h"
 #include "opentelemetry/exporters/otlp/otlp_http_exporter_options.h"
 #include "opentelemetry/ext/http/client/http_client.h"
@@ -27,6 +29,7 @@
 // clang-format off
 #include "opentelemetry/exporters/otlp/protobuf_include_prefix.h"  // IWYU pragma: keep
 #include <google/protobuf/arena.h>
+#include <google/protobuf/message.h>
 #include "opentelemetry/proto/collector/trace/v1/trace_service.pb.h"
 #include "opentelemetry/exporters/otlp/protobuf_include_suffix.h"  // IWYU pragma: keep
 // clang-format on
@@ -35,8 +38,8 @@
 namespace
 {
 // Allocations this thread may still make before one throws; negative disables the failure.
-thread_local long allocations_before_failure = -1;
-thread_local bool allocation_failed          = false;
+thread_local std::int64_t allocations_before_failure = -1;
+thread_local bool allocation_failed                  = false;
 }  // namespace
 
 // Keep allocation injection in this dedicated test executable.
@@ -134,7 +137,7 @@ public:
     return nullptr != nostd::get_if<OtlpHttpClient::HttpSessionData>(&session);
   }
 
-  static void AddSession(OtlpHttpClient &client, SessionResult &&session)
+  static void AddSession(OtlpHttpClient &client, SessionResult &session)
   {
     client.addSession(std::move(*nostd::get_if<OtlpHttpClient::HttpSessionData>(&session)));
   }
@@ -211,8 +214,8 @@ OtlpHttpClientOptions MakeOptions()
 // response alive for the callback, skip the send, and leave no running session behind.
 TEST(OtlpHttpClientAllocationFailure, AddSessionReportsFailure)
 {
-  long failures = 0;
-  for (long allocation = 0;; ++allocation)
+  std::int64_t failures = 0;
+  for (std::int64_t allocation = 0;; ++allocation)
   {
     SCOPED_TRACE(allocation);
     auto http_client = std::make_shared<CountingHttpClient>();
@@ -240,7 +243,7 @@ TEST(OtlpHttpClientAllocationFailure, AddSessionReportsFailure)
 
     allocation_failed          = false;
     allocations_before_failure = allocation;
-    OtlpHttpClientTestPeer::AddSession(client, std::move(session));
+    OtlpHttpClientTestPeer::AddSession(client, session);
     allocations_before_failure = -1;
 
     if (!allocation_failed)

@@ -31,7 +31,6 @@
 #  include "opentelemetry/common/detail/ascii.h"
 #endif
 
-#include "opentelemetry/common/macros.h"
 #include "opentelemetry/common/string_util.h"
 #include "opentelemetry/ext/http/client/curl/http_client_curl.h"
 #include "opentelemetry/ext/http/client/curl/http_operation_curl.h"

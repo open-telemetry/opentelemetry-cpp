@@ -20,7 +20,6 @@
 
 #include "nlohmann/json.hpp"
 #include "opentelemetry/common/detail/ascii.h"
-#include "opentelemetry/common/macros.h"
 #include "opentelemetry/common/timestamp.h"
 #include "opentelemetry/exporters/otlp/otlp_http.h"
 #include "opentelemetry/exporters/otlp/otlp_http_client.h"
@@ -213,7 +212,7 @@ public:
     {
       LogSessionState(state, reason);
     }
-    catch (...)
+    catch (...)  // NOLINT(bugprone-empty-catch)
     {
       // Keep Unbind below running even if diagnostic formatting/logging throws.
     }
@@ -253,7 +252,7 @@ public:
       {
         callback(result, response);
       }
-      catch (...)
+      catch (...)  // NOLINT(bugprone-empty-catch)
       {}
 #else
       callback(result, response);

@@ -17,7 +17,6 @@
 #include <unordered_set>
 #include <utility>
 
-#include "opentelemetry/common/macros.h"
 #include "opentelemetry/ext/http/client/curl/http_client_curl.h"
 #include "opentelemetry/ext/http/client/curl/http_operation_curl.h"
 #include "opentelemetry/ext/http/client/http_client.h"
@@ -226,7 +225,7 @@ void Session::SendRequest(
           reason = (nullptr != zs.msg) ? zs.msg : "";
 #  if OPENTELEMETRY_HAVE_EXCEPTIONS
         }
-        catch (...)
+        catch (...)  // NOLINT(bugprone-empty-catch)
         {
           // Report the failure without zlib's message; zs must still be released.
         }
@@ -304,10 +303,7 @@ void Session::SendRequest(
     http_client_.maybeSpawnBackgroundThread(&spawn_failed);
     if (spawn_failed && http_client_.tryCancelPendingSession(session_id_, cancelled_session))
     {
-      if (curl_operation_)
-      {
-        curl_operation_->DiscardAsyncState();
-      }
+      curl_operation_->DiscardAsyncState();
       success = false;
     }
   }
@@ -344,7 +340,7 @@ bool Session::FinishSession() noexcept
     }
     http_client_.CleanupSession(session_id_);
   }
-  catch (...)
+  catch (...)  // NOLINT(bugprone-empty-catch)
   {}
 #else
   if (curl_operation_)
