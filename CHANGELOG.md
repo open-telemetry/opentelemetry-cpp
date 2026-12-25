@@ -18,6 +18,9 @@ Increment the:
 * [SDK] Fix partial batches in `BatchLogRecordProcessor` under load
   [#4865](https://github.com/open-telemetry/opentelemetry-cpp/pull/4865)
 
+* [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
+  [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
