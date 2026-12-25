@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798201175922,
+  "lastUpdate": 1798201188959,
   "repoUrl": "https://github.com/open-telemetry/opentelemetry-cpp",
   "entries": {
     "OpenTelemetry-cpp api Benchmark": [
@@ -932920,6 +932920,132 @@ window.BENCHMARK_DATA = {
             "value": 114.72157295176525,
             "unit": "us/iter",
             "extra": "iterations: 1208\ncpu: 114.5184321192052 us\nthreads: 1"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "hctsai@linux.com",
+            "name": "秀吉",
+            "username": "thc1006"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "92c08a0765288976ba2633d94c9ae416f5958584",
+          "message": "[SDK] Fix lost wakeup in BatchLogRecordProcessor OnEmit notify (#4866)\n\nOnce the queue is full, OnEmit() drops records before it notifies, so\nthe record that fills the queue is the last one that can wake the\nworker. Hold cv_m for that notify, as BatchSpanProcessor does.\n\nSigned-off-by: thc1006 <84045975+thc1006@users.noreply.github.com>",
+          "timestamp": "2026-12-25T12:53:04+01:00",
+          "tree_id": "049ca01d518490a5f02395ab408c268b68e39ff0",
+          "url": "https://github.com/open-telemetry/opentelemetry-cpp/commit/92c08a0765288976ba2633d94c9ae416f5958584"
+        },
+        "date": 1798201093857,
+        "tool": "googlecpp",
+        "benches": [
+          {
+            "name": "BM_OtlpExporterEmptySpans",
+            "value": 19.734675755919547,
+            "unit": "ns/iter",
+            "extra": "iterations: 7060000\ncpu: 19.709479886685553 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterSparseSpans",
+            "value": 75.10173915400924,
+            "unit": "ns/iter",
+            "extra": "iterations: 2105000\ncpu: 75.10323135391926 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpExporterDenseSpans",
+            "value": 321.0662100552383,
+            "unit": "ns/iter",
+            "extra": "iterations: 422000\ncpu: 321.0745521327015 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_otlp_grpc_with_collector",
+            "value": 1738267.4100922374,
+            "unit": "ns/iter",
+            "extra": "iterations: 410\ncpu: 328355.23170731723 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordMinimalSpan",
+            "value": 1523.9222544126997,
+            "unit": "ns/iter",
+            "extra": "iterations: 103524\ncpu: 1426.2656775241257 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordNominalSpan",
+            "value": 2202.9108241329827,
+            "unit": "ns/iter",
+            "extra": "iterations: 64036\ncpu: 2217.9232931475876 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:1",
+            "value": 1651.60813500173,
+            "unit": "ns/iter",
+            "extra": "iterations: 86135\ncpu: 1657.5297382016374 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:10",
+            "value": 3113.9438112890057,
+            "unit": "ns/iter",
+            "extra": "iterations: 45539\ncpu: 3124.3155097830113 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithAttributes/attribute_count:128",
+            "value": 20662.506273687995,
+            "unit": "ns/iter",
+            "extra": "iterations: 6725\ncpu: 20461.994349443416 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:1",
+            "value": 2112.95236300327,
+            "unit": "ns/iter",
+            "extra": "iterations: 74196\ncpu: 1853.499016119177 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:10",
+            "value": 6137.057120755592,
+            "unit": "ns/iter",
+            "extra": "iterations: 23184\ncpu: 6141.931806417477 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithEvents/event_count:128",
+            "value": 59991.78780538545,
+            "unit": "ns/iter",
+            "extra": "iterations: 2387\ncpu: 59697.33221616959 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:1",
+            "value": 1884.4855710408413,
+            "unit": "ns/iter",
+            "extra": "iterations: 77898\ncpu: 1877.8242316878873 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:10",
+            "value": 6463.799185328591,
+            "unit": "ns/iter",
+            "extra": "iterations: 24096\ncpu: 5936.935175964048 ns\nthreads: 1"
+          },
+          {
+            "name": "OtlpRecordableFixture/RecordSpanWithLinks/link_count:128",
+            "value": 55661.661370756665,
+            "unit": "ns/iter",
+            "extra": "iterations: 2364\ncpu: 55691.85575295649 ns\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:1",
+            "value": 1.5876417653645578,
+            "unit": "us/iter",
+            "extra": "iterations: 89260\ncpu: 1.5759031257001999 us\nthreads: 1"
+          },
+          {
+            "name": "BM_OtlpPopulateRequest/span_count:512",
+            "value": 107.6317757323673,
+            "unit": "us/iter",
+            "extra": "iterations: 1342\ncpu: 106.65442548435205 us\nthreads: 1"
           }
         ]
       }
