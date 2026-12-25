@@ -51,7 +51,9 @@ TEST(DefaultSpanTest, CopyAssignment)
   target = source;
   EXPECT_EQ(source_context, target.GetContext());
 
-  target = target;
+  // Self-assign through a reference, to avoid -Wself-assign-overloaded warnings.
+  DefaultSpan &target_ref = target;
+  target                  = target_ref;
   EXPECT_EQ(source_context, target.GetContext());
 }
 
@@ -64,7 +66,9 @@ TEST(DefaultSpanTest, MoveAssignment)
   target = std::move(source);
   EXPECT_EQ(source_context, target.GetContext());
 
-  target = std::move(target);
+  // Self-move through a reference, to avoid -Wself-move warnings.
+  DefaultSpan &target_ref = target;
+  target                  = std::move(target_ref);
   EXPECT_EQ(source_context, target.GetContext());
 }
 }  // namespace
