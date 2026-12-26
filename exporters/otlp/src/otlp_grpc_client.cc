@@ -220,15 +220,15 @@ static sdk::common::ExportResult InternalDelegateAsyncExport(
   stub->experimental_async()
 #  endif
       ->Export(call_data->grpc_context.get(), call_data->request, call_data->response,
-               [call_data, async_data, export_data_name](const ::grpc::Status &grpc_status) {
+               [weak_call_data =
+                    std::weak_ptr<OtlpGrpcAsyncCallData<RequestType, ResponseType>>(call_data),
+                async_data, export_data_name](const ::grpc::Status &grpc_status) {
+                 auto call_data = weak_call_data.lock();
                  {
                    std::lock_guard<std::mutex> lock{async_data->running_calls_lock};
                    async_data->running_calls.erase(
                        std::static_pointer_cast<OtlpGrpcAsyncCallDataBase>(call_data));
                  }
-
-                 --async_data->running_requests;
-                 ++async_data->finished_request_counter;
 
                  call_data->grpc_status = grpc_status;
                  if (call_data->grpc_status.ok())
@@ -246,6 +246,15 @@ static sdk::common::ExportResult InternalDelegateAsyncExport(
                  if (call_data->grpc_async_callback)
                  {
                    call_data->grpc_async_callback(call_data.get());
+                 }
+
+                 // gRPC may join this thread when the last channel is destroyed, so release the
+                 // channel before the client can stop waiting for this request.
+                 call_data.reset();
+                 {
+                   std::lock_guard<std::mutex> lock{async_data->session_waker_lock};
+                   --async_data->running_requests;
+                   ++async_data->finished_request_counter;
                  }
 
                  // Maybe wake up blocking DelegateAsyncExport() call
@@ -304,6 +313,12 @@ OtlpGrpcClient::~OtlpGrpcClient()
     async_data->session_waker.wait_for(lock, async_data->export_timeout, [async_data]() {
       return async_data->running_requests.load(std::memory_order_acquire) == 0;
     });
+  }
+
+  // The last callback may still hold async_data.
+  if (async_data)
+  {
+    async_data->channel.reset();
   }
 #endif
 }
@@ -752,8 +767,8 @@ bool OtlpGrpcClient::ForceFlush(
   while (timeout_steady > std::chrono::steady_clock::duration::zero() &&
          request_counter > async_data_->finished_request_counter.load(std::memory_order_acquire))
   {
-    // A completion can land between the loop condition and the wait, so the wait is bounded and the
-    // condition re-read on every wakeup. Never wait past the caller's deadline.
+    // Another request can end the wait, so the condition is re-read on every wakeup. Never wait
+    // past the caller's deadline.
     const std::chrono::steady_clock::duration wait_interval =
         (std::min)(std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                        async_data_->export_timeout),

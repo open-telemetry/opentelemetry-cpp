@@ -142,6 +142,9 @@ public:
   // with requests still in flight. Call before the first export.
   void DeferCompletions() noexcept { defer_completions_ = true; }
 
+  // Released when the stub is destroyed.
+  void HoldToken(std::shared_ptr<void> token) noexcept { token_ = std::move(token); }
+
   std::size_t DeferredCount()
   {
     std::lock_guard<std::mutex> guard(deferred_lock_);
@@ -149,7 +152,7 @@ public:
   }
 
   // Completes whichever deferred request has been waiting longest, false when there is none.
-  bool CompleteOneDeferred()
+  bool CompleteOneDeferred(const ::grpc::Status &status = ::grpc::Status::OK)
   {
     std::function<void(::grpc::Status)> callback;
     {
@@ -162,7 +165,7 @@ public:
       deferred_.erase(deferred_.begin());
     }
 
-    callback(::grpc::Status::OK);
+    callback(status);
     return true;
   }
 
@@ -175,6 +178,7 @@ public:
 
 private:
   ::grpc::Status last_async_status_;
+  std::shared_ptr<void> token_;
   bool defer_completions_{false};
   std::mutex deferred_lock_;
   std::vector<std::function<void(::grpc::Status)>> deferred_;
@@ -404,6 +408,45 @@ TEST_F(OtlpGrpcExporterFlushTestPeer, ForceFlushKeepsWaitingWhenAnotherRequestCo
   // Ran its own deadline down rather than returning on the notification.
   EXPECT_GE(elapsed.count(), 500);
   EXPECT_EQ(1u, mock_stub->DeferredCount());
+}
+
+// gRPC may join its callback threads when the last channel is destroyed, so the stub, which holds
+// the channel, must not be destroyed on one of them.
+TEST_F(OtlpGrpcExporterFlushTestPeer, StubIsNotDestroyedOnTheCallbackThread)
+{
+  std::thread::id destroyed_by;
+  auto *mock_stub = new OtlpMockTraceServiceStub();
+  mock_stub->DeferCompletions();
+  mock_stub->HoldToken(
+      std::shared_ptr<void>(nullptr, [&](void *) { destroyed_by = std::this_thread::get_id(); }));
+  std::unique_ptr<proto::collector::trace::v1::TraceService::StubInterface> stub_interface(
+      mock_stub);
+  auto exporter = GetExporter(stub_interface);
+
+  auto recordable = exporter->MakeRecordable();
+  recordable->SetName("Test span");
+  nostd::span<std::unique_ptr<sdk::trace::Recordable>> batch(&recordable, 1);
+  exporter->Export(batch);
+  ASSERT_EQ(1u, mock_stub->DeferredCount());
+
+  // Holds the callback at its error log while the exporter shuts down.
+  std::promise<void> in_callback;
+  std::once_flag once;
+  ScopedTestLogHandler log{sdk::common::internal_log::LogLevel::Error,
+                           [&](const ScopedTestLogHandler::Entry &) {
+                             std::call_once(once, [&] {
+                               in_callback.set_value();
+                               std::this_thread::sleep_for(std::chrono::milliseconds{100});
+                             });
+                           }};
+  std::thread completer([mock_stub] { mock_stub->CompleteOneDeferred(::grpc::Status::CANCELLED); });
+  in_callback.get_future().wait();
+
+  exporter->Shutdown();
+  exporter.reset();
+  completer.join();
+
+  EXPECT_EQ(std::this_thread::get_id(), destroyed_by);
 }
 }  // namespace
 
