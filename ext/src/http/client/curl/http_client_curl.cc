@@ -11,6 +11,7 @@
 #include <functional>
 #include <list>
 #include <mutex>
+#include <ostream>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -23,6 +24,7 @@
 #include "opentelemetry/ext/http/common/url_parser.h"
 #include "opentelemetry/nostd/shared_ptr.h"
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/common/global_log_handler.h"
 #include "opentelemetry/sdk/common/thread_instrumentation.h"
 #include "opentelemetry/version.h"
 
@@ -33,8 +35,6 @@
 #  include <array>
 
 #  include "opentelemetry/nostd/type_traits.h"
-#else
-#  include "opentelemetry/sdk/common/global_log_handler.h"
 #endif
 
 OPENTELEMETRY_BEGIN_NAMESPACE
@@ -486,6 +486,7 @@ bool HttpClient::MaybeSpawnBackgroundThread()
         auto still_running           = 1;
         auto last_free_job_timepoint = std::chrono::system_clock::now();
         auto need_wait_more          = false;
+        auto wait_failed             = false;
         while (true)
         {
           CURLMsg *msg = nullptr;
@@ -518,6 +519,18 @@ bool HttpClient::MaybeSpawnBackgroundThread()
                                  static_cast<int>(self->scheduled_delay_milliseconds_.count()),
                                  nullptr);
 #endif
+            if (mc != CURLM_OK)
+            {
+              if (!wait_failed)
+              {
+                OTEL_INTERNAL_LOG_ERROR(
+                    "[HTTP Client Curl] Waiting for activity failed: " << curl_multi_strerror(mc));
+              }
+              // A failed wait returns at once, but requests still complete. Sleep here and keep the
+              // multi handle. The sleep is short because curl_multi_wakeup cannot interrupt it.
+              std::this_thread::sleep_for(std::chrono::milliseconds{10});
+            }
+            wait_failed = mc != CURLM_OK;
 
 #ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
             if (self->background_thread_instrumentation_ != nullptr)
