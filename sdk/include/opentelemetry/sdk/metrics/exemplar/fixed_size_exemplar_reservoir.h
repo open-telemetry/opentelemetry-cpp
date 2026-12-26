@@ -6,6 +6,7 @@
 #ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
 
 #  include <memory>
+#  include <mutex>
 #  include <vector>
 
 #  include "opentelemetry/common/key_value_iterable.h"
@@ -41,6 +42,7 @@ public:
                         const MetricAttributes &attributes,
                         const opentelemetry::context::Context &context) noexcept override
   {
+    std::lock_guard<std::mutex> lock{mutex_};
     if (!reservoir_cell_selector_)
     {
       return;
@@ -57,6 +59,7 @@ public:
                         const MetricAttributes &attributes,
                         const opentelemetry::context::Context &context) noexcept override
   {
+    std::lock_guard<std::mutex> lock{mutex_};
     if (!reservoir_cell_selector_)
     {
       return;
@@ -73,6 +76,7 @@ public:
                         const opentelemetry::common::KeyValueIterable &attributes,
                         const opentelemetry::context::Context &context) noexcept override
   {
+    std::lock_guard<std::mutex> lock{mutex_};
     if (!reservoir_cell_selector_)
     {
       return;
@@ -90,6 +94,7 @@ public:
                         const opentelemetry::common::KeyValueIterable &attributes,
                         const opentelemetry::context::Context &context) noexcept override
   {
+    std::lock_guard<std::mutex> lock{mutex_};
     if (!reservoir_cell_selector_)
     {
       return;
@@ -106,6 +111,7 @@ public:
   std::vector<std::shared_ptr<ExemplarData>> CollectAndReset(
       const MetricAttributes &pointAttributes) noexcept override
   {
+    std::lock_guard<std::mutex> lock{mutex_};
     std::vector<std::shared_ptr<ExemplarData>> results;
     if (!reservoir_cell_selector_)
     {
@@ -130,6 +136,8 @@ private:
   std::vector<ReservoirCell> storage_;
   std::shared_ptr<ReservoirCellSelector> reservoir_cell_selector_;
   MapAndResetCellType map_and_reset_cell_{nullptr};
+  // Guards storage_, reservoir_cell_selector_ and the selector's state.
+  std::mutex mutex_;
 };
 
 }  // namespace metrics
