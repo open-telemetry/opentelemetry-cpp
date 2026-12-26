@@ -823,6 +823,19 @@ TEST_F(OtlpHttpLogRecordExporterTestPeer, ConfigFromEnv)
   unsetenv("OTEL_EXPORTER_OTLP_PROTOCOL");
 }
 
+TEST_F(OtlpHttpLogRecordExporterTestPeer, ConfigFromEnvEndpointTrailingSlash)
+{
+  setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:9999/mycollector/", 1);
+  auto exporter = std::make_unique<OtlpHttpLogRecordExporter>();
+  EXPECT_EQ(GetOptions(exporter).url, "http://localhost:9999/mycollector/v1/logs");
+
+  setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "http://localhost:9999/", 1);
+  exporter = std::make_unique<OtlpHttpLogRecordExporter>();
+  EXPECT_EQ(GetOptions(exporter).url, "http://localhost:9999/v1/logs");
+
+  unsetenv("OTEL_EXPORTER_OTLP_ENDPOINT");
+}
+
 TEST_F(OtlpHttpLogRecordExporterTestPeer, ConfigFromLogsEnv)
 {
   const std::string url = "http://localhost:9999/v1/logs";
