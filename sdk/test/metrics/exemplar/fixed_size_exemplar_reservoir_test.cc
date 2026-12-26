@@ -30,13 +30,13 @@ namespace metrics
 class SimpleFixedSizeCellSelectorTestPeer
 {
 public:
-  static size_t GetMeasurementsSeen(
+  static uint64_t GetMeasurementsSeen(
       const SimpleFixedSizeExemplarReservoir::SimpleFixedSizeCellSelector &selector)
   {
     return selector.measurements_seen_;
   }
 
-  static int GetRandomCellIndex(size_t size, size_t measurement_num, uint64_t random_value)
+  static int GetRandomCellIndex(size_t size, uint64_t measurement_num, uint64_t random_value)
   {
     return SimpleFixedSizeExemplarReservoir::SimpleFixedSizeCellSelector::GetRandomCellIndex(
         size, measurement_num, random_value);
@@ -103,6 +103,20 @@ TEST(FixedSizeExemplarReservoirTest, SimpleReservoirWithZeroSizeDoesNotSelectCel
                                            opentelemetry::context::Context{}),
             -1);
   EXPECT_EQ(SimpleFixedSizeCellSelectorTestPeer::GetMeasurementsSeen(selector), 0U);
+}
+
+TEST(FixedSizeExemplarReservoirTest, IgnoresOutOfRangeCellIndex)
+{
+  auto reservoir = ExemplarReservoir::GetSimpleFixedSizeExemplarReservoir(
+      0, SimpleFixedSizeExemplarReservoir::GetSimpleFixedSizeCellSelector(1),
+      &ReservoirCell::GetAndResetDouble);
+
+  reservoir->OfferMeasurement(1.0, MetricAttributes{}, opentelemetry::context::Context{});
+  EXPECT_TRUE(reservoir->CollectAndReset(MetricAttributes{}).empty());
+
+  reservoir->OfferMeasurement(static_cast<int64_t>(1), MetricAttributes{},
+                              opentelemetry::context::Context{});
+  EXPECT_TRUE(reservoir->CollectAndReset(MetricAttributes{}).empty());
 }
 
 class ConcurrentAccessDetector final : public ReservoirCellSelector

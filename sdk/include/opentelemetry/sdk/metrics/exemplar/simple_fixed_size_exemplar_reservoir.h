@@ -74,12 +74,12 @@ public:
         return -1;
       }
 
-      size_t measurement_num = measurements_seen_++;
-      size_t index           = static_cast<size_t>(-1);
+      uint64_t measurement_num = measurements_seen_++;
+      size_t index             = static_cast<size_t>(-1);
 
       if (measurement_num < size_)
       {
-        index = measurement_num;
+        index = static_cast<size_t>(measurement_num);
       }
       else
       {
@@ -93,14 +93,14 @@ public:
 
   private:
     static int GetRandomCellIndex(size_t size,
-                                  size_t measurement_num,
+                                  uint64_t measurement_num,
                                   uint64_t random_value) noexcept
     {
-      size_t random_index = random_value % (measurement_num + 1);
+      uint64_t random_index = random_value % (measurement_num + 1);
       return random_index < size ? static_cast<int>(random_index) : -1;
     }
 
-    size_t measurements_seen_ = 0;
+    uint64_t measurements_seen_ = 0;
     size_t size_;
     friend class SimpleFixedSizeCellSelectorTestPeer;
   };  // class SimpleFixedSizeCellSelector

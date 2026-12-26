@@ -51,10 +51,11 @@ public:
 
     auto idx =
         reservoir_cell_selector_->ReservoirCellIndexFor(storage_, value, attributes, context);
-    if (idx != -1)
+    if (idx < 0 || static_cast<size_t>(idx) >= storage_.size())
     {
-      storage_[idx].RecordLongMeasurement(value, attributes, context);
+      return;
     }
+    storage_[static_cast<size_t>(idx)].RecordLongMeasurement(value, attributes, context);
   }
 
   void OfferMeasurement(double value,
@@ -70,10 +71,11 @@ public:
 
     auto idx =
         reservoir_cell_selector_->ReservoirCellIndexFor(storage_, value, attributes, context);
-    if (idx != -1)
+    if (idx < 0 || static_cast<size_t>(idx) >= storage_.size())
     {
-      storage_[idx].RecordDoubleMeasurement(value, attributes, context);
+      return;
     }
+    storage_[static_cast<size_t>(idx)].RecordDoubleMeasurement(value, attributes, context);
   }
 
   std::vector<std::shared_ptr<ExemplarData>> CollectAndReset(
