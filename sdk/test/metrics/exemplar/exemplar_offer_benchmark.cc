@@ -9,16 +9,21 @@
 #  include <cstdint>
 #  include <functional>
 #  include <map>
+#  include <memory>
 #  include <string>
 #  include <utility>
 #  include <vector>
 
+#  include "opentelemetry/common/key_value_iterable.h"
 #  include "opentelemetry/common/key_value_iterable_view.h"
 #  include "opentelemetry/context/context.h"
 #  include "opentelemetry/nostd/shared_ptr.h"
 #  include "opentelemetry/nostd/utility.h"
 #  include "opentelemetry/sdk/metrics/exemplar/filter_type.h"
+#  include "opentelemetry/sdk/metrics/exemplar/fixed_size_exemplar_reservoir.h"
 #  include "opentelemetry/sdk/metrics/exemplar/reservoir.h"
+#  include "opentelemetry/sdk/metrics/exemplar/reservoir_cell.h"
+#  include "opentelemetry/sdk/metrics/exemplar/reservoir_cell_selector.h"
 #  include "opentelemetry/sdk/metrics/instruments.h"
 #  include "opentelemetry/sdk/metrics/state/sync_metric_storage.h"
 #  include "opentelemetry/sdk/metrics/view/attributes_processor.h"
@@ -34,79 +39,56 @@ namespace
 
 using AttributeMap = std::map<std::string, std::string>;
 
-class DeterministicReservoir final : public ExemplarReservoir
+class DeterministicSelector final : public ReservoirCellSelector
 {
 public:
-  explicit DeterministicReservoir(size_t accept_every) : accept_every_{accept_every} {}
+  explicit DeterministicSelector(size_t accept_every) noexcept : accept_every_{accept_every} {}
 
-  void OfferMeasurement(int64_t value,
-                        const MetricAttributes &attributes,
-                        const opentelemetry::context::Context & /* context */) noexcept override
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            int64_t /* value */,
+                            const MetricAttributes & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
   {
-    if (ShouldAccept())
-    {
-      stored_attributes_ = attributes;
-      benchmark::DoNotOptimize(value);
-      benchmark::DoNotOptimize(stored_attributes_);
-    }
+    return SelectCell();
   }
 
-  void OfferMeasurement(double value,
-                        const MetricAttributes &attributes,
-                        const opentelemetry::context::Context & /* context */) noexcept override
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            double /* value */,
+                            const MetricAttributes & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
   {
-    if (ShouldAccept())
-    {
-      stored_attributes_ = attributes;
-      benchmark::DoNotOptimize(value);
-      benchmark::DoNotOptimize(stored_attributes_);
-    }
+    return SelectCell();
   }
 
-  void OfferMeasurement(int64_t value,
-                        const opentelemetry::common::KeyValueIterable &attributes,
-                        const opentelemetry::context::Context & /* context */) noexcept override
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            int64_t /* value */,
+                            const opentelemetry::common::KeyValueIterable & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
   {
-    if (ShouldAccept())
-    {
-      MetricAttributes owned_attributes{attributes};
-      stored_attributes_ = owned_attributes;
-      benchmark::DoNotOptimize(value);
-      benchmark::DoNotOptimize(stored_attributes_);
-    }
+    return SelectCell();
   }
 
-  void OfferMeasurement(double value,
-                        const opentelemetry::common::KeyValueIterable &attributes,
-                        const opentelemetry::context::Context & /* context */) noexcept override
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            double /* value */,
+                            const opentelemetry::common::KeyValueIterable & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
   {
-    if (ShouldAccept())
-    {
-      MetricAttributes owned_attributes{attributes};
-      stored_attributes_ = owned_attributes;
-      benchmark::DoNotOptimize(value);
-      benchmark::DoNotOptimize(stored_attributes_);
-    }
+    return SelectCell();
   }
 
-  std::vector<std::shared_ptr<ExemplarData>> CollectAndReset(
-      const MetricAttributes & /* point_attributes */) noexcept override
-  {
-    return {};
-  }
+  void reset() override {}
 
   size_t GetOffersSeen() const noexcept { return offers_seen_; }
 
 private:
-  bool ShouldAccept() noexcept
+  int SelectCell() noexcept
   {
     ++offers_seen_;
-    return accept_every_ != 0 && offers_seen_ % accept_every_ == 0;
+    return accept_every_ != 0 && offers_seen_ % accept_every_ == 0 ? 0 : -1;
   }
 
   size_t accept_every_;
   size_t offers_seen_ = 0;
-  MetricAttributes stored_attributes_;
 };
 
 AttributeMap MakeAttributes(size_t attribute_count)
@@ -140,22 +122,23 @@ void BM_RecordWithExemplarSelection(benchmark::State &state)
   auto attributes            = MakeAttributes(attribute_count);
   opentelemetry::common::KeyValueIterableView<AttributeMap> attribute_view{attributes};
 
-  auto *reservoir = new DeterministicReservoir{accept_every};
-  nostd::shared_ptr<ExemplarReservoir> reservoir_handle{reservoir};
+  auto selector = std::make_shared<DeterministicSelector>(accept_every);
+  nostd::shared_ptr<ExemplarReservoir> reservoir{
+      new FixedSizeExemplarReservoir{1, selector, &ReservoirCell::GetAndResetDouble}};
   std::shared_ptr<DefaultAttributesProcessor> attributes_processor{
       new DefaultAttributesProcessor{}};
   InstrumentDescriptor instrument_descriptor{"benchmark.counter", "", "", InstrumentType::kCounter,
                                              InstrumentValueType::kDouble};
-  SyncMetricStorage storage{instrument_descriptor,       AggregationType::kSum,
-                            attributes_processor,        ExemplarFilterType::kAlwaysOn,
-                            std::move(reservoir_handle), nullptr};
+  SyncMetricStorage storage{instrument_descriptor, AggregationType::kSum,
+                            attributes_processor,  ExemplarFilterType::kAlwaysOn,
+                            std::move(reservoir),  nullptr};
 
   for (auto _ : state)
   {
     storage.RecordDouble(7.0, attribute_view, opentelemetry::context::Context{});
   }
 
-  benchmark::DoNotOptimize(reservoir->GetOffersSeen());
+  benchmark::DoNotOptimize(selector->GetOffersSeen());
   state.SetItemsProcessed(state.iterations());
 }
 

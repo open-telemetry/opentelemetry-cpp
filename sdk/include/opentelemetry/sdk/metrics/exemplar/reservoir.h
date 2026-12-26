@@ -74,7 +74,7 @@ public:
                                 const opentelemetry::common::KeyValueIterable &attributes,
                                 const opentelemetry::context::Context &context) noexcept = 0;
 
-  /** Offers a long measurement to be sampled. */
+  /** Offers a double measurement to be sampled. */
   virtual void OfferMeasurement(double value,
                                 const opentelemetry::common::KeyValueIterable &attributes,
                                 const opentelemetry::context::Context &context) noexcept = 0;

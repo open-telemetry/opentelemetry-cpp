@@ -148,11 +148,10 @@ Breaking changes:
     copyable or movable. `span()`, `log_record()` and
     `OtlpRecordableUtils::PopulateRequest` are unchanged.
 
-* [METRICS SDK] Add non-owning `KeyValueIterable` overloads to the preview
-  `ExemplarReservoir` and `ReservoirCellSelector` interfaces. Custom reservoir
-  implementations inherit compatibility adapters but must be rebuilt because
-  the SDK vtable changes. Custom selector implementations must additionally
-  implement the new `int64_t` and `double` overloads.
+* [METRICS SDK] Add pure virtual `KeyValueIterable` overloads to the preview
+  `ExemplarReservoir::OfferMeasurement` and
+  `ReservoirCellSelector::ReservoirCellIndexFor`. Custom reservoirs and custom
+  selectors must implement the new `int64_t` and `double` overloads.
   [#4475](https://github.com/open-telemetry/opentelemetry-cpp/pull/4475)
 
 Important changes:
