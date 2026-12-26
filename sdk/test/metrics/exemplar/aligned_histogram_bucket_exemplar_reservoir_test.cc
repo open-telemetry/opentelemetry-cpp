@@ -58,6 +58,19 @@ TEST_F(AlignedHistogramBucketExemplarReservoirTestPeer, OfferMeasurementWithNonE
   ASSERT_TRUE(!exemplar_data.empty());
 }
 
+TEST_F(AlignedHistogramBucketExemplarReservoirTestPeer, OfferMeasurementAboveLastBoundary)
+{
+  std::vector<double> boundaries{1.0, 2.0};
+  auto histogram_exemplar_reservoir = ExemplarReservoir::GetAlignedHistogramBucketExemplarReservoir(
+      boundaries.size(),
+      AlignedHistogramBucketExemplarReservoir::GetHistogramCellSelector(boundaries),
+      &ReservoirCell::GetAndResetDouble);
+  histogram_exemplar_reservoir->OfferMeasurement(5.0, MetricAttributes{},
+                                                 opentelemetry::context::Context{});
+  auto exemplar_data = histogram_exemplar_reservoir->CollectAndReset(MetricAttributes{});
+  EXPECT_EQ(exemplar_data.size(), 1U);
+}
+
 }  // namespace
 
 }  // namespace metrics

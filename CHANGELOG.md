@@ -134,6 +134,14 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+* [SDK] Fix preview exemplar reservoirs to serialize concurrent
+  measurement offers and collection, reset stored cells and sampling state
+  between collection intervals, remain usable after collection, omit empty
+  cells from collected results, and ignore out-of-range cell indices. Correct
+  the simple fixed-size reservoir's sampling bounds so the current measurement
+  can be discarded.
+  [#4429](https://github.com/open-telemetry/opentelemetry-cpp/pull/4429)
+
 Breaking changes:
 
 * [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
