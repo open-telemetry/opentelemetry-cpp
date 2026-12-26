@@ -852,6 +852,7 @@ EXCLUDE                = ../../api/include/opentelemetry/common/spin_lock_mutex.
                          ../../api/include/opentelemetry/common/key_value_iterable_view.h \
                          ../../api/include/opentelemetry/common/kv_properties.h \
                          ../../api/include/opentelemetry/common/string_util.h \
+                         ../../api/include/opentelemetry/common/detail \
                          ../../api/include/opentelemetry/trace/span_context_kv_iterable_view.h \
                          ./../api/include/opentelemetry/trace/propagation/detail \
                          ../../api/include/opentelemetry/nostd
