@@ -122,7 +122,7 @@ MetricProducer::Result MetricCollector::Produce() noexcept
     return true;
   });
   resource_metrics.resource_ = &meter_context_->GetResource();
-  return {resource_metrics, MetricProducer::Status::kSuccess};
+  return {std::move(resource_metrics), MetricProducer::Status::kSuccess};
 }
 
 bool MetricCollector::ForceFlush(std::chrono::microseconds timeout) noexcept
