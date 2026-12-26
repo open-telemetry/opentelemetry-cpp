@@ -211,6 +211,11 @@ public:
   void Cleanup();
 
   /**
+   * Withdraw an async request the IO thread has not taken and free its curl resources here.
+   */
+  void DiscardAsyncState() noexcept;
+
+  /**
    * Determine if operation is retryable
    */
   bool IsRetryable();

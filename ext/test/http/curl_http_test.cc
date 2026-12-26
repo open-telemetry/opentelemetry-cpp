@@ -65,6 +65,11 @@ class HttpClientTestPeer
 {
 public:
   static void ResetMultiHandle(HttpClient &client) { client.resetMultiHandle(); }
+  static bool TryCancelPendingSession(HttpClient &client, uint64_t session_id)
+  {
+    std::shared_ptr<Session> removed;
+    return client.tryCancelPendingSession(session_id, removed);
+  }
 };
 
 class HttpOperationTestPeer
@@ -1724,5 +1729,47 @@ TEST_F(BasicCurlHttpTests, GzipIncompressibleData)
       << "a body the compression step had already overwritten was sent anyway";
 }
 #endif  // ENABLE_OTLP_COMPRESSION_PREVIEW
+
+// Cancelling a pending session lets DiscardAsyncState free resources without blocking Finish().
+TEST_F(BasicCurlHttpTests, DiscardAsyncStateAfterCancelPendingSession)
+{
+  curl::HttpClient http_client;
+  auto base_session = http_client.CreateSession("http://127.0.0.1:19000");
+  auto session      = std::static_pointer_cast<curl::Session>(base_session);
+  auto request      = std::static_pointer_cast<curl::Request>(session->CreateRequest());
+  request->SetUri("get/");
+
+  struct RecordingHandler : public http_client::EventHandler
+  {
+    void OnResponse(http_client::Response & /* response */) noexcept override {}
+    void OnEvent(http_client::SessionState state, nostd::string_view /* reason */) noexcept override
+    {
+      if (state == http_client::SessionState::Cancelled)
+      {
+        cancelled_called = true;
+      }
+    }
+    bool cancelled_called = false;
+  };
+
+  RecordingHandler handler;
+  curl::HttpOperation operation(request->method_, session->GetBaseUri() + request->uri_,
+                                request->ssl_options_, &handler, request->headers_, request->body_,
+                                request->compression_, false, request->timeout_ms_, false,
+                                request->is_log_enabled_, request->retry_policy_);
+
+  ASSERT_EQ(CURLE_OK, operation.SendAsync(session.get()));
+  ASSERT_TRUE(
+      curl::HttpClientTestPeer::TryCancelPendingSession(http_client, session->GetSessionId()));
+  EXPECT_FALSE(
+      curl::HttpClientTestPeer::TryCancelPendingSession(http_client, session->GetSessionId()));
+
+  operation.DiscardAsyncState();
+  EXPECT_FALSE(curl::HttpOperationTestPeer::HasCurlResources(operation));
+  EXPECT_EQ(http_client::SessionState::CreateFailed, operation.GetSessionState());
+  EXPECT_FALSE(handler.cancelled_called);
+
+  operation.Finish();
+}
 
 }  // namespace

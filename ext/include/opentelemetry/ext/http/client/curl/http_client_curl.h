@@ -363,10 +363,12 @@ public:
 
   inline CURLM *GetMultiHandle() noexcept { return multi_handle_; }
 
-  // return true if create background thread, false is already exist background thread
+  // return true if create background thread, false if one already exists or creation fails
   bool MaybeSpawnBackgroundThread();
 
   void ScheduleAddSession(uint64_t session_id);
+  // Queues the session, then stores it in owner while the IO thread cannot read the queue.
+  void ScheduleAddSession(uint64_t session_id, std::atomic<Session *> &owner, Session *session);
   void ScheduleAbortSession(uint64_t session_id);
   void ScheduleRemoveSession(uint64_t session_id, HttpCurlEasyResource &&resource);
 
@@ -376,7 +378,10 @@ public:
 
 private:
   friend class HttpClientTestPeer;
+  friend class Session;
 
+  bool maybeSpawnBackgroundThread(bool *spawn_failed) noexcept;
+  bool tryCancelPendingSession(uint64_t session_id, std::shared_ptr<Session> &removed) noexcept;
   void wakeupBackgroundThread();
   bool doAddSessions();
   bool doAbortSessions();

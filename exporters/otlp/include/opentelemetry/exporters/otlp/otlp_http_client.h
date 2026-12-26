@@ -236,6 +236,8 @@ public:
   bool IsShutdown() const noexcept;
 
 private:
+  friend class OtlpHttpClientTestPeer;
+
   struct HttpSessionData
   {
     std::shared_ptr<opentelemetry::ext::http::client::Session> session;
@@ -298,12 +300,15 @@ private:
   // Cached parsed URI
   std::string http_uri_;
 
-  // Running sessions and event handles
-  std::unordered_map<const opentelemetry::ext::http::client::Session *, HttpSessionData>
+  // Running sessions and event handles. Each session's data stays in its list node so that
+  // ReleaseSession can splice it into gc_sessions_ without allocating.
+  std::list<HttpSessionData> running_session_data_;
+  std::unordered_map<const opentelemetry::ext::http::client::Session *,
+                     std::list<HttpSessionData>::iterator>
       running_sessions_;
   // Sessions and event handles that are waiting to be deleted
   std::list<HttpSessionData> gc_sessions_;
-  // Lock for running_sessions_, gc_sessions_ and http_client_
+  // Lock for running_session_data_, running_sessions_, gc_sessions_ and http_client_
   std::recursive_mutex session_manager_lock_;
   // Condition variable and mutex to control the concurrency count of running sessions
   std::mutex session_waker_lock_;

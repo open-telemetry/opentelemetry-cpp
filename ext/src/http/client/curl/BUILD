@@ -31,6 +31,7 @@ cc_library(
         "//api",
         "//ext:headers",
         "//sdk:headers",
+        "//sdk/src/common:global_log_handler",
         "//sdk/src/common:random",
         "@curl",
         "@zlib",
