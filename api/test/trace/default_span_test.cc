@@ -4,7 +4,6 @@
 #include "opentelemetry/trace/default_span.h"
 #include "opentelemetry/trace/span_context.h"
 
-#include <cstring>
 #include <string>
 
 #include <gtest/gtest.h>
