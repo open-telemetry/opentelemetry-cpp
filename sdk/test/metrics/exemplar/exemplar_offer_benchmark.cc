@@ -102,19 +102,6 @@ AttributeMap MakeAttributes(size_t attribute_count)
   return attributes;
 }
 
-void BenchmarkArguments(benchmark::internal::Benchmark *benchmark)
-{
-  constexpr int64_t kAttributeCounts[] = {0, 3, 10, 30};
-  constexpr int64_t kAcceptEvery[]     = {0, 100, 10, 1};
-  for (int64_t attribute_count : kAttributeCounts)
-  {
-    for (int64_t accept_every : kAcceptEvery)
-    {
-      benchmark->Args({attribute_count, accept_every});
-    }
-  }
-}
-
 void BM_RecordWithExemplarSelection(benchmark::State &state)
 {
   const auto attribute_count = static_cast<size_t>(state.range(0));
@@ -142,7 +129,8 @@ void BM_RecordWithExemplarSelection(benchmark::State &state)
   state.SetItemsProcessed(state.iterations());
 }
 
-BENCHMARK(BM_RecordWithExemplarSelection)->Apply(BenchmarkArguments);
+// Arguments: attribute count, accept_every.
+BENCHMARK(BM_RecordWithExemplarSelection)->ArgsProduct({{0, 3, 10, 30}, {0, 100, 10, 1}});
 
 }  // namespace
 }  // namespace metrics
