@@ -1245,6 +1245,36 @@ TEST_F(BasicCurlHttpTests, ACancelFromTheCallerThreadReportsCancelled)
   session_manager->FinishAllSessions();
 }
 
+// Since curl 8.24.0, removing the handle of a cancelled request calls the progress callback.
+TEST_F(BasicCurlHttpTests, ACancelledSessionOutlivesItsEasyHandle)
+{
+  received_requests_.clear();
+  auto session_manager = std::make_shared<http_client::curl::HttpCurlClientFactory>()->Create();
+  auto handler         = std::make_shared<TerminalCountingHandler>();
+
+  {
+    std::unique_lock<std::mutex> lock_requests(mtx_requests);
+    auto session = session_manager->CreateSession("http://127.0.0.1:19000");
+    auto request = session->CreateRequest();
+    request->SetUri("get/");
+    session->SendRequest(handler);
+
+    // Give the request time to reach the server, which then waits for mtx_requests.
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    session->CancelSession();
+    session.reset();
+
+    for (int i = 0; i < 200 && handler->terminal_count_.load(std::memory_order_acquire) == 0; ++i)
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+  }
+
+  session_manager->FinishAllSessions();
+  session_manager.reset();
+  EXPECT_EQ(1, handler->cancelled_from_callback_.load(std::memory_order_acquire));
+}
+
 // The same cancel again, repeated, because #4369 is a race and one attempt proves little.
 // Nothing listens on 19937, so every attempt fails to connect and the IO thread reaches Cleanup
 // while the caller is still inside CancelSession, which is the overlap the race needs. Under a
