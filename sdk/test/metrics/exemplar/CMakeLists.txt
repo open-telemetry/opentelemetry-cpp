@@ -1,7 +1,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 
-if(WITH_BENCHMARK)
+if(OTELCPP_WITH_BENCHMARK)
   add_executable(fixed_size_exemplar_reservoir_benchmark
                  fixed_size_exemplar_reservoir_benchmark.cc)
   target_link_libraries(
