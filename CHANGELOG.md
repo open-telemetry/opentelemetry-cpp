@@ -134,6 +134,10 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+* [EXPORTER] Fix an abort in gRPC when a provider with an OTLP gRPC exporter is
+  destroyed right after an export with `WITH_ASYNC_EXPORT_PREVIEW`
+  [#4868](https://github.com/open-telemetry/opentelemetry-cpp/pull/4868)
+
 Breaking changes:
 
 * [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
