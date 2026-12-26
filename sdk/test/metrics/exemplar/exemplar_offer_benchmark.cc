@@ -1,0 +1,142 @@
+// Copyright The OpenTelemetry Authors
+// SPDX-License-Identifier: Apache-2.0
+
+#include <benchmark/benchmark.h>
+
+#ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
+
+#  include <cstddef>
+#  include <cstdint>
+#  include <functional>
+#  include <map>
+#  include <memory>
+#  include <string>
+#  include <utility>
+#  include <vector>
+
+#  include "opentelemetry/common/key_value_iterable.h"
+#  include "opentelemetry/common/key_value_iterable_view.h"
+#  include "opentelemetry/context/context.h"
+#  include "opentelemetry/nostd/shared_ptr.h"
+#  include "opentelemetry/nostd/utility.h"
+#  include "opentelemetry/sdk/metrics/exemplar/filter_type.h"
+#  include "opentelemetry/sdk/metrics/exemplar/fixed_size_exemplar_reservoir.h"
+#  include "opentelemetry/sdk/metrics/exemplar/reservoir.h"
+#  include "opentelemetry/sdk/metrics/exemplar/reservoir_cell.h"
+#  include "opentelemetry/sdk/metrics/exemplar/reservoir_cell_selector.h"
+#  include "opentelemetry/sdk/metrics/instruments.h"
+#  include "opentelemetry/sdk/metrics/state/sync_metric_storage.h"
+#  include "opentelemetry/sdk/metrics/view/attributes_processor.h"
+#  include "opentelemetry/version.h"
+
+OPENTELEMETRY_BEGIN_NAMESPACE
+namespace sdk
+{
+namespace metrics
+{
+namespace
+{
+
+using AttributeMap = std::map<std::string, std::string>;
+
+class DeterministicSelector final : public ReservoirCellSelector
+{
+public:
+  explicit DeterministicSelector(size_t accept_every) noexcept : accept_every_{accept_every} {}
+
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            int64_t /* value */,
+                            const MetricAttributes & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
+  {
+    return SelectCell();
+  }
+
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            double /* value */,
+                            const MetricAttributes & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
+  {
+    return SelectCell();
+  }
+
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            int64_t /* value */,
+                            const opentelemetry::common::KeyValueIterable & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
+  {
+    return SelectCell();
+  }
+
+  int ReservoirCellIndexFor(const std::vector<ReservoirCell> & /* cells */,
+                            double /* value */,
+                            const opentelemetry::common::KeyValueIterable & /* attributes */,
+                            const opentelemetry::context::Context & /* context */) override
+  {
+    return SelectCell();
+  }
+
+  void reset() override {}
+
+  size_t GetOffersSeen() const noexcept { return offers_seen_; }
+
+private:
+  int SelectCell() noexcept
+  {
+    ++offers_seen_;
+    return accept_every_ != 0 && offers_seen_ % accept_every_ == 0 ? 0 : -1;
+  }
+
+  size_t accept_every_;
+  size_t offers_seen_ = 0;
+};
+
+AttributeMap MakeAttributes(size_t attribute_count)
+{
+  AttributeMap attributes;
+  for (size_t i = 0; i < attribute_count; ++i)
+  {
+    attributes.emplace("attribute-" + std::to_string(i),
+                       std::string(32, static_cast<char>('a' + i % 26)));
+  }
+  return attributes;
+}
+
+void BM_RecordWithExemplarSelection(benchmark::State &state)
+{
+  const auto attribute_count = static_cast<size_t>(state.range(0));
+  const auto accept_every    = static_cast<size_t>(state.range(1));
+  auto attributes            = MakeAttributes(attribute_count);
+  opentelemetry::common::KeyValueIterableView<AttributeMap> attribute_view{attributes};
+
+  auto selector = std::make_shared<DeterministicSelector>(accept_every);
+  nostd::shared_ptr<ExemplarReservoir> reservoir{
+      new FixedSizeExemplarReservoir{1, selector, &ReservoirCell::GetAndResetDouble}};
+  std::shared_ptr<DefaultAttributesProcessor> attributes_processor{
+      new DefaultAttributesProcessor{}};
+  InstrumentDescriptor instrument_descriptor{"benchmark.counter", "", "", InstrumentType::kCounter,
+                                             InstrumentValueType::kDouble};
+  SyncMetricStorage storage{instrument_descriptor, AggregationType::kSum,
+                            attributes_processor,  ExemplarFilterType::kAlwaysOn,
+                            std::move(reservoir),  nullptr};
+
+  for (auto _ : state)
+  {
+    storage.RecordDouble(7.0, attribute_view, opentelemetry::context::Context{});
+  }
+
+  benchmark::DoNotOptimize(selector->GetOffersSeen());
+  state.SetItemsProcessed(state.iterations());
+}
+
+// Arguments: attribute count, accept_every.
+BENCHMARK(BM_RecordWithExemplarSelection)->ArgsProduct({{0, 3, 10, 30}, {0, 100, 10, 1}});
+
+}  // namespace
+}  // namespace metrics
+}  // namespace sdk
+OPENTELEMETRY_END_NAMESPACE
+
+#endif  // ENABLE_METRICS_EXEMPLAR_PREVIEW
+
+BENCHMARK_MAIN();

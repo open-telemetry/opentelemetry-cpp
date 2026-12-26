@@ -134,6 +134,10 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+* [METRICS SDK] Avoid materializing owned exemplar attributes before
+  fixed-size reservoir selection.
+  [#4475](https://github.com/open-telemetry/opentelemetry-cpp/pull/4475)
+
 Breaking changes:
 
 * [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
@@ -143,6 +147,13 @@ Breaking changes:
   * `OtlpRecordable` and `OtlpLogRecordable` are larger and no longer
     copyable or movable. `span()`, `log_record()` and
     `OtlpRecordableUtils::PopulateRequest` are unchanged.
+
+* [METRICS SDK] Add pure virtual `KeyValueIterable` overloads to the preview
+  `ExemplarReservoir::OfferMeasurement` and
+  `ReservoirCellSelector::ReservoirCellIndexFor`. Custom reservoirs and custom
+  selectors must implement the new `int64_t` and `double` overloads.
+  [#4475](https://github.com/open-telemetry/opentelemetry-cpp/pull/4475)
+
 Important changes:
 
 * [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
