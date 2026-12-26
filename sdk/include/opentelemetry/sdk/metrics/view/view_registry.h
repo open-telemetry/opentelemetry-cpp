@@ -54,6 +54,8 @@ public:
 
 private:
   std::vector<std::unique_ptr<RegisteredView>> registered_views_;
+  // Passed to FindViews callbacks when no registered view matches.
+  const View default_view_{""};
 
   static bool MatchMeter(
       opentelemetry::sdk::metrics::MeterSelector *selector,

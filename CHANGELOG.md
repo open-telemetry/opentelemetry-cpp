@@ -15,6 +15,80 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
+  [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
+
+* [BUILD] Export the DLL symbols of the configured ABI version, so that
+  `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
+  [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
+
+* [CMAKE] Upgrade zlib from 1.3.2 to 1.4
+  [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
+* [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
+  [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
+
+* [CMAKE] Upgrade to abseil 20260817.0, protobuf 37.1 and grpc 1.86.1.
+  Fetching gRPC 1.84+ with FetchContent requires CMake 3.22+
+  [#4854](https://github.com/open-telemetry/opentelemetry-cpp/pull/4854)
+
+* [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
+  back to 1.0 for positive ratios below 2^-56. These ratios now round like any
+  other, and a ratio rounding to a threshold of 2^56 drops every span
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
+* [API] Fix a crash when logging an `EventId` without a name in either ABI
+  version. Pass the numeric ID and an empty name to `SetEventId`.
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
+
+* [SDK] Give each `MultiObserverResult` its own result for unregistered
+  instruments instead of a function-local static shared by all callbacks
+  [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
+
+* [SDK] Make the default `View` a `ViewRegistry` member instead of a
+  function-local static, released with the registry
+  [#4829](https://github.com/open-telemetry/opentelemetry-cpp/pull/4829)
+
+* [EXPORTER] Prometheus exporter: export instrumentation scope schema URL and
+  attributes as labels
+  [#4735](https://github.com/open-telemetry/opentelemetry-cpp/pull/4735)
+
+* [API] Correct W3C Baggage encoding and decoding together: `Baggage::ToHeader`
+  percent-encodes spaces as `%20` instead of `+`, and `Baggage::FromHeader`
+  preserves literal `+` in keys and values instead of decoding it as a space.
+  Plus signs are emitted as `%2B`, preserving them when C++ forwards baggage.
+  Compatibility: spaces encoded as `+` by older C++ senders are now read as
+  literal plus signs, as they already are by conforming non-C++ receivers.
+  Older C++ readers already support `%20` and `%2B` from newer senders.
+  [#4765](https://github.com/open-telemetry/opentelemetry-cpp/pull/4765)
+
+* [EXPORTER] Populate `Span.Link.flags` in the OTLP recordable with the linked
+  span context's trace flags and remote state
+  [#4811](https://github.com/open-telemetry/opentelemetry-cpp/issues/4811)
+
+* [SEMANTIC CONVENTIONS] Collapse whitespace and escape metric description
+  string literals in generated semantic convention headers so headers with
+  multiline briefs compile cleanly
+  [#4819](https://github.com/open-telemetry/opentelemetry-cpp/pull/4819)
+
+* [EXPORTER] Reduce ETW span export allocations and timestamp formatting overhead
+  while preserving event payloads and timestamp representation.
+  [#4761](https://github.com/open-telemetry/opentelemetry-cpp/pull/4761)
+
+* [BAZEL] Add direct `//api` and `//sdk:headers` deps to the ostream exporter
+  libraries so they build with clang's `layering_check` feature
+  [#4809](https://github.com/open-telemetry/opentelemetry-cpp/pull/4809)
+
+* [EXPORTER] OTLP/HTTP: append the `v1/<signal>` path to
+  `OTEL_EXPORTER_OTLP_ENDPOINT` without doubling a trailing slash, so
+  `http://host:4318/` sends traces to `http://host:4318/v1/traces`
+  [#4822](https://github.com/open-telemetry/opentelemetry-cpp/issues/4822)
+
+* [SDK] Keep +Inf, -Inf and NaN out of the base2 exponential histogram's
+  count, sum, min and max, which they otherwise turn into `inf` or `nan`
+
+* [SDK] Restore the check in `DoubleHistogram::Record` that drops NaN and +Inf
+  measurements, so they no longer reach the histogram aggregations
+
 * [BUILD] Link `libatomic` on platforms that need it for 64-bit `std::atomic`
   (32-bit powerpc and mips with GCC), so the curl HTTP client, the OTLP gRPC
   client, and the trace, logs, and metrics libraries link successfully.
@@ -64,12 +138,34 @@ Increment the:
   fixed-size reservoir selection.
   [#4475](https://github.com/open-telemetry/opentelemetry-cpp/pull/4475)
 
+Breaking changes:
+
+* [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
+  owned by the recordable
+  [#4580](https://github.com/open-telemetry/opentelemetry-cpp/pull/4580)
+  * Recording a field is an Arena bump instead of a heap allocation.
+  * `OtlpRecordable` and `OtlpLogRecordable` are larger and no longer
+    copyable or movable. `span()`, `log_record()` and
+    `OtlpRecordableUtils::PopulateRequest` are unchanged.
+
 * [METRICS SDK] Add non-owning `KeyValueIterable` overloads to the preview
   `ExemplarReservoir` and `ReservoirCellSelector` interfaces. Custom reservoir
   implementations inherit compatibility adapters but must be rebuilt because
   the SDK vtable changes. Custom selector implementations must additionally
   implement the new `int64_t` and `double` overloads.
   [#4475](https://github.com/open-telemetry/opentelemetry-cpp/pull/4475)
+
+Important changes:
+
+* [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set
+  [#4824](https://github.com/open-telemetry/opentelemetry-cpp/issues/4824)
+  * `B3PropagatorMultiHeader::Inject()` now sets `X-B3-Sampled` to `1` or `0`
+    from `IsSampled()`. Before, it used the low hex digit of the trace flags,
+    so with the random trace flag set (the SDK default) it sent `3` for
+    sampled and `2` for unsampled spans. Neither is a valid B3 value.
+  * Because this fix is in the header only API,
+    instrumented code must be compiled again using API headers
+    from opentelemetry-cpp 1.31.0 (or later), to see the benefits of this fix.
 
 ## [1.30.0] 2026-10-22
 

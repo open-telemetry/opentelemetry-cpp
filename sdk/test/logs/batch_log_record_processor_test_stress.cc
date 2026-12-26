@@ -9,6 +9,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 
 #include "opentelemetry/nostd/span.h"
@@ -76,6 +77,17 @@ bool CallWithWatchdog(const char *operation_name,
   return result.get();
 }
 
+// Busy-spins a scheduling-independent amount to offset the next call within a race window.
+void BusySpin(int iterations)
+{
+  volatile int spin_sink = 0;
+  for (int s = 0; s < iterations; ++s)
+  {
+    int next  = spin_sink;
+    spin_sink = next + 1;
+  }
+}
+
 template <typename Operation>
 void RunWorkerParkRace(const char *operation_name, const char *stall_hint, Operation operation)
 {
@@ -96,14 +108,7 @@ void RunWorkerParkRace(const char *operation_name, const char *stall_hint, Opera
 
     // Vary the offset across a sweep so that over the whole set we have a better chance of hitting
     // the race window.
-    int spin_iterations    = round * kSpinSweep;
-    volatile int spin_sink = 0;
-    for (int s = 0; s < spin_iterations; ++s)
-    {
-      // busy-spin a scheduling-independent increasing amount to sweep the race offset
-      int next  = spin_sink;
-      spin_sink = next + 1;
-    }
+    BusySpin(round * kSpinSweep);
     processor->OnEmit(processor->MakeRecordable());
 
     EXPECT_TRUE(CallWithWatchdog(operation_name, stall_hint, round,
@@ -135,6 +140,41 @@ TEST(BatchLogRecordProcessorStress, ForceFlushRacesWorkerPark)
   RunWorkerParkRace(
       "ForceFlushRacesWorkerPark: ForceFlush()", "possible lost force-flush wakeup",
       [](sdk::logs::BatchLogRecordProcessor &processor) { return processor.ForceFlush(); });
+}
+
+// Catch a lost cv wakeup in OnEmit() from the record that fills the queue.
+TEST(BatchLogRecordProcessorStress, OnEmitRacesWorkerPark)
+{
+  constexpr int kRounds              = 200;
+  static constexpr int kSweepOffsets = 200;
+
+  auto exported_count = std::make_shared<std::atomic<std::size_t>>(0);
+
+  sdk::logs::BatchLogRecordProcessorOptions options;
+  options.schedule_delay_millis = kParkScheduleDelay;
+  options.max_queue_size        = 1;
+  options.max_export_batch_size = 1;
+  sdk::logs::BatchLogRecordProcessor processor(
+      std::make_unique<CountingLogRecordExporter>(exported_count), options);
+
+  for (int round = 0; round < kRounds; ++round)
+  {
+    CallWithWatchdog("OnEmitRacesWorkerPark: export", "possible lost OnEmit wakeup", round,
+                     [&processor, &exported_count] {
+                       // The worker parks shortly after each export, so sweep short offsets.
+                       for (int offset = 0; offset < kSweepOffsets; ++offset)
+                       {
+                         const std::size_t before = exported_count->load(std::memory_order_relaxed);
+                         BusySpin(offset);
+                         processor.OnEmit(processor.MakeRecordable());
+                         while (exported_count->load(std::memory_order_relaxed) == before)
+                         {
+                           std::this_thread::yield();
+                         }
+                       }
+                       return true;
+                     });
+  }
 }
 
 }  // namespace

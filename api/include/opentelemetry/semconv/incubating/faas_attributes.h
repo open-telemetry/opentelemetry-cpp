@@ -20,9 +20,14 @@ namespace faas
 {
 
 /**
-  A boolean that is true if the serverless function is executed for the first time (aka cold-start).
+  Whether this invocation is the first execution of the function in a fresh/new instance (aka cold
+  start).
+
+  @deprecated
+  {"note": "Replaced by @code faas.invocation.cold_start @endcode.", "reason": "renamed",
+  "renamed_to": "faas.invocation.cold_start"}
  */
-static constexpr const char *kFaasColdstart = "faas.coldstart";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kFaasColdstart = "faas.coldstart";
 
 /**
   A string containing the schedule period as <a
@@ -57,16 +62,40 @@ static constexpr const char *kFaasDocumentTime = "faas.document.time";
 
 /**
   The execution environment ID as a string, that will be potentially reused for other invocations to
+  the same function/function version.
+
+  @deprecated
+  {"note": "Replaced by @code faas.instance.id @endcode.", "reason": "renamed", "renamed_to":
+  "faas.instance.id"} <ul> <li><strong>AWS Lambda:</strong> Use the (full) log stream name.</li>
+  </ul>
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kFaasInstance = "faas.instance";
+
+/**
+  The execution environment ID as a string, that will be potentially reused for other invocations to
   the same function/function version. <ul> <li><strong>AWS Lambda:</strong> Use the (full) log
   stream name.</li>
   </ul>
  */
-static constexpr const char *kFaasInstance = "faas.instance";
+static constexpr const char *kFaasInstanceId = "faas.instance.id";
+
+/**
+  Whether this invocation is the first execution of the function in a fresh/new instance (aka cold
+  start).
+ */
+static constexpr const char *kFaasInvocationColdStart = "faas.invocation.cold_start";
 
 /**
   The invocation ID of the current function invocation.
  */
-static constexpr const char *kFaasInvocationId = "faas.invocation_id";
+static constexpr const char *kFaasInvocationId = "faas.invocation.id";
+
+/**
+  A string containing the function invocation time in the <a
+  href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> format expressed in <a
+  href="https://www.w3.org/TR/NOTE-datetime">UTC</a>.
+ */
+static constexpr const char *kFaasInvocationStartTime = "faas.invocation.start_time";
 
 /**
   The name of the invoked function.
@@ -123,8 +152,12 @@ static constexpr const char *kFaasName = "faas.name";
   A string containing the function invocation time in the <a
   href="https://www.iso.org/iso-8601-date-and-time-format.html">ISO 8601</a> format expressed in <a
   href="https://www.w3.org/TR/NOTE-datetime">UTC</a>.
+
+  @deprecated
+  {"note": "Replaced by @code faas.invocation.start_time @endcode.", "reason": "renamed",
+  "renamed_to": "faas.invocation.start_time"}
  */
-static constexpr const char *kFaasTime = "faas.time";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kFaasTime = "faas.time";
 
 /**
   Type of the trigger which caused this function invocation.
