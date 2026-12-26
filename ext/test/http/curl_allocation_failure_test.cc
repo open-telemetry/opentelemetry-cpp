@@ -150,6 +150,9 @@ private:
 // the IO thread. Each must end the request with one CreateFailed instead of terminating.
 TEST(CurlAllocationFailure, SendRequestReportsCreateFailed)
 {
+#  if defined(_ITERATOR_DEBUG_LEVEL) && _ITERATOR_DEBUG_LEVEL > 0
+  GTEST_SKIP() << "MSVC debug iterators allocate in noexcept STL moves";
+#  else
   std::int64_t failures = 0;
   for (std::int64_t allocation = 0;; ++allocation)
   {
@@ -185,6 +188,7 @@ TEST(CurlAllocationFailure, SendRequestReportsCreateFailed)
     session->FinishSession();
   }
   EXPECT_GT(failures, 0);
+#  endif
 }
 }  // namespace
 #endif  // OPENTELEMETRY_HAVE_EXCEPTIONS
