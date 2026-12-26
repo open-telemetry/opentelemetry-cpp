@@ -139,7 +139,6 @@ void BatchLogRecordProcessor::OnEmit(std::unique_ptr<Recordable> &&record) noexc
   {
     // Notified without lock to reduce contention for log emit. If this notify is lost,
     // the worker thread may wait until next schedule or until the next notify attempt.
-    synchronization_data_->is_force_wakeup_background_worker.store(true, std::memory_order_release);
     synchronization_data_->cv.notify_all();
   }
 }
@@ -243,7 +242,10 @@ void BatchLogRecordProcessor::DoBackgroundWork()
           return true;
         }
 
-        return buffer_.size() >= max_export_batch_size_;
+        // max_queue_size_ / 2 can be 0, but an empty queue must not wake the worker.
+        size_t buffer_size = buffer_.size();
+        return buffer_size >= max_export_batch_size_ ||
+               (buffer_size > 0 && buffer_size >= max_queue_size_ / 2);
       });
       synchronization_data_->is_force_wakeup_background_worker.store(false,
                                                                      std::memory_order_release);

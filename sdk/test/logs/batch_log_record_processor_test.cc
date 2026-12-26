@@ -523,6 +523,29 @@ TEST_F(BatchLogRecordProcessorTest, TestHalfFullWakeupDoesNotDrainPartialBatch)
   EXPECT_TRUE(batch_processor->Shutdown());
 }
 
+TEST_F(BatchLogRecordProcessorTest, TestHalfFullQueueWakesWorker)
+{
+  auto export_call_count = std::make_shared<std::atomic<std::size_t>>(0);
+  auto exporter          = std::make_unique<BlockingMockLogExporter>(
+      std::make_shared<std::vector<std::size_t>>(), std::make_shared<std::atomic<std::size_t>>(0),
+      std::make_shared<std::atomic<bool>>(false), std::chrono::milliseconds(0), export_call_count);
+
+  BatchLogRecordProcessorOptions options;
+  options.max_queue_size        = 100;
+  options.schedule_delay_millis = std::chrono::milliseconds(60000);
+  options.max_export_batch_size = 100;
+  auto batch_processor          = GetProcessor(std::move(exporter), options);
+
+  // One notify can be lost, so keep emitting, but never a full batch.
+  for (int i = 0; i < 99 && !WaitForExportCalls(export_call_count, 1, std::chrono::milliseconds(1));
+       ++i)
+  {
+    EmitLogs(batch_processor, 1);
+  }
+  EXPECT_TRUE(WaitForExportCalls(export_call_count, 1));
+  EXPECT_TRUE(batch_processor->Shutdown());
+}
+
 TEST_F(BatchLogRecordProcessorTest, TestWaitsForFullBatch)
 {
   std::shared_ptr<std::vector<std::size_t>> batch_sizes(new std::vector<std::size_t>());
@@ -560,6 +583,29 @@ TEST_F(BatchLogRecordProcessorTest, TestWaitsForFullBatch)
   EXPECT_EQ(100u, sizes[1]);
 
   EXPECT_TRUE(batch_processor->Shutdown());
+}
+
+TEST_F(BatchLogRecordProcessorTest, TestContinuousEmitExportsFullBatches)
+{
+  auto batch_sizes = std::make_shared<std::vector<std::size_t>>();
+  auto exporter    = std::make_unique<BlockingMockLogExporter>(
+      batch_sizes, std::make_shared<std::atomic<std::size_t>>(0),
+      std::make_shared<std::atomic<bool>>(false));
+
+  BatchLogRecordProcessorOptions options;
+  options.max_queue_size        = 2048;
+  options.schedule_delay_millis = std::chrono::milliseconds(60000);
+  options.max_export_batch_size = 512;
+  auto batch_processor          = GetProcessor(std::move(exporter), options);
+
+  EmitLogs(batch_processor, 100000);
+  EXPECT_TRUE(batch_processor->Shutdown());
+
+  // Shutdown() drains the queue, so the last batch may be partial.
+  ASSERT_FALSE(batch_sizes->empty());
+  batch_sizes->pop_back();
+  EXPECT_EQ(static_cast<std::ptrdiff_t>(batch_sizes->size()),
+            std::count(batch_sizes->begin(), batch_sizes->end(), options.max_export_batch_size));
 }
 
 TEST_F(BatchLogRecordProcessorTest, TestShutdownRespectsMaxExportBatchSize)
