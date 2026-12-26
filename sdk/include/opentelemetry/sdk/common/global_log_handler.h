@@ -66,6 +66,10 @@ public:
   LogHandler &operator=(const LogHandler &) = default;
   LogHandler &operator=(LogHandler &&)      = default;
 
+  /**
+   * Handles one message. Do not call ForceFlush() or Shutdown() from here, or wait for a thread
+   * that does. They can wait for an export that only this thread can finish.
+   */
   virtual void Handle(LogLevel level,
                       const char *file,
                       int line,
