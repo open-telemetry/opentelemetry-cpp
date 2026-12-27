@@ -5,6 +5,7 @@
 #include <curl/curlver.h>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cstdint>
 #include <cstring>
 #include <deque>
@@ -318,12 +319,12 @@ HttpClient::HttpClient(
 
 HttpClient::~HttpClient()
 {
-  is_shutdown_.store(true, std::memory_order_release);
   while (true)
   {
     std::unique_ptr<std::thread> background_thread;
     {
       std::lock_guard<std::mutex> lock_guard{background_thread_m_};
+      is_shutdown_.store(true, std::memory_order_release);
       background_thread.swap(background_thread_);
     }
 
@@ -469,12 +470,18 @@ bool HttpClient::InternalCancelAllSessions() noexcept
 bool HttpClient::MaybeSpawnBackgroundThread()
 {
   std::lock_guard<std::mutex> lock_guard{background_thread_m_};
-  if (background_thread_)
+  if (background_thread_ || is_shutdown_.load(std::memory_order_acquire))
   {
     return false;
   }
 
-  background_thread_.reset(new std::thread(
+  spawnBackgroundThreadLocked();
+  return true;
+}
+
+void HttpClient::spawnBackgroundThreadLocked()
+{
+  background_thread_ = std::make_unique<std::thread>(
       [](HttpClient *self) {
 #ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
         if (self->background_thread_instrumentation_ != nullptr)
@@ -649,7 +656,8 @@ bool HttpClient::MaybeSpawnBackgroundThread()
               }
 #endif /* ENABLE_THREAD_INSTRUMENTATION_PREVIEW */
 
-              if (self->background_thread_)
+              if (self->background_thread_ &&
+                  self->background_thread_->get_id() == std::this_thread::get_id())
               {
                 self->background_thread_->detach();
                 self->background_thread_.reset();
@@ -659,8 +667,7 @@ bool HttpClient::MaybeSpawnBackgroundThread()
           }
         }
       },
-      this));
-  return true;
+      this);
 }
 
 void HttpClient::ScheduleAddSession(uint64_t session_id)
@@ -716,19 +723,90 @@ void HttpClient::SetBackgroundWaitFor(std::chrono::milliseconds ms)
 
 void HttpClient::WaitBackgroundThreadExit()
 {
-  is_shutdown_.store(true, std::memory_order_release);
-  std::unique_ptr<std::thread> background_thread;
+  std::unique_lock<std::mutex> lock{background_thread_m_};
+  background_thread_cv_.wait(lock, [this]() { return !wait_exit_in_progress_; });
+
+  const bool already_shutdown = is_shutdown_.load(std::memory_order_acquire);
+  wait_exit_in_progress_      = true;
+  if (!already_shutdown)
   {
-    std::lock_guard<std::mutex> lock_guard{background_thread_m_};
-    background_thread.swap(background_thread_);
+    is_shutdown_.store(true, std::memory_order_release);
   }
 
-  if (background_thread && background_thread->joinable())
+  struct WaitExitGuard
   {
-    wakeupBackgroundThread();
-    background_thread->join();
+    WaitExitGuard(HttpClient *c, std::unique_lock<std::mutex> *l, bool restore_shutdown) noexcept
+        : client(c), guard_lock(l), should_restore_shutdown(restore_shutdown)
+    {}
+    WaitExitGuard(const WaitExitGuard &)            = delete;
+    WaitExitGuard(WaitExitGuard &&)                 = delete;
+    WaitExitGuard &operator=(const WaitExitGuard &) = delete;
+    WaitExitGuard &operator=(WaitExitGuard &&)      = delete;
+
+    ~WaitExitGuard()
+    {
+      if (!guard_lock->owns_lock())
+      {
+        guard_lock->lock();
+      }
+      client->wait_exit_in_progress_ = false;
+      if (should_restore_shutdown)
+      {
+        client->is_shutdown_.store(false, std::memory_order_release);
+      }
+      client->background_thread_cv_.notify_all();
+    }
+
+    HttpClient *client;
+    std::unique_lock<std::mutex> *guard_lock;
+    bool should_restore_shutdown;
+  } exit_guard{this, &lock, !already_shutdown};
+
+  while (true)
+  {
+    if (background_thread_ && background_thread_->get_id() == std::this_thread::get_id())
+    {
+      break;
+    }
+
+    std::unique_ptr<std::thread> background_thread;
+    background_thread.swap(background_thread_);
+
+    if (!background_thread)
+    {
+      if (already_shutdown)
+      {
+        // Shutdown was already raised before this call (e.g., from ~HttpClient()). Do not spawn
+        // new drain threads or clear is_shutdown_.
+        break;
+      }
+
+      bool has_pending = false;
+      {
+        std::lock_guard<std::recursive_mutex> session_lock{session_ids_m_};
+        has_pending = !pending_to_add_session_ids_.empty() || !pending_to_abort_sessions_.empty() ||
+                      !pending_to_remove_session_handles_.empty() ||
+                      !pending_to_remove_sessions_.empty();
+      }
+      if (!has_pending)
+      {
+        break;
+      }
+      // Any prior background thread has already exited and been joined. Spawn a single
+      // drain thread while keeping is_shutdown_ and wait_exit_in_progress_ raised so concurrent
+      // senders cannot start a second IO thread, and immediately take ownership to join it below.
+      spawnBackgroundThreadLocked();
+      background_thread.swap(background_thread_);
+    }
+
+    lock.unlock();
+    if (background_thread && background_thread->joinable())
+    {
+      wakeupBackgroundThread();
+      background_thread->join();
+    }
+    lock.lock();
   }
-  is_shutdown_.store(false, std::memory_order_release);
 }
 
 void HttpClient::wakeupBackgroundThread()
