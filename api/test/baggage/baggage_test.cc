@@ -184,8 +184,6 @@ static std::string header_with_custom_size(size_t key_value_size, size_t num_ent
 
 TEST(BaggageTest, ValidateExtractHeader)
 {
-  auto invalid_key_value_size_header = header_with_custom_size(Baggage::kMaxKeyValueSize + 5, 1);
-
   struct
   {
     const char *input;
@@ -213,8 +211,7 @@ TEST(BaggageTest, ValidateExtractHeader)
       {"k1=%5", {}, {}},    // invalid hex : missing two digits
       {"k%z2=v1", {}, {}},  // invalid hex : invalid first digit
       {"k%00=v1", {}, {}},  // key not valid
-      {"k=v%7f", {}, {}},   // value not valid
-      {invalid_key_value_size_header.data(), {}, {}}};
+      {"k=v%7f", {}, {}}};  // value not valid
   for (auto &testcase : testcases)
   {
     auto baggage = Baggage::FromHeader(testcase.input);
@@ -238,6 +235,10 @@ TEST(BaggageTest, ValidateExtractHeader)
   opentelemetry::common::KeyValueStringTokenizer kv_str_tokenizer(header);
   int expected_tokens = Baggage::kMaxKeyValuePairs;
   EXPECT_EQ(kv_str_tokenizer.NumTokens(), expected_tokens);
+
+  // A single entry larger than kMaxKeyValueSize is kept while the header fits in kMaxSize
+  auto large_entry_header = header_with_custom_size(Baggage::kMaxKeyValueSize + 5, 1);
+  EXPECT_EQ(Baggage::FromHeader(large_entry_header.data())->ToHeader(), large_entry_header);
 
   // For header with total size more than threshold, baggage is empty
   int num_pairs_with_max_size = Baggage::kMaxSize / Baggage::kMaxKeyValueSize;
@@ -282,6 +283,28 @@ TEST(BaggageTest, SpaceIsPercentEncoded)
   std::string value;
   EXPECT_TRUE(Baggage::FromHeader(header)->GetValue("k", value));
   EXPECT_EQ(value, "hello world");
+}
+
+TEST(BaggageTest, PercentEncodedSpacesRoundTripWithinMaxSize)
+{
+  // Each space encodes to three bytes, so a value of n spaces under the key "k" makes a header of
+  // 3 * n + 2 bytes. The entry must survive the round trip as long as the header fits in kMaxSize.
+  for (size_t spaces : {size_t{1365}, size_t{1366}, (Baggage::kMaxSize - 2) / 3})
+  {
+    std::string value(spaces, ' ');
+    auto header = Baggage::GetDefault()->Set("k", value)->ToHeader();
+    EXPECT_LE(header.size(), Baggage::kMaxSize);
+
+    std::string decoded;
+    EXPECT_TRUE(Baggage::FromHeader(header)->GetValue("k", decoded)) << spaces << " spaces";
+    EXPECT_EQ(decoded, value);
+  }
+
+  // One more space pushes the header over kMaxSize, so the baggage is empty
+  std::string value((Baggage::kMaxSize - 2) / 3 + 1, ' ');
+  auto header = Baggage::GetDefault()->Set("k", value)->ToHeader();
+  EXPECT_GT(header.size(), Baggage::kMaxSize);
+  EXPECT_EQ(Baggage::FromHeader(header)->ToHeader(), "");
 }
 
 TEST(BaggageTest, PreserveLiteralPlusOnExtract)

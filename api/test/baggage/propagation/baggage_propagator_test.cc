@@ -101,10 +101,14 @@ TEST(BaggagePropagatorTest, InjectNullBaggage)
 
 TEST(BaggagePropagatorTest, ExtractAndInjectBaggage)
 {
-  // create header string for baggage larger than allowed size (kMaxKeyValueSize)
-  std::string very_large_baggage_header =
+  // create a header with one entry larger than kMaxKeyValueSize, which still fits in kMaxSize
+  std::string large_entry_baggage_header =
       std::string(baggage::Baggage::kMaxKeyValueSize / 2 + 1, 'k') + "=" +
       std::string(baggage::Baggage::kMaxKeyValueSize / 2 + 1, 'v');
+  // create header string for baggage larger than allowed size (kMaxSize)
+  std::string very_large_baggage_header = std::string(baggage::Baggage::kMaxSize / 2 + 1, 'k') +
+                                          "=" +
+                                          std::string(baggage::Baggage::kMaxSize / 2 + 1, 'v');
 
   std::map<std::string, std::string> baggages = {
       {"key1=val1,key2=val2", "key1=val1,key2=val2"},                // valid header
@@ -115,6 +119,8 @@ TEST(BaggagePropagatorTest, ExtractAndInjectBaggage)
       {"key1=val1,key2=val2,a,val3", "key1=val1,key2=val2"},  // valid header with invalid value
       {"key1=,key2=val2", "key1=,key2=val2"},                 // valid header with empty value
       {"invalid_header", ""},                                 // invalid header
+      // a single large entry within kMaxSize is kept
+      {large_entry_baggage_header, large_entry_baggage_header},
       {very_large_baggage_header, ""}};  // baggage header larger than allowed size.
 
   for (const auto &baggage : baggages)
