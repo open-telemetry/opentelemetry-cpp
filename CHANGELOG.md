@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [API] Keep baggage entries larger than 4096 bytes in `Baggage::FromHeader`,
+  so headers within the W3C 8192-byte limit round trip after spaces are
+  percent-encoded
+  [#4874](https://github.com/open-telemetry/opentelemetry-cpp/pull/4874)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 
