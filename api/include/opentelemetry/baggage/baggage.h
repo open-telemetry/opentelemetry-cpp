@@ -18,6 +18,8 @@ namespace baggage
 class OPENTELEMETRY_EXPORT Baggage
 {
 public:
+  // kMaxKeyValueSize is not enforced on extraction: the W3C Baggage specification limits only
+  // the total header size (kMaxSize) and the number of entries, not the size of each entry.
   static constexpr size_t kMaxKeyValuePairs = 180;
   static constexpr size_t kMaxKeyValueSize  = 4096;
   static constexpr size_t kMaxSize          = 8192;
@@ -126,7 +128,7 @@ public:
 
     while (kv_str_tokenizer.next(kv_valid, key, value) && baggage->kv_properties_->Size() < cnt)
     {
-      if (!kv_valid || key.size() + value.size() > kMaxKeyValueSize)
+      if (!kv_valid)
       {
         continue;
       }
