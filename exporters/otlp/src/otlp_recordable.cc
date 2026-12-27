@@ -56,11 +56,11 @@ OtlpRecordable::OtlpRecordable(std::uint32_t max_attributes,
       span_{google::protobuf::Arena::Create<proto::trace::v1::Span>(&arena_)},
       span_limits_{max_attributes,
                    (std::numeric_limits<std::size_t>::max)(),  // attribute_value_length_limit
-                   (std::numeric_limits<std::size_t>::max)(),  // attribute_value_depth_limit
                    max_events,
                    max_links,
                    max_attributes_per_event,
-                   max_attributes_per_link}
+                   max_attributes_per_link,
+                   (std::numeric_limits<std::size_t>::max)()}  // attribute_value_depth_limit
 {}
 
 void OtlpRecordable::SetIdentity(const opentelemetry::trace::SpanContext &span_context,
