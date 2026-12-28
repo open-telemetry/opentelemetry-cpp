@@ -15,6 +15,11 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `MultiSpanProcessor` and `MeterContext::Shutdown` share the caller's
+  timeout between their processors or readers instead of giving each one the
+  whole timeout
+  [#4876](https://github.com/open-telemetry/opentelemetry-cpp/pull/4876)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 
