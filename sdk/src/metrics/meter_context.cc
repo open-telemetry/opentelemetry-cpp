@@ -231,10 +231,23 @@ bool MeterContext::Shutdown(std::chrono::microseconds timeout) noexcept
   // Shutdown only once.
   if (!shutdown_latch_.test_and_set(std::memory_order_acquire))
   {
+    // The readers share the timeout. microseconds::max() and values that are not positive mean "no
+    // timeout" and are passed on unchanged. A used-up timeout becomes 1us, so that a reader does
+    // not take zero as "no timeout".
+    const bool has_timeout = timeout != (std::chrono::microseconds::max)() &&
+                             timeout > std::chrono::microseconds::zero();
+    const auto start_time = std::chrono::steady_clock::now();
+    auto time_remaining   = timeout;
     for (auto &collector : collectors_)
     {
-      bool status = std::static_pointer_cast<MetricCollector>(collector)->Shutdown(timeout);
+      bool status = std::static_pointer_cast<MetricCollector>(collector)->Shutdown(time_remaining);
       result      = result && status;
+      if (has_timeout)
+      {
+        const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - start_time);
+        time_remaining = elapsed < timeout ? timeout - elapsed : std::chrono::microseconds(1);
+      }
     }
     if (!result)
     {

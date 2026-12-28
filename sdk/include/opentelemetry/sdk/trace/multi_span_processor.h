@@ -114,16 +114,19 @@ public:
   bool ForceFlush(
       std::chrono::microseconds timeout = (std::chrono::microseconds::max)()) noexcept override
   {
-    bool result         = true;
-    ProcessorNode *node = head_;
+    const auto start_time = std::chrono::steady_clock::now();
+    auto time_remaining   = timeout;
+    bool result           = true;
+    ProcessorNode *node   = head_;
     while (node != nullptr)
     {
       auto processor = node->value_.get();
-      if (!processor->ForceFlush(timeout))
+      if (!processor->ForceFlush(time_remaining))
       {
         result = false;
       }
-      node = node->next_;
+      time_remaining = GetRemainingTimeout(timeout, start_time);
+      node           = node->next_;
     }
     return result;
   }
@@ -144,16 +147,19 @@ protected:
   bool InternalShutdown(
       std::chrono::microseconds timeout = (std::chrono::microseconds::max)()) noexcept
   {
-    bool result         = true;
-    ProcessorNode *node = head_;
+    const auto start_time = std::chrono::steady_clock::now();
+    auto time_remaining   = timeout;
+    bool result           = true;
+    ProcessorNode *node   = head_;
     while (node != nullptr)
     {
       auto processor = node->value_.get();
-      if (!processor->Shutdown(timeout))
+      if (!processor->Shutdown(time_remaining))
       {
         result = false;
       }
-      node = node->next_;
+      time_remaining = GetRemainingTimeout(timeout, start_time);
+      node           = node->next_;
     }
     return result;
   }
@@ -169,6 +175,23 @@ private:
         : value_(std::move(value)), next_(next), prev_(prev)
     {}
   };
+
+  // Returns what is left of timeout since start_time. A used-up timeout becomes 1us, because some
+  // processors read zero as "no timeout". microseconds::max() and values that are not positive
+  // already mean "no timeout", so they are returned unchanged.
+  static std::chrono::microseconds GetRemainingTimeout(
+      std::chrono::microseconds timeout,
+      std::chrono::steady_clock::time_point start_time) noexcept
+  {
+    if (timeout == (std::chrono::microseconds::max)() ||
+        timeout <= std::chrono::microseconds::zero())
+    {
+      return timeout;
+    }
+    const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now() - start_time);
+    return elapsed < timeout ? timeout - elapsed : std::chrono::microseconds(1);
+  }
 
   void Cleanup()
   {
