@@ -10,9 +10,14 @@
 #include "opentelemetry/common/macros.h"
 #include "opentelemetry/metrics/observer_result.h"
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/common/global_log_handler.h"
 #include "opentelemetry/sdk/metrics/state/attributes_hashmap.h"
 #include "opentelemetry/sdk/metrics/view/attributes_processor.h"
 #include "opentelemetry/version.h"
+
+#if OPENTELEMETRY_HAVE_EXCEPTIONS
+#  include <exception>
+#endif
 
 OPENTELEMETRY_BEGIN_NAMESPACE
 namespace sdk
@@ -42,11 +47,11 @@ public:
     data_[MetricAttributes{{}, attributes_processor_}] = value;
   }
 #if OPENTELEMETRY_HAVE_EXCEPTIONS
-  catch (...)
+  catch (const std::exception &e)
   {
-    // Silently drop the measurement; per opentelemetry-cpp guidance (PR #3964),
-    // exceptions in noexcept API/SDK code must not log or abort.
-    return;
+    // Only the standard library can throw here: the attributes and the attributes processor, which
+    // can be user provided, are only called through noexcept methods.
+    OTEL_INTERNAL_LOG_EXCEPTION("[ObserverResult] Observe failed, measurement dropped", e.what());
   }
 #endif
 
@@ -59,11 +64,9 @@ public:
         value;  // overwrites the previous value if present
   }
 #if OPENTELEMETRY_HAVE_EXCEPTIONS
-  catch (...)
+  catch (const std::exception &e)
   {
-    // Silently drop the measurement; per opentelemetry-cpp guidance (PR #3964),
-    // exceptions in noexcept API/SDK code must not log or abort.
-    return;
+    OTEL_INTERNAL_LOG_EXCEPTION("[ObserverResult] Observe failed, measurement dropped", e.what());
   }
 #endif
 

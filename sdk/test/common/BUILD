@@ -184,6 +184,7 @@ cc_test(
         "//api",
         "//sdk:headers",
         "//sdk/src/common:global_log_handler",
+        "//test_common:headers",
         "@com_google_googletest//:gtest_main",
     ],
 )
@@ -236,6 +237,19 @@ cc_test(
     tags = ["test"],
     deps = [
         "//sdk/src/common:env_variables",
+        "@com_google_googletest//:gtest_main",
+    ],
+)
+
+cc_test(
+    name = "exception_logging_test",
+    srcs = ["exception_logging_test.cc"],
+    # Preserve the test's new/delete overrides; libc malloc/free are still checked.
+    env = {"VALGRIND_OPTS": "--soname-synonyms=somalloc=nouserintercepts"},
+    tags = ["test"],
+    deps = [
+        "//sdk/src/common:global_log_handler",
+        "//sdk/src/metrics",
         "@com_google_googletest//:gtest_main",
     ],
 )
