@@ -19,7 +19,7 @@ foreach(
   add_executable(${testname} "${testname}.cc")
   target_link_libraries(
     ${testname} ${GTEST_BOTH_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT}
-    opentelemetry_common opentelemetry_trace)
+    opentelemetry_common opentelemetry_trace opentelemetry_test_common)
 
   gtest_add_tests(
     TARGET ${testname}
@@ -63,4 +63,9 @@ if(NOT (WIN32 AND BUILD_SHARED_LIBS))
     provider_initialization_test ${GTEST_BOTH_LIBRARIES} opentelemetry_trace
     opentelemetry_logs opentelemetry_metrics)
   gtest_add_tests(TARGET provider_initialization_test TEST_PREFIX common.)
+
+  add_executable(exception_logging_test exception_logging_test.cc)
+  target_link_libraries(exception_logging_test ${GTEST_BOTH_LIBRARIES}
+                        opentelemetry_metrics)
+  gtest_add_tests(TARGET exception_logging_test TEST_PREFIX common.)
 endif()

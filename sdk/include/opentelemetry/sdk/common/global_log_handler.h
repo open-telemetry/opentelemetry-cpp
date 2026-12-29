@@ -128,6 +128,15 @@ public:
   static void SetLogLevel(LogLevel level) noexcept;
 };
 
+/**
+ * Logs a caught exception as an error, using the message "<context>: <what>".
+ *
+ * Unlike the OTEL_INTERNAL_LOG_* macros this does not allocate memory to build the message, so it
+ * can report any exception, including std::bad_alloc, from the catch block of a noexcept function.
+ * Long messages are truncated. Use it through OTEL_INTERNAL_LOG_EXCEPTION.
+ */
+void LogException(const char *file, int line, const char *context, const char *what) noexcept;
+
 }  // namespace internal_log
 }  // namespace common
 }  // namespace sdk
@@ -171,8 +180,11 @@ OPENTELEMETRY_END_NAMESPACE
     OTEL_INTERNAL_LOG_GET_3RD_ARG(__VA_ARGS__, OTEL_INTERNAL_LOG_ERROR_2_ARGS, \
                                   OTEL_INTERNAL_LOG_ERROR_1_ARGS)
 #  define OTEL_INTERNAL_LOG_ERROR(...) OTEL_INTERNAL_LOG_ERROR_MACRO(__VA_ARGS__)(__VA_ARGS__)
+#  define OTEL_INTERNAL_LOG_EXCEPTION(context, what) \
+    opentelemetry::sdk::common::internal_log::LogException(__FILE__, __LINE__, (context), (what))
 #else
 #  define OTEL_INTERNAL_LOG_ERROR(...)
+#  define OTEL_INTERNAL_LOG_EXCEPTION(context, what) (static_cast<void>(what))
 #endif
 
 #if OTEL_INTERNAL_LOG_LEVEL >= OTEL_INTERNAL_LOG_LEVEL_WARN
