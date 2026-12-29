@@ -51,7 +51,14 @@ Resource Resource::Create(const ResourceAttributes &attributes, const std::strin
         resource.attributes_.find(semconv::process::kProcessExecutableName);
     if (it_process_executable_name != resource.attributes_.end())
     {
-      default_service_name += ":" + nostd::get<std::string>(it_process_executable_name->second);
+      // process.executable.name may hold a non-string value (for example from
+      // a custom ResourceDetector); only append it when it is a string.
+      const auto *process_executable_name =
+          nostd::get_if<std::string>(&it_process_executable_name->second);
+      if (process_executable_name != nullptr)
+      {
+        default_service_name += ":" + *process_executable_name;
+      }
     }
     resource.attributes_[semconv::service::kServiceName] = default_service_name;
   }
