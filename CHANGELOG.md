@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Fix lost wakeup in `PeriodicExportingMetricReader` that could stall
+  `ForceFlush` and `Shutdown` for up to one export interval
+  [#4879](https://github.com/open-telemetry/opentelemetry-cpp/issues/4879)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 

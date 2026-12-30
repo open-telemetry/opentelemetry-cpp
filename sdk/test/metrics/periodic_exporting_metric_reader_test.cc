@@ -264,6 +264,29 @@ TEST(PeriodicExportingMetricReader, Timeout)
   reader->Shutdown();
 }
 
+TEST(PeriodicExportingMetricReader, ForceFlushDoesNotMissCompletion)
+{
+  // A completion signal sent just before ForceFlush() starts waiting must not be lost, otherwise
+  // the call blocks for a whole export interval. The window is small, so flush many times.
+  std::unique_ptr<PushMetricExporter> exporter(
+      new MockPushMetricExporter(std::chrono::milliseconds{0}));
+  PeriodicExportingMetricReaderOptions options;
+  options.export_timeout_millis  = std::chrono::milliseconds(5000);
+  options.export_interval_millis = std::chrono::milliseconds(10000);
+  MockMetricProducer producer;
+  auto reader = std::make_shared<PeriodicExportingMetricReader>(std::move(exporter), options);
+  reader->SetMetricProducer(&producer);
+
+  for (int i = 0; i < 20000; ++i)
+  {
+    auto start = std::chrono::steady_clock::now();
+    reader->ForceFlush();
+    ASSERT_LT(std::chrono::steady_clock::now() - start, options.export_interval_millis / 2)
+        << "ForceFlush() stalled on call " << i;
+  }
+  reader->Shutdown();
+}
+
 TEST(PeriodicExportingMetricReader, DestroyWithoutShutdown)
 {
   // Verify that destroying a reader without calling Shutdown() does not cause
