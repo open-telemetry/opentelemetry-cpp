@@ -15,6 +15,14 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Ignore whitespace around keys and values in `OTEL_RESOURCE_ATTRIBUTES`
+  and in the `resource.attributes_list` configuration, so that
+  `deployment.environment=prod, service.name=checkout` no longer reports
+  `unknown_service`.
+  Compatibility: percent-encode leading or trailing whitespace to keep it, for
+  example `%20`.
+  [#4878](https://github.com/open-telemetry/opentelemetry-cpp/pull/4878)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 

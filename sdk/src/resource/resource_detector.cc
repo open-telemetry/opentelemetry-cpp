@@ -3,6 +3,7 @@
 
 #include "opentelemetry/sdk/resource/resource_detector.h"
 
+#include "opentelemetry/common/string_util.h"
 #include "opentelemetry/sdk/common/env_variables.h"
 #include "opentelemetry/sdk/resource/resource.h"
 #include "opentelemetry/semconv/service_attributes.h"
@@ -10,6 +11,7 @@
 
 #include "src/resource/detail/percent_decode.h"
 
+#include "opentelemetry/nostd/string_view.h"
 #include "opentelemetry/nostd/variant.h"
 
 #include <cstddef>
@@ -61,6 +63,10 @@ Resource OTELResourceDetector::Detect() noexcept
       {
         std::string key   = token.substr(0, pos);
         std::string value = token.substr(pos + 1);
+
+        // Trim before decoding, so that percent-encoded whitespace is preserved.
+        key   = std::string{opentelemetry::common::StringUtil::Trim(key)};
+        value = std::string{opentelemetry::common::StringUtil::Trim(value)};
 
         attributes[key] = detail::PercentDecode(value);
       }
