@@ -19,6 +19,9 @@ Increment the:
   allocation that is released only after `main` returns
   [#4844](https://github.com/open-telemetry/opentelemetry-cpp/pull/4844)
 
+* [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
+  [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
+
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
   [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
