@@ -163,8 +163,7 @@ Important changes:
   has its own deadline derived from the configured response timeout, so a
   non-responding client fails the export instead of hanging it. A
   `response_timeout` of 0 means no timeout, matching the curl client's own
-  `CURLOPT_TIMEOUT_MS` 0 semantics, so it no longer maps to a deadline
-  already in the past.
+  `CURLOPT_TIMEOUT_MS` 0 semantics.
   [#4530](https://github.com/open-telemetry/opentelemetry-cpp/pull/4530)
 
 ## [1.30.0] 2026-10-22
