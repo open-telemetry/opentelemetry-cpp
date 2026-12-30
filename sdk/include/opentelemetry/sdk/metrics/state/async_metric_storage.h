@@ -38,6 +38,8 @@ namespace metrics
 class AsyncMetricStorage : public MetricStorage, public AsyncWritableMetricStorage
 {
 public:
+  // Back-compat overload preserving the original constructor signature for any external caller.
+  // See SyncMetricStorage's constructor comment for what `recording_cardinality_limit` is for.
   AsyncMetricStorage(const InstrumentDescriptor &instrument_descriptor,
                      const AggregationType aggregation_type,
                      std::shared_ptr<const AttributesProcessor> attributes_processor,
@@ -46,17 +48,37 @@ public:
                      nostd::shared_ptr<ExemplarReservoir> &&exemplar_reservoir,
 #endif
                      const AggregationConfig *aggregation_config)
+      : AsyncMetricStorage(
+            instrument_descriptor,
+            aggregation_type,
+            std::move(attributes_processor),
+#ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
+            exemplar_filter_type,
+            std::move(exemplar_reservoir),
+#endif
+            aggregation_config,
+            AggregationConfig::GetOrDefault(aggregation_config)->GetCardinalityLimit())
+  {}
+
+  AsyncMetricStorage(const InstrumentDescriptor &instrument_descriptor,
+                     const AggregationType aggregation_type,
+                     std::shared_ptr<const AttributesProcessor> attributes_processor,
+#ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
+                     ExemplarFilterType exemplar_filter_type,
+                     nostd::shared_ptr<ExemplarReservoir> &&exemplar_reservoir,
+#endif
+                     const AggregationConfig *aggregation_config,
+                     std::size_t recording_cardinality_limit)
       : instrument_descriptor_(instrument_descriptor),
         aggregation_type_{aggregation_type},
         aggregation_config_{AggregationConfig::GetOrDefault(aggregation_config)},
         attributes_processor_{std::move(attributes_processor)},
         is_monotonic_sum_{IsMonotonicSum(aggregation_type, instrument_descriptor)},
+        recording_cardinality_limit_(recording_cardinality_limit),
         last_observed_hash_map_(
-            std::make_unique<AttributesHashMap>(aggregation_config_->cardinality_limit_)),
-        delta_hash_map_(
-            std::make_unique<AttributesHashMap>(aggregation_config_->cardinality_limit_)),
-        round_hash_map_(
-            std::make_unique<AttributesHashMap>(aggregation_config_->cardinality_limit_)),
+            std::make_unique<AttributesHashMap>(recording_cardinality_limit_)),
+        delta_hash_map_(std::make_unique<AttributesHashMap>(recording_cardinality_limit_)),
+        round_hash_map_(std::make_unique<AttributesHashMap>(recording_cardinality_limit_)),
 #ifdef ENABLE_METRICS_EXEMPLAR_PREVIEW
         exemplar_filter_type_(exemplar_filter_type),
         exemplar_reservoir_(std::move(exemplar_reservoir)),
@@ -140,8 +162,7 @@ public:
         BuildDeltaFromRound();
       }
       delta_metrics = std::move(delta_hash_map_);
-      delta_hash_map_ =
-          std::make_unique<AttributesHashMap>(aggregation_config_->cardinality_limit_);
+      delta_hash_map_ = std::make_unique<AttributesHashMap>(recording_cardinality_limit_);
     }
 
     auto status =
@@ -186,9 +207,16 @@ private:
    */
   void AccumulateDelta(const MetricAttributes &attributes, const Aggregation &delta)
   {
-    auto merged =
-        delta_hash_map_->GetOrSetDefault(attributes, create_default_aggregation_)->Merge(delta);
-    delta_hash_map_->Set(attributes, std::move(merged));
+    auto *existing = delta_hash_map_->GetOrSetDefault(attributes, create_default_aggregation_);
+    auto merged    = existing->Merge(delta);
+    // GetOrSetDefault() may have resolved `attributes` to the shared overflow entry instead of
+    // its own key (capacity reached). Detect that by pointer identity and target Set() at the
+    // overflow key directly in that case: Set() already merges into any existing aggregation
+    // there, and `merged` above already includes it, so routing this call through the original
+    // (non-overflow) `attributes` key would merge that same existing value in a second time.
+    const bool routed_to_overflow = existing == delta_hash_map_->Get(GetOverflowAttributes());
+    delta_hash_map_->Set(routed_to_overflow ? GetOverflowAttributes() : attributes,
+                         std::move(merged));
   }
 
   /**
@@ -216,7 +244,7 @@ private:
       return true;
     });
 
-    round_hash_map_ = std::make_unique<AttributesHashMap>(aggregation_config_->cardinality_limit_);
+    round_hash_map_ = std::make_unique<AttributesHashMap>(recording_cardinality_limit_);
   }
 
   /**
@@ -279,6 +307,9 @@ private:
   const AggregationConfig *aggregation_config_;
   std::shared_ptr<const AttributesProcessor> attributes_processor_;
   bool is_monotonic_sum_;
+  // Capacity used to (re)size last_observed_hash_map_/delta_hash_map_/round_hash_map_. See the
+  // constructor comment.
+  const std::size_t recording_cardinality_limit_;
   std::function<std::unique_ptr<Aggregation>()> create_default_aggregation_;
 
   std::unique_ptr<AttributesHashMap> last_observed_hash_map_;
