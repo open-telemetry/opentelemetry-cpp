@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <functional>
 #include <future>
@@ -540,6 +541,42 @@ namespace
 
 namespace scope_sdk = opentelemetry::sdk::instrumentationscope;
 
+// Records the timeout of its shutdown, then blocks for a fixed time.
+class ShutdownRecordingReader : public MockMetricReader
+{
+public:
+  ShutdownRecordingReader(std::vector<std::chrono::microseconds> &timeouts,
+                          std::chrono::microseconds block_for)
+      : timeouts_(timeouts), block_for_(block_for)
+  {}
+
+private:
+  bool OnShutDown(std::chrono::microseconds timeout) noexcept override
+  {
+    timeouts_.push_back(timeout);
+    std::this_thread::sleep_for(block_for_);
+    return true;
+  }
+
+  std::vector<std::chrono::microseconds> &timeouts_;
+  std::chrono::microseconds block_for_;
+};
+
+// Shuts down a MeterProvider and returns the timeout each of its three readers got.
+std::vector<std::chrono::microseconds> GetReaderShutdownTimeouts(
+    std::chrono::microseconds timeout,
+    std::chrono::microseconds block_for)
+{
+  std::vector<std::chrono::microseconds> timeouts;
+  MeterProvider provider;
+  for (int i = 0; i < 3; i++)
+  {
+    provider.AddMetricReader(std::make_shared<ShutdownRecordingReader>(timeouts, block_for));
+  }
+  provider.Shutdown(timeout);
+  return timeouts;
+}
+
 // Returns a ScopeConfigurator that enables all meters (default config).
 std::unique_ptr<scope_sdk::ScopeConfigurator<MeterConfig>> EnableAll()
 {
@@ -666,6 +703,40 @@ std::map<std::string, int64_t> CollectCounterSums(MetricReader *reader,
 }
 
 }  // namespace
+
+TEST(MeterProvider, ShutdownReadersShareTheTimeout)
+{
+  const std::chrono::microseconds timeout   = std::chrono::minutes(1);
+  const std::chrono::microseconds block_for = std::chrono::milliseconds(5);
+
+  const auto timeouts = GetReaderShutdownTimeouts(timeout, block_for);
+  ASSERT_EQ(timeouts.size(), 3U);
+  EXPECT_EQ(timeouts[0], timeout);
+  EXPECT_LE(timeouts[1], timeout - block_for);
+  EXPECT_LE(timeouts[2], timeout - 2 * block_for);
+  EXPECT_GT(timeouts[2], std::chrono::microseconds(1));
+}
+
+// Zero means "no timeout" to some readers, so a used-up timeout must not reach it.
+TEST(MeterProvider, ShutdownUsedUpTimeoutStaysPositive)
+{
+  const std::chrono::microseconds timeout = std::chrono::milliseconds(1);
+
+  const auto timeouts = GetReaderShutdownTimeouts(timeout, 5 * timeout);
+  ASSERT_EQ(timeouts.size(), 3U);
+  EXPECT_EQ(timeouts[0], timeout);
+  EXPECT_EQ(timeouts[1], std::chrono::microseconds(1));
+  EXPECT_EQ(timeouts[2], std::chrono::microseconds(1));
+}
+
+TEST(MeterProvider, ShutdownWithoutTimeoutIsPassedOnUnchanged)
+{
+  for (auto timeout : {(std::chrono::microseconds::max)(), std::chrono::microseconds::zero()})
+  {
+    EXPECT_EQ(GetReaderShutdownTimeouts(timeout, std::chrono::milliseconds(1)),
+              std::vector<std::chrono::microseconds>(3, timeout));
+  }
+}
 
 TEST(MeterProvider, UpdateMeterConfiguratorDisableByName)
 {
