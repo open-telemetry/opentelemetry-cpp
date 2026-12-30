@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Keep the default internal log handler in static storage instead of a heap
+  allocation that is released only after `main` returns
+  [#4844](https://github.com/open-telemetry/opentelemetry-cpp/pull/4844)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 
