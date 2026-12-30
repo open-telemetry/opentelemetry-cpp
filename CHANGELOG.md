@@ -155,6 +155,17 @@ Important changes:
     instrumented code must be compiled again using API headers
     from opentelemetry-cpp 1.31.0 (or later), to see the benefits of this fix.
 
+* [EXPORTER] Fix the Elasticsearch log exporter's synchronous export path
+  waiting with no deadline of its own, trusting an injected `HttpClient` to
+  always eventually deliver a terminal event. A client that accepts a
+  request and never calls back (a dead thread, a reused socket, a swallowed
+  error) left `Export()` blocked for the life of the process. The wait now
+  has its own deadline derived from the configured response timeout, so a
+  non-responding client fails the export instead of hanging it. A
+  `response_timeout` of 0 means no timeout, matching the curl client's own
+  `CURLOPT_TIMEOUT_MS` 0 semantics.
+  [#4530](https://github.com/open-telemetry/opentelemetry-cpp/pull/4530)
+
 ## [1.30.0] 2026-10-22
 
 This release contains:
