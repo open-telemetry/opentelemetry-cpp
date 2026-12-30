@@ -300,6 +300,30 @@ TEST(ResourceTest, OtelResourceDetectorMalformedEscapeLeftAsIs)
   unsetenv("OTEL_RESOURCE_ATTRIBUTES");
 }
 
+TEST(ResourceTest, OtelResourceDetectorTrimsWhitespace)
+{
+  std::map<std::string, std::string> expected_attributes = {
+      {"key1", "value1"}, {"service.name", "checkout"}, {"key3", " value3 "}};
+
+  setenv("OTEL_RESOURCE_ATTRIBUTES", "key1=value1, service.name = checkout ,\n\tkey3=%20value3%20",
+         1);
+
+  OTELResourceDetector detector;
+  auto resource            = detector.Detect();
+  auto received_attributes = resource.GetAttributes();
+  for (auto &e : received_attributes)
+  {
+    EXPECT_TRUE(expected_attributes.find(e.first) != expected_attributes.end());
+    if (expected_attributes.find(e.first) != expected_attributes.end())
+    {
+      EXPECT_EQ(expected_attributes.find(e.first)->second, nostd::get<std::string>(e.second));
+    }
+  }
+  EXPECT_EQ(received_attributes.size(), expected_attributes.size());
+
+  unsetenv("OTEL_RESOURCE_ATTRIBUTES");
+}
+
 TEST(ResourceTest, OtelResourceDetectorServiceNameOverride)
 {
   std::map<std::string, std::string> expected_attributes = {{"service.name", "new_name"}};

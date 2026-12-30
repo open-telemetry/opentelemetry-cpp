@@ -368,6 +368,21 @@ TEST(SdkBuilder, SetResourceAttributesListPercentDecodesValues)
   EXPECT_EQ(GetStringAttribute(resource, "bad"), "50%z");
 }
 
+TEST(SdkBuilder, SetResourceAttributesListTrimsWhitespace)
+{
+  config_sdk::SdkBuilder builder(std::make_shared<config_sdk::Registry>());
+
+  auto model             = std::make_unique<config_sdk::ResourceConfiguration>();
+  model->attributes_list = "key1=value1, service.name = checkout ,\n\tkey3=%20value3%20";
+
+  auto resource = opentelemetry::sdk::resource::Resource::GetEmpty();
+  builder.SetResource(resource, model);
+
+  EXPECT_EQ(GetStringAttribute(resource, "key1"), "value1");
+  EXPECT_EQ(GetStringAttribute(resource, "service.name"), "checkout");
+  EXPECT_EQ(GetStringAttribute(resource, "key3"), " value3 ");
+}
+
 TEST(SdkBuilder, SetResourceDetectorDispatch)
 {
   auto registry           = std::make_shared<config_sdk::Registry>();

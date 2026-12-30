@@ -14,6 +14,7 @@
 
 #include "opentelemetry/common/attribute_value.h"
 #include "opentelemetry/common/kv_properties.h"
+#include "opentelemetry/common/string_util.h"
 #include "opentelemetry/context/propagation/composite_propagator.h"
 #include "opentelemetry/context/propagation/text_map_propagator.h"
 #include "opentelemetry/nostd/span.h"
@@ -577,6 +578,10 @@ void SdkBuilder::SetResource(
       {
         if (attribute_valid)
         {
+          // Trim before decoding, so that percent-encoded whitespace is preserved.
+          attribute_key   = opentelemetry::common::StringUtil::Trim(attribute_key);
+          attribute_value = opentelemetry::common::StringUtil::Trim(attribute_value);
+
           std::string decoded_value = opentelemetry::sdk::resource::detail::PercentDecode(
               std::string{attribute_value.data(), attribute_value.size()});
 
