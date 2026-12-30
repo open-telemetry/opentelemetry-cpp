@@ -21,13 +21,23 @@ namespace session
 
 /**
   A unique ID to identify a session.
+
+  @deprecated
+  {"note": "Moved to the <a
+  href="https://github.com/open-telemetry/semantic-conventions-client-side">OpenTelemetry
+  Client-Side semantic conventions repository</a>.\n", "reason": "uncategorized"}
  */
-static constexpr const char *kSessionId = "session.id";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kSessionId = "session.id";
 
 /**
   The previous @code session.id @endcode for this user, when known.
+
+  @deprecated
+  {"note": "Moved to the <a
+  href="https://github.com/open-telemetry/semantic-conventions-client-side">OpenTelemetry
+  Client-Side semantic conventions repository</a>.\n", "reason": "uncategorized"}
  */
-static constexpr const char *kSessionPreviousId = "session.previous_id";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kSessionPreviousId = "session.previous_id";
 
 }  // namespace session
 }  // namespace semconv

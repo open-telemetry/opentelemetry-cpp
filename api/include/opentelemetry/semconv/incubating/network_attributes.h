@@ -224,19 +224,41 @@ static constexpr const char *kNetworkProtocolName = "network.protocol.name";
 static constexpr const char *kNetworkProtocolVersion = "network.protocol.version";
 
 /**
-  <a href="https://wikipedia.org/wiki/Transport_layer">OSI transport layer</a> or <a
-  href="https://wikipedia.org/wiki/Inter-process_communication">inter-process communication
-  method</a>. <p> The value SHOULD be normalized to lowercase. <p> Consider always setting the
-  transport when setting a port number, since a port number is ambiguous without knowing the
-  transport. For example different processes could be listening on TCP port 12345 and UDP port
-  12345.
+  <a href="https://wikipedia.org/wiki/Transport_layer">OSI transport layer</a>, <a
+  href="https://www.iana.org/assignments/protocol-numbers">IANA protocol number</a> keyword for IP
+  packets, or <a href="https://wikipedia.org/wiki/Inter-process_communication">inter-process
+  communication method</a>. <p> The value SHOULD be normalized to lowercase. <p> For IP packets,
+  well-known values are IANA protocol-number keywords, lowercased
+  (<a href="https://www.iana.org/assignments/protocol-numbers">Assigned Internet Protocol
+  Numbers</a>) from the IPv4 @code Protocol @endcode or IPv6 @code Next Header @endcode field. @code
+  ipv4 @endcode and
+  @code ipv6 @endcode mean IP-in-IP encapsulation, not @code network.type @endcode. @code pipe
+  @endcode,
+  @code unix @endcode, and @code quic @endcode are not IANA protocol numbers.
+  <p>
+  Consider always setting the transport when setting a port number, since
+  a port number is ambiguous without knowing the transport. For example
+  different processes could be listening on TCP port 12345 and UDP port 12345.
+  <p>
+  If the instrumentation unwraps IP-in-IP, GRE, or ESP, it SHOULD set
+  @code network.transport @endcode to the inner protocol. Otherwise it MAY emit
+  @code ipv4 @endcode, @code ipv6 @endcode, @code gre @endcode, or @code esp @endcode.
  */
 static constexpr const char *kNetworkTransport = "network.transport";
 
 /**
-  <a href="https://wikipedia.org/wiki/Network_layer">OSI network layer</a> or non-OSI equivalent.
+  <a href="https://wikipedia.org/wiki/EtherType">EtherType</a> of the observed frame, or <a
+  href="https://wikipedia.org/wiki/Network_layer">OSI network layer</a> / non-OSI equivalent for
+  non-Ethernet networks. <p> The value SHOULD be normalized to lowercase. <p> Well-known values are
+  IEEE 802 EtherTypes. See <a
+  href="https://www.iana.org/assignments/ieee-802-numbers#ieee-802-numbers-1">IANA IEEE 802
+  Numbers</a>. An EtherType may name an L2 encapsulation (@code vlan @endcode) or an L3 payload
+  (@code ipv4 @endcode).
   <p>
-  The value SHOULD be normalized to lowercase.
+  If the instrumentation unwraps L2 encapsulations (@code vlan @endcode, @code qinq @endcode,
+  @code macsec @endcode, @code pbb @endcode), it SHOULD set @code network.type @endcode to the inner
+  EtherType. Otherwise it MAY emit the encapsulation type. <p>
+  @code ipv4 @endcode and @code ipv6 @endcode here are EtherTypes, not IANA protocol numbers.
  */
 static constexpr const char *kNetworkType = "network.type";
 
@@ -405,17 +427,87 @@ static constexpr const char *kReceive = "receive";
 namespace NetworkTransportValues
 {
 /**
-  TCP
+  ICMP (IANA protocol 1)
+ */
+static constexpr const char *kIcmp = "icmp";
+
+/**
+  IGMP (IANA protocol 2)
+ */
+static constexpr const char *kIgmp = "igmp";
+
+/**
+  IPv4 encapsulation / IP-in-IP (IANA protocol 4).
+ */
+static constexpr const char *kIpv4 = "ipv4";
+
+/**
+  TCP (IANA protocol 6)
  */
 static constexpr const char *kTcp = "tcp";
 
 /**
-  UDP
+  UDP (IANA protocol 17)
  */
 static constexpr const char *kUdp = "udp";
 
 /**
-  Named or anonymous pipe.
+  DCCP (IANA protocol 33)
+ */
+static constexpr const char *kDccp = "dccp";
+
+/**
+  IPv6 encapsulation (IANA protocol 41).
+ */
+static constexpr const char *kIpv6 = "ipv6";
+
+/**
+  GRE (IANA protocol 47)
+ */
+static constexpr const char *kGre = "gre";
+
+/**
+  IPsec ESP (IANA protocol 50)
+ */
+static constexpr const char *kEsp = "esp";
+
+/**
+  IPsec AH (IANA protocol 51)
+ */
+static constexpr const char *kAh = "ah";
+
+/**
+  ICMPv6 (IANA protocol 58, keyword IPv6-ICMP)
+ */
+static constexpr const char *kIpv6Icmp = "ipv6-icmp";
+
+/**
+  EIGRP (IANA protocol 88)
+ */
+static constexpr const char *kEigrp = "eigrp";
+
+/**
+  OSPF (IANA protocol 89, keyword OSPFIGP)
+ */
+static constexpr const char *kOspfigp = "ospfigp";
+
+/**
+  PIM (IANA protocol 103)
+ */
+static constexpr const char *kPim = "pim";
+
+/**
+  VRRP (IANA protocol 112)
+ */
+static constexpr const char *kVrrp = "vrrp";
+
+/**
+  SCTP (IANA protocol 132)
+ */
+static constexpr const char *kSctp = "sctp";
+
+/**
+  Named or anonymous pipe. Not IANA protocol 131 (Private IP Encapsulation within IP).
  */
 static constexpr const char *kPipe = "pipe";
 
@@ -425,7 +517,7 @@ static constexpr const char *kPipe = "pipe";
 static constexpr const char *kUnix = "unix";
 
 /**
-  QUIC
+  QUIC transport protocol. Not an IANA protocol number; QUIC typically runs over UDP.
  */
 static constexpr const char *kQuic = "quic";
 
@@ -434,14 +526,64 @@ static constexpr const char *kQuic = "quic";
 namespace NetworkTypeValues
 {
 /**
-  IPv4
+  IPv4 (EtherType 0x0800)
  */
 static constexpr const char *kIpv4 = "ipv4";
 
 /**
-  IPv6
+  Address Resolution Protocol (ARP). EtherType 0x0806.
+ */
+static constexpr const char *kArp = "arp";
+
+/**
+  Transparent Ethernet Bridging. EtherType 0x6558.
+ */
+static constexpr const char *kEthernet = "ethernet";
+
+/**
+  IEEE 802.1Q Customer VLAN Tag (C-Tag). EtherType 0x8100.
+ */
+static constexpr const char *kVlan = "vlan";
+
+/**
+  IPv6 (EtherType 0x86DD)
  */
 static constexpr const char *kIpv6 = "ipv6";
+
+/**
+  IEEE 802.1ad / 802.1Q Service VLAN Tag (S-Tag). EtherType 0x88A8.
+ */
+static constexpr const char *kQinq = "qinq";
+
+/**
+  IEEE 802.1AE MACsec. EtherType 0x88E5.
+ */
+static constexpr const char *kMacsec = "macsec";
+
+/**
+  Provider Backbone Bridging instance tag. EtherType 0x88E7.
+ */
+static constexpr const char *kPbb = "pbb";
+
+/**
+  Multiple VLAN Registration Protocol (MVRP). EtherType 0x88F5.
+ */
+static constexpr const char *kMvrp = "mvrp";
+
+/**
+  Fibre Channel over Ethernet (FCoE). EtherType 0x8906.
+ */
+static constexpr const char *kFcoe = "fcoe";
+
+/**
+  RDMA over Converged Ethernet (RoCE). EtherType 0x8915.
+ */
+static constexpr const char *kRoce = "roce";
+
+/**
+  Loopback. EtherType 0x9000.
+ */
+static constexpr const char *kLoopback = "loopback";
 
 }  // namespace NetworkTypeValues
 

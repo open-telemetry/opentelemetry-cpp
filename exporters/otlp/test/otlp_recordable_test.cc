@@ -21,6 +21,7 @@
 #include "opentelemetry/nostd/string_view.h"
 #include "opentelemetry/nostd/utility.h"
 #include "opentelemetry/nostd/variant.h"
+#include "opentelemetry/sdk/common/empty_attributes.h"
 #include "opentelemetry/sdk/instrumentationscope/instrumentation_scope.h"
 #include "opentelemetry/sdk/resource/resource.h"
 #include "opentelemetry/sdk/trace/recordable.h"
@@ -279,6 +280,42 @@ TEST(OtlpRecordable, AddLink)
     EXPECT_EQ(rec.span().links(0).attributes(i).key(), keys[i]);
     EXPECT_EQ(rec.span().links(0).attributes(i).value().int_value(), values[i]);
   }
+}
+
+TEST(OtlpRecordable, AddLinkPopulatesFlags)
+{
+  OtlpRecordable rec;
+
+  constexpr uint8_t trace_id_buf[] = {1, 2, 3, 4, 5, 6, 7, 8, 1, 2, 3, 4, 5, 6, 7, 8};
+  constexpr uint8_t span_id_buf[]  = {1, 2, 3, 4, 5, 6, 7, 8};
+  const trace_api::TraceId trace_id{trace_id_buf};
+  const trace_api::SpanId span_id{span_id_buf};
+
+  const auto sampled_random_flags = trace_api::TraceFlags{
+      static_cast<uint8_t>(trace_api::TraceFlags::kIsSampled | trace_api::TraceFlags::kIsRandom)};
+
+  // Remote link: trace flags in bits 0-7, HAS_IS_REMOTE and IS_REMOTE in bits 8-9.
+  rec.AddLink(trace_api::SpanContext(trace_id, span_id, sampled_random_flags, true),
+              opentelemetry::sdk::GetEmptyAttributes());
+
+  const auto expected_remote_flags =
+      static_cast<uint32_t>(proto::trace::v1::SPAN_FLAGS_TRACE_FLAGS_MASK &
+                            sampled_random_flags.flags()) |
+      proto::trace::v1::SPAN_FLAGS_CONTEXT_HAS_IS_REMOTE_MASK |
+      proto::trace::v1::SPAN_FLAGS_CONTEXT_IS_REMOTE_MASK;
+  EXPECT_EQ(rec.span().links(0).flags(), expected_remote_flags);
+
+  // Local link: HAS_IS_REMOTE set, IS_REMOTE clear.
+  rec.AddLink(
+      trace_api::SpanContext(trace_id, span_id,
+                             trace_api::TraceFlags{trace_api::TraceFlags::kIsSampled}, false),
+      opentelemetry::sdk::GetEmptyAttributes());
+
+  const auto expected_local_flags =
+      static_cast<uint32_t>(proto::trace::v1::SPAN_FLAGS_TRACE_FLAGS_MASK &
+                            trace_api::TraceFlags{trace_api::TraceFlags::kIsSampled}.flags()) |
+      proto::trace::v1::SPAN_FLAGS_CONTEXT_HAS_IS_REMOTE_MASK;
+  EXPECT_EQ(rec.span().links(1).flags(), expected_local_flags);
 }
 
 TEST(OtlpRecordable, SetResource)

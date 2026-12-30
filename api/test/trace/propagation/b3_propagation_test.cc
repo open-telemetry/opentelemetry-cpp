@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 #include <cstdint>
 #include <map>
+#include <ostream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -16,6 +17,7 @@
 #include "opentelemetry/nostd/span.h"
 #include "opentelemetry/nostd/string_view.h"
 #include "opentelemetry/nostd/variant.h"
+#include "opentelemetry/trace/context.h"
 #include "opentelemetry/trace/default_span.h"
 #include "opentelemetry/trace/propagation/b3_propagator.h"
 #include "opentelemetry/trace/scope.h"
@@ -289,5 +291,73 @@ TEST(B3PropagationTest, GetCurrentSpanMultiHeader)
   EXPECT_EQ(carrier.headers_["X-B3-SpanId"], "0102030405060708");
   EXPECT_EQ(carrier.headers_["X-B3-Sampled"], "1");
 }
+
+struct InjectSampledTestData
+{
+  uint8_t flags;
+  const char *expected_sampled;
+
+  friend void PrintTo(const InjectSampledTestData &data, std::ostream *os)
+  {
+    *os << "(flags=" << static_cast<int>(data.flags) << ",sampled=" << data.expected_sampled << ")";
+  }
+};
+
+class B3InjectSampledTest : public ::testing::TestWithParam<InjectSampledTestData>
+{
+protected:
+  static context::Context MakeContext(uint8_t flags)
+  {
+    constexpr uint8_t buf_span[]  = {1, 2, 3, 4, 5, 6, 7, 8};
+    constexpr uint8_t buf_trace[] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+    trace::SpanContext span_context{trace::TraceId{buf_trace}, trace::SpanId{buf_span},
+                                    trace::TraceFlags{flags}, false};
+    nostd::shared_ptr<trace::Span> sp{new trace::DefaultSpan{span_context}};
+    context::Context empty{};
+    return trace::SetSpan(empty, sp);
+  }
+};
+
+TEST_P(B3InjectSampledTest, MultiHeaderInjectsSamplingDecision)
+{
+  const InjectSampledTestData param = GetParam();
+  trace::propagation::B3PropagatorMultiHeader multi_header{};
+  TextMapCarrierTest carrier{};
+  multi_header.Inject(carrier, MakeContext(param.flags));
+  EXPECT_EQ(carrier.headers_["X-B3-Sampled"], param.expected_sampled);
+}
+
+TEST_P(B3InjectSampledTest, MultiHeaderRoundTripKeepsSampled)
+{
+  const InjectSampledTestData param = GetParam();
+  trace::propagation::B3PropagatorMultiHeader multi_header{};
+  TextMapCarrierTest carrier{};
+  multi_header.Inject(carrier, MakeContext(param.flags));
+  context::Context empty{};
+  auto extracted = multi_header.Extract(carrier, empty);
+  EXPECT_EQ(trace::GetSpan(extracted)->GetContext().IsSampled(),
+            std::string(param.expected_sampled) == "1");
+}
+
+TEST_P(B3InjectSampledTest, SingleHeaderInjectsSamplingDecision)
+{
+  const InjectSampledTestData param = GetParam();
+  trace::propagation::B3Propagator single_header{};
+  TextMapCarrierTest carrier{};
+  single_header.Inject(carrier, MakeContext(param.flags));
+  EXPECT_EQ(
+      carrier.headers_["b3"],
+      std::string("0102030405060708090a0b0c0d0e0f10-0102030405060708-") + param.expected_sampled);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    B3InjectSampledTestCases,
+    B3InjectSampledTest,
+    ::testing::Values(InjectSampledTestData{0, "0"},
+                      InjectSampledTestData{trace::TraceFlags::kIsSampled, "1"},
+                      InjectSampledTestData{trace::TraceFlags::kIsRandom, "0"},
+                      InjectSampledTestData{static_cast<uint8_t>(trace::TraceFlags::kIsSampled |
+                                                                 trace::TraceFlags::kIsRandom),
+                                            "1"}));
 
 }  // namespace

@@ -34,9 +34,8 @@ namespace openshift
 static constexpr const char *kMetricOpenshiftClusterquotaCpuLimitHard =
     "openshift.clusterquota.cpu.limit.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaCpuLimitHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaCpuLimitHard = "{cpu}";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaCpuLimitHard = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaCpuLimitHard(metrics::Meter *meter)
@@ -84,9 +83,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaCpuLimitHard(metrics::Meter *meter)
 static constexpr const char *kMetricOpenshiftClusterquotaCpuLimitUsed =
     "openshift.clusterquota.cpu.limit.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaCpuLimitUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaCpuLimitUsed = "{cpu}";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaCpuLimitUsed = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaCpuLimitUsed(metrics::Meter *meter)
@@ -134,9 +132,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaCpuLimitUsed(metrics::Meter *meter)
 static constexpr const char *kMetricOpenshiftClusterquotaCpuRequestHard =
     "openshift.clusterquota.cpu.request.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaCpuRequestHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaCpuRequestHard = "{cpu}";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaCpuRequestHard = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaCpuRequestHard(metrics::Meter *meter)
@@ -184,9 +181,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaCpuRequestHard(metrics::Meter *meter
 static constexpr const char *kMetricOpenshiftClusterquotaCpuRequestUsed =
     "openshift.clusterquota.cpu.request.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaCpuRequestUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaCpuRequestUsed = "{cpu}";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaCpuRequestUsed = "{cpu}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaCpuRequestUsed(metrics::Meter *meter)
@@ -234,9 +230,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaCpuRequestUsed(metrics::Meter *meter
 static constexpr const char *kMetricOpenshiftClusterquotaEphemeralStorageLimitHard =
     "openshift.clusterquota.ephemeral_storage.limit.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaEphemeralStorageLimitHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageLimitHard = "By";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageLimitHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaEphemeralStorageLimitHard(metrics::Meter *meter)
@@ -286,9 +281,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaEphemeralStorageLimitHard(metrics::M
 static constexpr const char *kMetricOpenshiftClusterquotaEphemeralStorageLimitUsed =
     "openshift.clusterquota.ephemeral_storage.limit.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaEphemeralStorageLimitUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageLimitUsed = "By";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageLimitUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaEphemeralStorageLimitUsed(metrics::Meter *meter)
@@ -338,9 +332,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaEphemeralStorageLimitUsed(metrics::M
 static constexpr const char *kMetricOpenshiftClusterquotaEphemeralStorageRequestHard =
     "openshift.clusterquota.ephemeral_storage.request.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaEphemeralStorageRequestHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageRequestHard = "By";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaEphemeralStorageRequestHard(metrics::Meter *meter)
@@ -392,9 +385,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaEphemeralStorageRequestHard(metrics:
 static constexpr const char *kMetricOpenshiftClusterquotaEphemeralStorageRequestUsed =
     "openshift.clusterquota.ephemeral_storage.request.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaEphemeralStorageRequestUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageRequestUsed = "By";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaEphemeralStorageRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaEphemeralStorageRequestUsed(metrics::Meter *meter)
@@ -446,10 +438,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaEphemeralStorageRequestUsed(metrics:
 static constexpr const char *kMetricOpenshiftClusterquotaHugepageCountRequestHard =
     "openshift.clusterquota.hugepage_count.request.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaHugepageCountRequestHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaHugepageCountRequestHard =
-        "{hugepage}";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaHugepageCountRequestHard = "{hugepage}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaHugepageCountRequestHard(metrics::Meter *meter)
@@ -499,10 +489,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaHugepageCountRequestHard(metrics::Me
 static constexpr const char *kMetricOpenshiftClusterquotaHugepageCountRequestUsed =
     "openshift.clusterquota.hugepage_count.request.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaHugepageCountRequestUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaHugepageCountRequestUsed =
-        "{hugepage}";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaHugepageCountRequestUsed = "{hugepage}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaHugepageCountRequestUsed(metrics::Meter *meter)
@@ -552,9 +540,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaHugepageCountRequestUsed(metrics::Me
 static constexpr const char *kMetricOpenshiftClusterquotaMemoryLimitHard =
     "openshift.clusterquota.memory.limit.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaMemoryLimitHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaMemoryLimitHard = "By";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaMemoryLimitHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaMemoryLimitHard(metrics::Meter *meter)
@@ -602,9 +589,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaMemoryLimitHard(metrics::Meter *mete
 static constexpr const char *kMetricOpenshiftClusterquotaMemoryLimitUsed =
     "openshift.clusterquota.memory.limit.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaMemoryLimitUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaMemoryLimitUsed = "By";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaMemoryLimitUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaMemoryLimitUsed(metrics::Meter *meter)
@@ -652,9 +638,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaMemoryLimitUsed(metrics::Meter *mete
 static constexpr const char *kMetricOpenshiftClusterquotaMemoryRequestHard =
     "openshift.clusterquota.memory.request.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaMemoryRequestHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaMemoryRequestHard = "By";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaMemoryRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaMemoryRequestHard(metrics::Meter *meter)
@@ -704,9 +689,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaMemoryRequestHard(metrics::Meter *me
 static constexpr const char *kMetricOpenshiftClusterquotaMemoryRequestUsed =
     "openshift.clusterquota.memory.request.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaMemoryRequestUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaMemoryRequestUsed = "By";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaMemoryRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaMemoryRequestUsed(metrics::Meter *meter)
@@ -756,9 +740,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaMemoryRequestUsed(metrics::Meter *me
 static constexpr const char *kMetricOpenshiftClusterquotaObjectCountHard =
     "openshift.clusterquota.object_count.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaObjectCountHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaObjectCountHard = "{object}";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaObjectCountHard = "{object}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaObjectCountHard(metrics::Meter *meter)
@@ -806,9 +789,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaObjectCountHard(metrics::Meter *mete
 static constexpr const char *kMetricOpenshiftClusterquotaObjectCountUsed =
     "openshift.clusterquota.object_count.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaObjectCountUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaObjectCountUsed = "{object}";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaObjectCountUsed = "{object}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaObjectCountUsed(metrics::Meter *meter)
@@ -857,10 +839,9 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaObjectCountUsed(metrics::Meter *mete
 static constexpr const char *kMetricOpenshiftClusterquotaPersistentvolumeclaimCountHard =
     "openshift.clusterquota.persistentvolumeclaim_count.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaPersistentvolumeclaimCountHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaPersistentvolumeclaimCountHard =
-        "{persistentvolumeclaim}";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaPersistentvolumeclaimCountHard =
+    "{persistentvolumeclaim}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaPersistentvolumeclaimCountHard(metrics::Meter *meter)
@@ -913,10 +894,9 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaPersistentvolumeclaimCountHard(metri
 static constexpr const char *kMetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed =
     "openshift.clusterquota.persistentvolumeclaim_count.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed =
-        "{persistentvolumeclaim}";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed =
+    "{persistentvolumeclaim}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed(metrics::Meter *meter)
@@ -969,9 +949,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaPersistentvolumeclaimCountUsed(metri
 static constexpr const char *kMetricOpenshiftClusterquotaStorageRequestHard =
     "openshift.clusterquota.storage.request.hard";
 static constexpr const char *descrMetricOpenshiftClusterquotaStorageRequestHard =
-    "The enforced hard limit of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaStorageRequestHard = "By";
+    "The enforced hard limit of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaStorageRequestHard = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaStorageRequestHard(metrics::Meter *meter)
@@ -1022,9 +1001,8 @@ CreateAsyncDoubleMetricOpenshiftClusterquotaStorageRequestHard(metrics::Meter *m
 static constexpr const char *kMetricOpenshiftClusterquotaStorageRequestUsed =
     "openshift.clusterquota.storage.request.used";
 static constexpr const char *descrMetricOpenshiftClusterquotaStorageRequestUsed =
-    "The current observed total usage of the resource across all projects.
-    ";
-    static constexpr const char *unitMetricOpenshiftClusterquotaStorageRequestUsed = "By";
+    "The current observed total usage of the resource across all projects.";
+static constexpr const char *unitMetricOpenshiftClusterquotaStorageRequestUsed = "By";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
 CreateSyncInt64MetricOpenshiftClusterquotaStorageRequestUsed(metrics::Meter *meter)

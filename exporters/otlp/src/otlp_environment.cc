@@ -168,6 +168,15 @@ std::string GetOtlpDefaultGrpcLogsEndpoint()
   return kDefault;
 }
 
+static void AppendHttpSignalPath(std::string &base, const char *signal_path)
+{
+  if (base.empty() || base.back() != '/')
+  {
+    base += '/';
+  }
+  base += signal_path;
+}
+
 std::string GetOtlpDefaultHttpTracesEndpoint()
 {
   constexpr char kSignalEnv[]  = "OTEL_EXPORTER_OTLP_TRACES_ENDPOINT";
@@ -186,7 +195,7 @@ std::string GetOtlpDefaultHttpTracesEndpoint()
   exists = sdk_common::GetStringEnvironmentVariable(kGenericEnv, value);
   if (exists)
   {
-    value += "/v1/traces";
+    AppendHttpSignalPath(value, "v1/traces");
     return value;
   }
 
@@ -211,7 +220,7 @@ std::string GetOtlpDefaultHttpMetricsEndpoint()
   exists = sdk_common::GetStringEnvironmentVariable(kGenericEnv, value);
   if (exists)
   {
-    value += "/v1/metrics";
+    AppendHttpSignalPath(value, "v1/metrics");
     return value;
   }
 
@@ -236,7 +245,7 @@ std::string GetOtlpDefaultHttpLogsEndpoint()
   exists = sdk_common::GetStringEnvironmentVariable(kGenericEnv, value);
   if (exists)
   {
-    value += "/v1/logs";
+    AppendHttpSignalPath(value, "v1/logs");
     return value;
   }
 

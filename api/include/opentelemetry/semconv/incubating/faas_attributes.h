@@ -20,9 +20,14 @@ namespace faas
 {
 
 /**
-  A boolean that is true if the serverless function is executed for the first time (aka cold-start).
+  Whether this invocation is the first execution of the function in a fresh/new instance (aka cold
+  start).
+
+  @deprecated
+  {"note": "Replaced by @code faas.invocation.cold_start @endcode.", "reason": "renamed",
+  "renamed_to": "faas.invocation.cold_start"}
  */
-static constexpr const char *kFaasColdstart = "faas.coldstart";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kFaasColdstart = "faas.coldstart";
 
 /**
   A string containing the schedule period as <a
@@ -57,11 +62,28 @@ static constexpr const char *kFaasDocumentTime = "faas.document.time";
 
 /**
   The execution environment ID as a string, that will be potentially reused for other invocations to
+  the same function/function version.
+
+  @deprecated
+  {"note": "Replaced by @code faas.instance.id @endcode.", "reason": "renamed", "renamed_to":
+  "faas.instance.id"} <ul> <li><strong>AWS Lambda:</strong> Use the (full) log stream name.</li>
+  </ul>
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kFaasInstance = "faas.instance";
+
+/**
+  The execution environment ID as a string, that will be potentially reused for other invocations to
   the same function/function version. <ul> <li><strong>AWS Lambda:</strong> Use the (full) log
   stream name.</li>
   </ul>
  */
-static constexpr const char *kFaasInstance = "faas.instance";
+static constexpr const char *kFaasInstanceId = "faas.instance.id";
+
+/**
+  Whether this invocation is the first execution of the function in a fresh/new instance (aka cold
+  start).
+ */
+static constexpr const char *kFaasInvocationColdStart = "faas.invocation.cold_start";
 
 /**
   The invocation ID of the current function invocation.

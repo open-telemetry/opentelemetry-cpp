@@ -79,6 +79,37 @@ TEST(ViewRegistry, FindViewsEmptyRegistry)
 #endif
 }
 
+TEST(ViewRegistry, FindViewsDefaultViewIsOwnedByRegistry)
+{
+  InstrumentDescriptor default_instrument_descriptor = {
+      "test_name",               // name
+      "test_descr",              // description
+      "1",                       // unit
+      InstrumentType::kCounter,  // instrument type
+      InstrumentValueType::kLong};
+
+  auto default_instrumentation_scope =
+      InstrumentationScope::Create("default", "1.0.0", "https://opentelemetry.io/schemas/1.7.0");
+  const View *first_view  = nullptr;
+  const View *second_view = nullptr;
+  ViewRegistry first_registry;
+  ViewRegistry second_registry;
+  first_registry.FindViews(default_instrument_descriptor, *default_instrumentation_scope.get(),
+                           [&first_view](const View &view) {
+                             first_view = &view;
+                             return true;
+                           });
+  second_registry.FindViews(default_instrument_descriptor, *default_instrumentation_scope.get(),
+                            [&second_view](const View &view) {
+                              second_view = &view;
+                              return true;
+                            });
+  // Each registry has its own default view, released with the registry.
+  EXPECT_NE(first_view, nullptr);
+  EXPECT_NE(second_view, nullptr);
+  EXPECT_NE(first_view, second_view);
+}
+
 TEST(ViewRegistry, FindNonExistingView)
 {
   // Add view

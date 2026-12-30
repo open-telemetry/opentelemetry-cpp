@@ -9,6 +9,7 @@ add_subdirectory(metrics)
 add_subdirectory(logs)
 add_subdirectory(common)
 add_subdirectory(baggage)
+add_subdirectory(semconv)
 
 if(NOT OTELCPP_SKIP_DYNAMIC_LOADING_TESTS)
   add_subdirectory(singleton)

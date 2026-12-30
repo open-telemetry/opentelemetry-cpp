@@ -510,7 +510,10 @@ CreateAsyncDoubleMetricOtelSdkLogCreated(metrics::Meter *meter)
   For successful collections, @code error.type @endcode MUST NOT be set. For failed collections,
   @code error.type @endcode SHOULD contain the failure cause. It can happen that metrics collection
   is successful for some MetricProducers, while others fail. In that case @code error.type @endcode
-  SHOULD be set to any of the failure causes. <p> histogram
+  SHOULD be set to any of the failure causes. Pull-based metric readers SHOULD record this metric
+  during collection. When a metric reader delegates collection to a wrapped @code MetricReader
+  @endcode, implementations SHOULD NOT record this metric twice for the same collection. <p>
+  histogram
  */
 static constexpr const char *kMetricOtelSdkMetricReaderCollectionDuration =
     "otel.sdk.metric_reader.collection.duration";
@@ -542,16 +545,17 @@ CreateSyncDoubleMetricOtelSdkMetricReaderCollectionDuration(metrics::Meter *mete
   @code queue_full @endcode as the value of @code error.type @endcode for log records dropped due to
   a full queue. If a processor reports a log record dropped because it has already been shut down,
   @code error.type @endcode MUST be @code already_shutdown @endcode. Whether and when a processor
-  drops such log records is governed by the SDK specification, not by this metric. For the SDK
-  Simple and Batching Log Record Processors, a log record MUST be counted as successfully processed
-  at the point the processor invokes the export operation. For batching processors, all log records
-  in the batch passed to the exporter are counted at that point; log records accepted into the
-  processor's queue but not yet passed to the exporter have not been processed. Implementations MUST
-  NOT delay this count until the export operation concludes, and the outcome of the export
-  operation, including an immediate failure of the invocation itself, MUST NOT affect this metric.
-  Export outcomes are reported by @code otel.sdk.exporter.log.exported @endcode.
-  <p>
-  counter
+  drops such log records is governed by the SDK specification, not by this metric.
+  @code queue_full @endcode drops (and @code already_shutdown @endcode drops, when reported) MUST be
+  reflected in this metric no later than the next collection after they occur, and MUST NOT depend
+  on the processor's background worker, export, flush, or shutdown. For the SDK Simple and Batching
+  Log Record Processors, a log record MUST be counted as successfully processed at the point the
+  processor invokes the export operation. For batching processors, all log records in the batch
+  passed to the exporter are counted at that point; log records accepted into the processor's queue
+  but not yet passed to the exporter have not been processed. Implementations MUST NOT delay this
+  count until the export operation concludes, and the outcome of the export operation, including an
+  immediate failure of the invocation itself, MUST NOT affect this metric. Export outcomes are
+  reported by @code otel.sdk.exporter.log.exported @endcode. <p> counter
  */
 static constexpr const char *kMetricOtelSdkProcessorLogProcessed =
     "otel.sdk.processor.log.processed";
@@ -592,15 +596,16 @@ CreateAsyncDoubleMetricOtelSdkProcessorLogProcessed(metrics::Meter *meter)
 }
 
 /**
-  The maximum number of log records the queue of a given instance of an SDK Log Record processor can
-  hold. <p> Only applies to Log Record processors which use a queue, e.g. the SDK Batching Log
-  Record Processor. <p> updowncounter
+  The maximum number of log records the queue of a given instance of an SDK log processor can hold.
+  <p>
+  Only applies to log record processors which use a queue, e.g. the SDK Batching Log Record
+  Processor. <p> updowncounter
  */
 static constexpr const char *kMetricOtelSdkProcessorLogQueueCapacity =
     "otel.sdk.processor.log.queue.capacity";
 static constexpr const char *descrMetricOtelSdkProcessorLogQueueCapacity =
-    "The maximum number of log records the queue of a given instance of an SDK Log Record "
-    "processor can hold.";
+    "The maximum number of log records the queue of a given instance of an SDK log processor can "
+    "hold.";
 static constexpr const char *unitMetricOtelSdkProcessorLogQueueCapacity = "{log_record}";
 
 static inline nostd::unique_ptr<metrics::UpDownCounter<int64_t>>
@@ -687,14 +692,20 @@ CreateAsyncDoubleMetricOtelSdkProcessorLogQueueSize(metrics::Meter *meter)
   queue_full @endcode as the value of @code error.type @endcode for spans dropped due to a full
   queue. If a processor reports a span dropped because it has already been shut down, @code
   error.type @endcode MUST be @code already_shutdown @endcode. Whether and when a processor drops
-  such spans is governed by the SDK specification, not by this metric. For the SDK Simple and
-  Batching Span Processors, a span MUST be counted as successfully processed at the point the
-  processor invokes the export operation. For batching processors, all spans in the batch passed to
-  the exporter are counted at that point; spans accepted into the processor's queue but not yet
-  passed to the exporter have not been processed. Implementations MUST NOT delay this count until
-  the export operation concludes, and the outcome of the export operation, including an immediate
-  failure of the invocation itself, MUST NOT affect this metric. Export outcomes are reported by
-  @code otel.sdk.exporter.span.exported @endcode. <p> counter
+  such spans is governed by the SDK specification, not by this metric.
+  @code queue_full @endcode drops (and @code already_shutdown @endcode drops, when reported) MUST be
+  reflected in this metric no later than the next collection after they occur, and MUST NOT depend
+  on the processor's background worker, export, flush, or shutdown. For the SDK Simple and Batching
+  Span Processors, non-sampled spans (i.e. spans without the @code Sampled @endcode flag set, such
+  as @code RECORD_ONLY @endcode spans) MUST NOT be counted by this metric, either during normal
+  operation or after shutdown. For the SDK Simple and Batching Span Processors, a span MUST be
+  counted as successfully processed at the point the processor invokes the export operation. For
+  batching processors, all spans in the batch passed to the exporter are counted at that point;
+  spans accepted into the processor's queue but not yet passed to the exporter have not been
+  processed. Implementations MUST NOT delay this count until the export operation concludes, and the
+  outcome of the export operation, including an immediate failure of the invocation itself, MUST NOT
+  affect this metric. Export outcomes are reported by @code otel.sdk.exporter.span.exported
+  @endcode. <p> counter
  */
 static constexpr const char *kMetricOtelSdkProcessorSpanProcessed =
     "otel.sdk.processor.span.processed";

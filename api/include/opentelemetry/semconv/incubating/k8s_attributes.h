@@ -192,6 +192,39 @@ static constexpr const char *kK8sDeploymentName = "k8s.deployment.name";
 static constexpr const char *kK8sDeploymentUid = "k8s.deployment.uid";
 
 /**
+  The annotation placed on the HorizontalPodAutoscaler, the @code <key> @endcode being the
+  annotation name, the value being the annotation value, even if the value is empty. <p> Examples:
+  <ul>
+    <li>An annotation @code kubectl.kubernetes.io/last-applied-configuration @endcode with value
+  @code {"apiVersion":"autoscaling/v2","kind":"HorizontalPodAutoscaler"} @endcode SHOULD be recorded
+  as the @code k8s.hpa.annotation.kubectl.kubernetes.io/last-applied-configuration @endcode
+  attribute with the same value.</li> <li>An annotation @code data @endcode with empty string value
+  SHOULD be recorded as the @code k8s.hpa.annotation.data @endcode attribute with value @code ""
+  @endcode.</li>
+  </ul>
+  <blockquote>
+  [!WARNING]
+  <p>
+  Annotation values are user-defined and may contain sensitive (PII) data.</blockquote>
+ */
+static constexpr const char *kK8sHpaAnnotation = "k8s.hpa.annotation";
+
+/**
+  The label placed on the HorizontalPodAutoscaler, the @code <key> @endcode being the label name,
+  the value being the label value, even if the value is empty. <p> Examples: <ul> <li>A label @code
+  team @endcode with value @code checkout @endcode SHOULD be recorded as the @code
+  k8s.hpa.label.team @endcode attribute with value @code "checkout" @endcode.</li> <li>A label @code
+  data @endcode with empty string value SHOULD be recorded as the @code k8s.hpa.label.data @endcode
+  attribute with value @code "" @endcode.</li>
+  </ul>
+  <blockquote>
+  [!WARNING]
+  <p>
+  Label values are user-defined and may contain sensitive (PII) data.</blockquote>
+ */
+static constexpr const char *kK8sHpaLabel = "k8s.hpa.label";
+
+/**
   The type of metric source for the horizontal pod autoscaler.
   <p>
   This attribute reflects the @code type @endcode field of spec.metrics[] in the HPA.
@@ -209,21 +242,52 @@ static constexpr const char *kK8sHpaName = "k8s.hpa.name";
   This maps to the @code apiVersion @endcode field in the @code scaleTargetRef @endcode of the HPA
   spec.
  */
-static constexpr const char *kK8sHpaScaletargetrefApiVersion = "k8s.hpa.scaletargetref.api_version";
+static constexpr const char *kK8sHpaScaleTargetRefApiVersion =
+    "k8s.hpa.scale_target_ref.api_version";
 
 /**
   The kind of the target resource to scale for the HorizontalPodAutoscaler.
   <p>
   This maps to the @code kind @endcode field in the @code scaleTargetRef @endcode of the HPA spec.
  */
-static constexpr const char *kK8sHpaScaletargetrefKind = "k8s.hpa.scaletargetref.kind";
+static constexpr const char *kK8sHpaScaleTargetRefKind = "k8s.hpa.scale_target_ref.kind";
 
 /**
   The name of the target resource to scale for the HorizontalPodAutoscaler.
   <p>
   This maps to the @code name @endcode field in the @code scaleTargetRef @endcode of the HPA spec.
  */
-static constexpr const char *kK8sHpaScaletargetrefName = "k8s.hpa.scaletargetref.name";
+static constexpr const char *kK8sHpaScaleTargetRefName = "k8s.hpa.scale_target_ref.name";
+
+/**
+  Deprecated, use @code k8s.hpa.scale_target_ref.api_version @endcode instead.
+
+  @deprecated
+  {"note": "Replaced by @code k8s.hpa.scale_target_ref.api_version @endcode.", "reason": "renamed",
+  "renamed_to": "k8s.hpa.scale_target_ref.api_version"}
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kK8sHpaScaletargetrefApiVersion =
+    "k8s.hpa.scaletargetref.api_version";
+
+/**
+  Deprecated, use @code k8s.hpa.scale_target_ref.kind @endcode instead.
+
+  @deprecated
+  {"note": "Replaced by @code k8s.hpa.scale_target_ref.kind @endcode.", "reason": "renamed",
+  "renamed_to": "k8s.hpa.scale_target_ref.kind"}
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kK8sHpaScaletargetrefKind =
+    "k8s.hpa.scaletargetref.kind";
+
+/**
+  Deprecated, use @code k8s.hpa.scale_target_ref.name @endcode instead.
+
+  @deprecated
+  {"note": "Replaced by @code k8s.hpa.scale_target_ref.name @endcode.", "reason": "renamed",
+  "renamed_to": "k8s.hpa.scale_target_ref.name"}
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kK8sHpaScaletargetrefName =
+    "k8s.hpa.scaletargetref.name";
 
 /**
   The UID of the horizontal pod autoscaler.
@@ -416,6 +480,18 @@ static constexpr const char *kK8sPersistentvolumeReclaimPolicy =
 static constexpr const char *kK8sPersistentvolumeStatusPhase = "k8s.persistentvolume.status.phase";
 
 /**
+  The type (volume source) of the PersistentVolume.
+  <p>
+  This attribute aligns with the volume source field set in the
+  <a
+  href="https://kubernetes.io/docs/reference/kubernetes-api/config-and-storage-resources/persistent-volume-v1/#PersistentVolumeSpec">K8s
+  PersistentVolumeSpec</a>. <p> The set of possible values is not limited to those listed here. When
+  another volume source is used, the exact field name as reported by the Kubernetes API SHOULD be
+  used.
+ */
+static constexpr const char *kK8sPersistentvolumeType = "k8s.persistentvolume.type";
+
+/**
   The UID of the PersistentVolume.
  */
 static constexpr const char *kK8sPersistentvolumeUid = "k8s.persistentvolume.uid";
@@ -561,6 +637,19 @@ static constexpr const char *kK8sPodStatusReason = "k8s.pod.status.reason";
   The UID of the Pod.
  */
 static constexpr const char *kK8sPodUid = "k8s.pod.uid";
+
+/**
+  The name of the K8s Pod volume.
+ */
+static constexpr const char *kK8sPodVolumeName = "k8s.pod.volume.name";
+
+/**
+  The type of the K8s Pod volume.
+  <p>
+  The volume source declared in the Pod spec, e.g. @code persistentVolumeClaim @endcode. The type of
+  the backing PersistentVolume is recorded in @code k8s.persistentvolume.type @endcode.
+ */
+static constexpr const char *kK8sPodVolumeType = "k8s.pod.volume.type";
 
 /**
   The annotation placed on the ReplicaSet, the @code <key> @endcode being the annotation name, the
@@ -786,14 +875,22 @@ static constexpr const char *kK8sStatefulsetUid = "k8s.statefulset.uid";
 static constexpr const char *kK8sStorageclassName = "k8s.storageclass.name";
 
 /**
-  The name of the K8s volume.
+  Deprecated, use @code k8s.pod.volume.name @endcode instead.
+
+  @deprecated
+  {"note": "Replaced by @code k8s.pod.volume.name @endcode.", "reason": "renamed", "renamed_to":
+  "k8s.pod.volume.name"}
  */
-static constexpr const char *kK8sVolumeName = "k8s.volume.name";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kK8sVolumeName = "k8s.volume.name";
 
 /**
-  The type of the K8s volume.
+  Deprecated, use @code k8s.pod.volume.type @endcode instead.
+
+  @deprecated
+  {"note": "Replaced by @code k8s.pod.volume.type @endcode.", "reason": "renamed", "renamed_to":
+  "k8s.pod.volume.type"}
  */
-static constexpr const char *kK8sVolumeType = "k8s.volume.type";
+OPENTELEMETRY_DEPRECATED static constexpr const char *kK8sVolumeType = "k8s.volume.type";
 
 namespace K8sContainerEphemeralStorageFsTypeValues
 {
@@ -981,6 +1078,40 @@ static constexpr const char *kReleased = "Released";
 
 }  // namespace K8sPersistentvolumeStatusPhaseValues
 
+namespace K8sPersistentvolumeTypeValues
+{
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#csi">CSI</a> volume
+ */
+static constexpr const char *kCsi = "csi";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#local">local</a> volume
+ */
+static constexpr const char *kLocal = "local";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#hostpath">hostPath</a> volume
+ */
+static constexpr const char *kHostPath = "hostPath";
+
+/**
+  An <a href="https://kubernetes.io/docs/concepts/storage/volumes/#nfs">nfs</a> volume
+ */
+static constexpr const char *kNfs = "nfs";
+
+/**
+  An <a href="https://kubernetes.io/docs/concepts/storage/volumes/#iscsi">iscsi</a> volume
+ */
+static constexpr const char *kIscsi = "iscsi";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#fc">fibre channel</a> volume
+ */
+static constexpr const char *kFc = "fc";
+
+}  // namespace K8sPersistentvolumeTypeValues
+
 namespace K8sPersistentvolumeclaimStatusPhaseValues
 {
 /**
@@ -1065,6 +1196,48 @@ static constexpr const char *kShutdown = "Shutdown";
 static constexpr const char *kUnexpectedAdmissionError = "UnexpectedAdmissionError";
 
 }  // namespace K8sPodStatusReasonValues
+
+namespace K8sPodVolumeTypeValues
+{
+/**
+  A <a
+  href="https://kubernetes.io/docs/concepts/storage/volumes/#persistentvolumeclaim">persistentVolumeClaim</a>
+  volume
+ */
+static constexpr const char *kPersistentVolumeClaim = "persistentVolumeClaim";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#configmap">configMap</a> volume
+ */
+static constexpr const char *kConfigMap = "configMap";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#downwardapi">downwardAPI</a>
+  volume
+ */
+static constexpr const char *kDownwardApi = "downwardAPI";
+
+/**
+  An <a href="https://kubernetes.io/docs/concepts/storage/volumes/#emptydir">emptyDir</a> volume
+ */
+static constexpr const char *kEmptyDir = "emptyDir";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#secret">secret</a> volume
+ */
+static constexpr const char *kSecret = "secret";
+
+/**
+  A <a href="https://kubernetes.io/docs/concepts/storage/volumes/#local">local</a> volume
+
+  @deprecated
+  {"note": "@code local @endcode is a PersistentVolume source, not a Pod volume source. Use @code
+  k8s.persistentvolume.type @endcode with the value @code local @endcode instead.\n", "reason":
+  "uncategorized"}
+ */
+OPENTELEMETRY_DEPRECATED static constexpr const char *kLocal = "local";
+
+}  // namespace K8sPodVolumeTypeValues
 
 namespace K8sServiceEndpointAddressTypeValues
 {

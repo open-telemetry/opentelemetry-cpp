@@ -32,10 +32,9 @@ namespace mcp
 OPENTELEMETRY_DEPRECATED static constexpr const char *kMetricMcpClientOperationDuration =
     "mcp.client.operation.duration";
 OPENTELEMETRY_DEPRECATED static constexpr const char *descrMetricMcpClientOperationDuration =
-    "The duration of the MCP request or notification as observed on the sender from the time it was sent until the response or ack is received.
-    ";
-    OPENTELEMETRY_DEPRECATED static constexpr const char *unitMetricMcpClientOperationDuration =
-        "s";
+    "The duration of the MCP request or notification as observed on the sender from the time it "
+    "was sent until the response or ack is received.";
+OPENTELEMETRY_DEPRECATED static constexpr const char *unitMetricMcpClientOperationDuration = "s";
 
 OPENTELEMETRY_DEPRECATED static inline nostd::unique_ptr<metrics::Histogram<uint64_t>>
 CreateSyncInt64MetricMcpClientOperationDuration(metrics::Meter *meter)
@@ -103,10 +102,9 @@ CreateSyncDoubleMetricMcpClientSessionDuration(metrics::Meter *meter)
 OPENTELEMETRY_DEPRECATED static constexpr const char *kMetricMcpServerOperationDuration =
     "mcp.server.operation.duration";
 OPENTELEMETRY_DEPRECATED static constexpr const char *descrMetricMcpServerOperationDuration =
-    "MCP request or notification duration as observed on the receiver from the time it was received until the result or ack is sent.
-    ";
-    OPENTELEMETRY_DEPRECATED static constexpr const char *unitMetricMcpServerOperationDuration =
-        "s";
+    "MCP request or notification duration as observed on the receiver from the time it was "
+    "received until the result or ack is sent.";
+OPENTELEMETRY_DEPRECATED static constexpr const char *unitMetricMcpServerOperationDuration = "s";
 
 OPENTELEMETRY_DEPRECATED static inline nostd::unique_ptr<metrics::Histogram<uint64_t>>
 CreateSyncInt64MetricMcpServerOperationDuration(metrics::Meter *meter)
