@@ -22,6 +22,8 @@ Increment the:
   previously exported series at the cardinality limit, routing new series to
   overflow.
   [#4484](https://github.com/open-telemetry/opentelemetry-cpp/pull/4484)
+* [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
+  [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 
 * [BUILD] Export the DLL symbols of the configured ABI version, so that
   `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
