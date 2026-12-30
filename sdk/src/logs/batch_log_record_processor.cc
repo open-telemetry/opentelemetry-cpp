@@ -10,6 +10,7 @@
 #include <memory>
 #include <mutex>
 #include <ostream>
+#include <ratio>
 #include <thread>
 #include <utility>
 #include <vector>
@@ -277,6 +278,12 @@ void BatchLogRecordProcessor::DoBackgroundWork()
     worker_thread_instrumentation_->OnEnd();
   }
 #endif /* ENABLE_THREAD_INSTRUMENTATION_PREVIEW */
+
+  {
+    std::lock_guard<std::mutex> lock(synchronization_data_->worker_completion_m);
+    synchronization_data_->worker_completed = true;
+  }
+  synchronization_data_->worker_completion_cv.notify_all();
 }
 
 void BatchLogRecordProcessor::Export()
@@ -414,9 +421,24 @@ bool BatchLogRecordProcessor::Shutdown(std::chrono::microseconds timeout) noexce
 
 BatchLogRecordProcessor::~BatchLogRecordProcessor()
 {
-  if (synchronization_data_->is_shutdown.load() == false)
+  if (!synchronization_data_->is_shutdown.load())
   {
     InternalShutdown();
+  }
+
+  // A timed-out Shutdown may leave the worker running.
+  // Destruction must wait for it before releasing processor members.
+  std::lock_guard<std::mutex> shutdown_guard{synchronization_data_->shutdown_m};
+
+  if (worker_thread_.joinable())
+  {
+    worker_thread_.join();
+  }
+
+  if (!synchronization_data_->exporter_shutdown_completed && exporter_ != nullptr)
+  {
+    synchronization_data_->exporter_shutdown_completed = true;
+    exporter_->Shutdown();
   }
 }
 
@@ -424,8 +446,12 @@ bool BatchLogRecordProcessor::InternalShutdown(std::chrono::microseconds timeout
 {
   auto start_time = std::chrono::system_clock::now();
 
+  if (synchronization_data_->is_shutdown.exchange(true))
+  {
+    return true;
+  }
+
   std::lock_guard<std::mutex> shutdown_guard{synchronization_data_->shutdown_m};
-  bool already_shutdown = synchronization_data_->is_shutdown.exchange(true);
 
   if (worker_thread_.joinable())
   {
@@ -435,13 +461,34 @@ bool BatchLogRecordProcessor::InternalShutdown(std::chrono::microseconds timeout
                                                                      std::memory_order_release);
       synchronization_data_->cv.notify_all();
     }
+
+    {
+      std::unique_lock<std::mutex> completion_lock(synchronization_data_->worker_completion_m);
+
+      const auto wait_timeout = opentelemetry::common::DurationUtil::AdjustWaitForTimeout(
+          timeout, std::chrono::microseconds::zero());
+
+      const auto is_worker_done = [this] { return synchronization_data_->worker_completed; };
+
+      if (wait_timeout <= std::chrono::microseconds::zero())
+      {
+        synchronization_data_->worker_completion_cv.wait(completion_lock, is_worker_done);
+      }
+      else if (!synchronization_data_->worker_completion_cv.wait_for(completion_lock, wait_timeout,
+                                                                     is_worker_done))
+      {
+        return false;
+      }
+    }
+
     worker_thread_.join();
   }
 
   GetWaitAdjustedTime(timeout, start_time);
-  // Should only shutdown exporter ONCE.
-  if (!already_shutdown && exporter_ != nullptr)
+
+  if (!synchronization_data_->exporter_shutdown_completed && exporter_ != nullptr)
   {
+    synchronization_data_->exporter_shutdown_completed = true;
     return exporter_->Shutdown(timeout);
   }
 
