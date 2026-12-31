@@ -30,7 +30,6 @@ ComposableParentThresholdSampler::ComposableParentThresholdSampler(
 
 SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
     const opentelemetry::trace::SpanContext &parent_context,
-    opentelemetry::trace::TraceId trace_id,
     nostd::string_view name,
     opentelemetry::trace::SpanKind span_kind,
     const opentelemetry::common::KeyValueIterable &attributes,
@@ -38,7 +37,7 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
 {
   if (!parent_context.IsValid())
   {
-    return root_sampler_->GetSamplingIntent(parent_context, trace_id, name, span_kind, attributes,
+    return root_sampler_->GetSamplingIntent(parent_context, name, span_kind, attributes,
                                             links);
   }
 
@@ -50,12 +49,24 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
   }
   OtelTraceState ot_state = OtelTraceState::Parse(ot_value);
 
+  if (ot_state.has_threshold)
+  {
+    const uint64_t randomness =
+        ot_state.has_random_value
+            ? ot_state.random_value
+            : GetRandomnessFromTraceId(parent_context.trace_id());
+    if (parent_context.IsSampled() != (randomness >= ot_state.threshold))
+    {
+      ot_state.has_threshold = false;
+    }
+  }
+
   SamplingIntent intent;
   if (ot_state.has_threshold)
   {
     intent.has_threshold      = true;
     intent.threshold_value    = ot_state.threshold;
-    intent.threshold_reliable = true;
+    intent.adjusted_count_reliable = true;
   }
   else if (parent_context.IsSampled())
   {
@@ -64,12 +75,12 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
     // on the trace randomness.
     intent.has_threshold      = true;
     intent.threshold_value    = 0;
-    intent.threshold_reliable = false;
+    intent.adjusted_count_reliable = false;
   }
   else
   {
     intent.has_threshold      = false;
-    intent.threshold_reliable = false;
+    intent.adjusted_count_reliable = false;
   }
   return intent;
 }

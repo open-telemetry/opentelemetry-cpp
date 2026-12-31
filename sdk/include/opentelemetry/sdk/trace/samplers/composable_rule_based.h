@@ -38,7 +38,6 @@ public:
 
   SamplingIntent GetSamplingIntent(
       const opentelemetry::trace::SpanContext &parent_context,
-      opentelemetry::trace::TraceId trace_id,
       nostd::string_view name,
       opentelemetry::trace::SpanKind span_kind,
       const opentelemetry::common::KeyValueIterable &attributes,

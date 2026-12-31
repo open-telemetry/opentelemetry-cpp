@@ -43,7 +43,6 @@ ComposableRuleBasedSampler::ComposableRuleBasedSampler(std::vector<PredicatedSam
 
 SamplingIntent ComposableRuleBasedSampler::GetSamplingIntent(
     const opentelemetry::trace::SpanContext &parent_context,
-    opentelemetry::trace::TraceId trace_id,
     nostd::string_view name,
     opentelemetry::trace::SpanKind span_kind,
     const opentelemetry::common::KeyValueIterable &attributes,
@@ -53,14 +52,14 @@ SamplingIntent ComposableRuleBasedSampler::GetSamplingIntent(
   {
     if (rule.predicate->SpanMatches(parent_context, name, span_kind, attributes, links))
     {
-      return rule.sampler->GetSamplingIntent(parent_context, trace_id, name, span_kind, attributes,
+      return rule.sampler->GetSamplingIntent(parent_context, name, span_kind, attributes,
                                              links);
     }
   }
 
   SamplingIntent intent;
   intent.has_threshold      = false;
-  intent.threshold_reliable = false;
+  intent.adjusted_count_reliable = false;
   return intent;
 }
 

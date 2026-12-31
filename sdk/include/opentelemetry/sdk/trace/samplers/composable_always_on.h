@@ -15,7 +15,7 @@ namespace trace
 
 /**
  * ComposableAlwaysOn returns a SamplingIntent that keeps every span.
- * Threshold is 0 (lowest, keeps everything) and threshold_reliable is true,
+ * Threshold is 0 (lowest, keeps everything) and adjusted_count_reliable is true,
  * so the CompositeSampler writes "th:0" into the "ot" tracestate.
  */
 class ComposableAlwaysOnSampler : public ComposableSampler
@@ -23,7 +23,6 @@ class ComposableAlwaysOnSampler : public ComposableSampler
 public:
   SamplingIntent GetSamplingIntent(
       const opentelemetry::trace::SpanContext & /*parent_context*/,
-      opentelemetry::trace::TraceId /*trace_id*/,
       nostd::string_view /*name*/,
       opentelemetry::trace::SpanKind /*span_kind*/,
       const opentelemetry::common::KeyValueIterable & /*attributes*/,
@@ -32,7 +31,7 @@ public:
     SamplingIntent intent;
     intent.threshold_value    = 0;
     intent.has_threshold      = true;
-    intent.threshold_reliable = true;
+    intent.adjusted_count_reliable = true;
     return intent;
   }
 

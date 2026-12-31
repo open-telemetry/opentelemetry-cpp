@@ -15,7 +15,7 @@ namespace trace
 
 /**
  * ComposableAlwaysOff returns a SamplingIntent with no threshold, which the
- * CompositeSampler interprets as "drop". threshold_reliable is false so
+ * CompositeSampler interprets as "drop". adjusted_count_reliable is false so
  * downstream collectors cannot derive a sampling probability from this
  * sampler's decision.
  */
@@ -24,7 +24,6 @@ class ComposableAlwaysOffSampler : public ComposableSampler
 public:
   SamplingIntent GetSamplingIntent(
       const opentelemetry::trace::SpanContext & /*parent_context*/,
-      opentelemetry::trace::TraceId /*trace_id*/,
       nostd::string_view /*name*/,
       opentelemetry::trace::SpanKind /*span_kind*/,
       const opentelemetry::common::KeyValueIterable & /*attributes*/,
@@ -32,7 +31,7 @@ public:
   {
     SamplingIntent intent;
     intent.has_threshold      = false;
-    intent.threshold_reliable = false;
+    intent.adjusted_count_reliable = false;
     return intent;
   }
 

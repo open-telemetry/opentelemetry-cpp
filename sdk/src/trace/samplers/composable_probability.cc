@@ -31,7 +31,6 @@ ComposableProbabilitySampler::ComposableProbabilitySampler(double ratio)
 
 SamplingIntent ComposableProbabilitySampler::GetSamplingIntent(
     const opentelemetry::trace::SpanContext & /* parent_context */,
-    opentelemetry::trace::TraceId /* trace_id */,
     nostd::string_view /* name */,
     opentelemetry::trace::SpanKind /* span_kind */,
     const opentelemetry::common::KeyValueIterable & /* attributes */,
@@ -40,7 +39,7 @@ SamplingIntent ComposableProbabilitySampler::GetSamplingIntent(
   SamplingIntent intent;
   intent.has_threshold      = has_threshold_;
   intent.threshold_value    = threshold_;
-  intent.threshold_reliable = has_threshold_;
+  intent.adjusted_count_reliable = has_threshold_;
   return intent;
 }
 

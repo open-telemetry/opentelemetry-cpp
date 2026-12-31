@@ -25,7 +25,7 @@ namespace trace
  *
  *  - If the intent has a threshold and R >= threshold_value, returns
  *    RECORD_AND_SAMPLE; otherwise returns DROP.
- *  - If threshold_reliable is true, writes the hex-encoded threshold to the
+ *  - If adjusted_count_reliable is true, writes the hex-encoded threshold to the
  *    "ot" "th:" sub-key of the outgoing TraceState (trailing zeros trimmed,
  *    zero encoded as "0"). Otherwise the "th:" sub-key is removed.
  *  - Invokes attributes_provider only when the span is kept.

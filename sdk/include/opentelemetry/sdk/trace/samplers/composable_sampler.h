@@ -11,6 +11,7 @@
 
 #include "opentelemetry/common/attribute_value.h"
 #include "opentelemetry/nostd/shared_ptr.h"
+#include "opentelemetry/sdk/trace/sampler.h"
 #include "opentelemetry/nostd/string_view.h"
 #include "opentelemetry/trace/span_metadata.h"
 #include "opentelemetry/trace/trace_id.h"
@@ -51,7 +52,8 @@ using AttributesProvider = std::function<SamplingIntentAttributes()>;
  * must not modify the "ot" sub-key: that is owned by the CompositeSampler.
  */
 using TraceStateProvider = std::function<nostd::shared_ptr<opentelemetry::trace::TraceState>(
-    nostd::shared_ptr<opentelemetry::trace::TraceState>)>;
+    nostd::shared_ptr<opentelemetry::trace::TraceState>,
+    Decision)>;
 
 /**
  * SamplingIntent describes a ComposableSampler's preference for a span.
@@ -61,7 +63,7 @@ using TraceStateProvider = std::function<nostd::shared_ptr<opentelemetry::trace:
  * satisfies R >= threshold_value. When has_threshold is false the span is
  * dropped unconditionally.
  *
- * When threshold_reliable is true the CompositeSampler writes the threshold
+ * When adjusted_count_reliable is true the CompositeSampler writes the threshold
  * back to the "ot" tracestate "th:" sub-key, so downstream samplers and
  * collectors can reconstruct the sampling probability.
  */
@@ -69,7 +71,7 @@ struct SamplingIntent
 {
   uint64_t threshold_value = 0;
   bool has_threshold       = false;
-  bool threshold_reliable  = false;
+  bool adjusted_count_reliable  = false;
 
   AttributesProvider attributes_provider{};
   TraceStateProvider trace_state_provider{};
@@ -100,7 +102,6 @@ public:
    */
   virtual SamplingIntent GetSamplingIntent(
       const opentelemetry::trace::SpanContext &parent_context,
-      opentelemetry::trace::TraceId trace_id,
       nostd::string_view name,
       opentelemetry::trace::SpanKind span_kind,
       const opentelemetry::common::KeyValueIterable &attributes,
