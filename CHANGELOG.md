@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Declare `SpanLimits::attribute_value_depth_limit` last, so existing
+  positional `SpanLimits` initializers keep setting the event and link limits
+  [#4875](https://github.com/open-telemetry/opentelemetry-cpp/pull/4875)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 

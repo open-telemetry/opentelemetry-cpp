@@ -211,6 +211,34 @@ TEST(SpanData, SpanLimits)
   EXPECT_EQ(opentelemetry::nostd::get<std::string>(link_attributes.at(kKey1)), "12");
 }
 
+TEST(SpanData, SpanLimitsPositionalInitializerKeepsFieldOrder)
+{
+  // Positional initializers written before attribute_value_depth_limit was added must keep
+  // setting the same fields.
+  opentelemetry::sdk::trace::SpanLimits limits{128, 4096, 32, 0, 4, 2};
+
+  EXPECT_EQ(limits.attribute_count_limit, 128u);
+  EXPECT_EQ(limits.attribute_value_length_limit, 4096u);
+  EXPECT_EQ(limits.event_count_limit, 32u);
+  EXPECT_EQ(limits.link_count_limit, 0u);
+  EXPECT_EQ(limits.event_attribute_count_limit, 4u);
+  EXPECT_EQ(limits.link_attribute_count_limit, 2u);
+  EXPECT_EQ(limits.attribute_value_depth_limit,
+            opentelemetry::sdk::trace::SpanLimits{}.attribute_value_depth_limit);
+
+  std::map<std::string, std::string> attributes{{"key", "value"}};
+  SpanData recordable;
+  recordable.SetSpanLimits(limits);
+  recordable.AddEvent("event", std::chrono::system_clock::now(),
+                      common::MakeAttributes(attributes));
+  recordable.AddLink(trace_api::SpanContext::GetInvalid(), common::MakeAttributes(attributes));
+
+  EXPECT_EQ(recordable.GetEvents().size(), 1u);
+  EXPECT_EQ(recordable.GetDroppedEventsCount(), 0u);
+  EXPECT_EQ(recordable.GetLinks().size(), 0u);
+  EXPECT_EQ(recordable.GetDroppedLinksCount(), 1u);
+}
+
 TEST(SpanData, SpanLimitsNoLimitDefault)
 {
   constexpr std::uint32_t kMaxCount = 500;

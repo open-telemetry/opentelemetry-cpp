@@ -56,11 +56,11 @@ OtlpRecordable::OtlpRecordable(std::uint32_t max_attributes,
       span_{google::protobuf::Arena::Create<proto::trace::v1::Span>(&arena_)},
       span_limits_{max_attributes,
                    (std::numeric_limits<std::size_t>::max)(),  // attribute_value_length_limit
-                   (std::numeric_limits<std::size_t>::max)(),  // attribute_value_depth_limit
                    max_events,
                    max_links,
                    max_attributes_per_event,
-                   max_attributes_per_link}
+                   max_attributes_per_link,
+                   (std::numeric_limits<std::size_t>::max)()}  // attribute_value_depth_limit
 {}
 
 void OtlpRecordable::SetIdentity(const opentelemetry::trace::SpanContext &span_context,
@@ -148,11 +148,11 @@ void OtlpRecordable::SetSpanLimits(const opentelemetry::sdk::trace::SpanLimits &
   span_limits_ = {
       (std::min)(span_limits_.attribute_count_limit, limits.attribute_count_limit),
       (std::min)(span_limits_.attribute_value_length_limit, limits.attribute_value_length_limit),
-      (std::min)(span_limits_.attribute_value_depth_limit, limits.attribute_value_depth_limit),
       (std::min)(span_limits_.event_count_limit, limits.event_count_limit),
       (std::min)(span_limits_.link_count_limit, limits.link_count_limit),
       (std::min)(span_limits_.event_attribute_count_limit, limits.event_attribute_count_limit),
       (std::min)(span_limits_.link_attribute_count_limit, limits.link_attribute_count_limit),
+      (std::min)(span_limits_.attribute_value_depth_limit, limits.attribute_value_depth_limit),
   };
 }
 
