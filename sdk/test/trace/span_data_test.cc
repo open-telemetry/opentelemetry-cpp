@@ -224,7 +224,7 @@ TEST(SpanData, SpanLimitsPositionalInitializerKeepsFieldOrder)
   EXPECT_EQ(limits.event_attribute_count_limit, 4u);
   EXPECT_EQ(limits.link_attribute_count_limit, 2u);
   EXPECT_EQ(limits.attribute_value_depth_limit,
-            opentelemetry::sdk::trace::SpanLimits::kDefaultAttributeValueDepthLimit);
+            opentelemetry::sdk::trace::SpanLimits{}.attribute_value_depth_limit);
 
   std::map<std::string, std::string> attributes{{"key", "value"}};
   SpanData recordable;
