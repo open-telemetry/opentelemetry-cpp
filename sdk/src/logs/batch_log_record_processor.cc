@@ -44,6 +44,12 @@ namespace
 
 size_t ClampMaxExportBatchSize(size_t max_export_batch_size, size_t max_queue_size)
 {
+  if (max_export_batch_size == 0)
+  {
+    OTEL_INTERNAL_LOG_WARN(
+        "[BatchLogRecordProcessor] max_export_batch_size (0) must be greater than 0, using 1.");
+    return 1;
+  }
   // Clamping to a queue of 0 would give a batch of 0, which makes the worker spin.
   if (max_queue_size > 0 && max_export_batch_size > max_queue_size)
   {
