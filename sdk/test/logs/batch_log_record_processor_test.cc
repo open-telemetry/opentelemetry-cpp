@@ -881,4 +881,27 @@ TEST_F(BatchLogRecordProcessorTest, TestOptionsReadFromMultipleEnvVars)
   unsetenv("OTEL_BLRP_MAX_EXPORT_BATCH_SIZE");
 }
 
+TEST_F(BatchLogRecordProcessorTest, TestZeroMaxExportBatchSizeFlushes)
+{
+  std::shared_ptr<std::vector<std::size_t>> batch_sizes(new std::vector<std::size_t>());
+  std::shared_ptr<std::atomic<std::size_t>> logs_received_count(new std::atomic<std::size_t>(0));
+  std::shared_ptr<std::atomic<bool>> is_shutdown(new std::atomic<bool>(false));
+  std::shared_ptr<std::atomic<std::size_t>> export_call_count(new std::atomic<std::size_t>(0));
+
+  auto *exporter_raw = new BlockingMockLogExporter(batch_sizes, logs_received_count, is_shutdown,
+                                                   std::chrono::milliseconds(0), export_call_count);
+
+  BatchLogRecordProcessorOptions options;
+  options.max_queue_size        = 8;
+  options.schedule_delay_millis = std::chrono::milliseconds(10000);
+  options.max_export_batch_size = 0;
+  auto batch_processor = GetProcessor(std::unique_ptr<LogRecordExporter>(exporter_raw), options);
+
+  EmitLogs(batch_processor, 1);
+
+  EXPECT_TRUE(batch_processor->ForceFlush(std::chrono::milliseconds(180)));
+  EXPECT_EQ(1u, logs_received_count->load());
+  EXPECT_TRUE(batch_processor->Shutdown());
+}
+
 }  // namespace
