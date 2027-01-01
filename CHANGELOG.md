@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] Fix undefined behavior when seeding the random number generator, which
+  could generate trace and span ids made only of zeros when built with GCC 14
+  [#3062](https://github.com/open-telemetry/opentelemetry-cpp/issues/3062)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 

@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cstdint>
+#include <cstring>
 #include <limits>
 
 #include "opentelemetry/version.h"
@@ -66,8 +67,9 @@ public:
   template <class SeedSequence>
   void seed(SeedSequence &seed_sequence) noexcept
   {
-    seed_sequence.generate(reinterpret_cast<uint32_t *>(state_.data()),
-                           reinterpret_cast<uint32_t *>(state_.data() + state_.size()));
+    std::array<uint32_t, sizeof(state_) / sizeof(uint32_t)> seed_data{};
+    seed_sequence.generate(seed_data.begin(), seed_data.end());
+    std::memcpy(state_.data(), seed_data.data(), sizeof(state_));
   }
 
   static constexpr uint64_t(min)() noexcept { return 0; }
