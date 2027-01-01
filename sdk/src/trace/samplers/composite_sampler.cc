@@ -51,13 +51,13 @@ SamplingResult CompositeSampler::ShouldSample(
   OtelTraceState ot_state = OtelTraceState::Parse(ot_value);
 
   SamplingIntent intent =
-      delegate_->GetSamplingIntent(parent_context, trace_id, name, span_kind, attributes, links);
+      delegate_->GetSamplingIntent(parent_context, name, span_kind, attributes, links);
 
   bool is_sampled = false;
   bool reliable   = false;
   if (intent.has_threshold)
   {
-    reliable            = intent.threshold_reliable;
+    reliable            = intent.adjusted_count_reliable;
     uint64_t randomness = 0;
     if (reliable)
     {
@@ -93,7 +93,7 @@ SamplingResult CompositeSampler::ShouldSample(
       parent_trace_state ? parent_trace_state : opentelemetry::trace::TraceState::GetDefault();
   if (intent.trace_state_provider)
   {
-    out_trace_state = intent.trace_state_provider(out_trace_state);
+    out_trace_state = intent.trace_state_provider(out_trace_state, decision);
   }
   if (new_ot_value.empty())
   {

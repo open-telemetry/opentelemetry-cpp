@@ -87,6 +87,25 @@ trace_api::SpanContext MakeParent(bool sampled, const std::string &ot_value)
                                 trace_api::TraceFlags(sampled ? 1 : 0), true, trace_state);
 }
 
+trace_api::SpanContext MakeParent(bool sampled,
+                                  const std::string &ot_value,
+                                  uint8_t low_random_byte)
+{
+  uint8_t trace_buf[trace_api::TraceId::kSize] = {1};
+  for (size_t i = 9; i < trace_api::TraceId::kSize; ++i)
+  {
+    trace_buf[i] = low_random_byte;
+  }
+  uint8_t span_buf[trace_api::SpanId::kSize] = {1};
+  auto trace_state                           = trace_api::TraceState::GetDefault();
+  if (!ot_value.empty())
+  {
+    trace_state = trace_state->Set("ot", ot_value);
+  }
+  return trace_api::SpanContext(trace_api::TraceId(trace_buf), trace_api::SpanId(span_buf),
+                                trace_api::TraceFlags(sampled ? 1 : 0), true, trace_state);
+}
+
 trace_api::SpanContext MakeParent(bool remote)
 {
   constexpr uint8_t trace_bytes[16] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
@@ -181,24 +200,25 @@ class AnnotatingSampler : public ComposableSampler
 public:
   SamplingIntent GetSamplingIntent(
       const trace_api::SpanContext & /*parent_context*/,
-      trace_api::TraceId /*trace_id*/,
       opentelemetry::nostd::string_view /*name*/,
       trace_api::SpanKind /*span_kind*/,
       const common::KeyValueIterable & /*attributes*/,
       const trace_api::SpanContextKeyValueIterable & /*links*/) noexcept override
   {
     SamplingIntent intent;
-    intent.has_threshold       = true;
-    intent.threshold_value     = 0;
-    intent.threshold_reliable  = true;
-    intent.attributes_provider = []() {
+    intent.has_threshold           = true;
+    intent.threshold_value         = 0;
+    intent.adjusted_count_reliable = true;
+    intent.attributes_provider     = []() {
       opentelemetry::sdk::trace::SamplingIntentAttributes attrs;
       attrs["annotated"] = true;
       return attrs;
     };
     intent.trace_state_provider =
-        [](const opentelemetry::nostd::shared_ptr<trace_api::TraceState> &trace_state) {
-          return trace_state->Set("p", "1");
+        [](const opentelemetry::nostd::shared_ptr<trace_api::TraceState> &trace_state,
+           Decision decision) {
+          return trace_state->Set("p",
+                                  decision == Decision::RECORD_AND_SAMPLE ? "sampled" : "dropped");
         };
     return intent;
   }
@@ -356,7 +376,7 @@ TEST(ComposableSampler, IntentProvidersAreApplied)
   EXPECT_EQ(1u, result.attributes->count("annotated"));
   std::string p;
   ASSERT_TRUE(result.trace_state->Get("p", p));
-  EXPECT_EQ("1", p);
+  EXPECT_EQ("sampled", p);
   EXPECT_EQ("th:0", OtOf(result));
 }
 
@@ -371,6 +391,48 @@ TEST(ComposableSampler, PreservesOtherSubkeysAndIgnoresInvalidValues)
   std::string ot = OtOf(result);
   EXPECT_NE(std::string::npos, ot.find("th:0"));
   EXPECT_NE(std::string::npos, ot.find("keep:me"));
+}
+
+TEST(ComposableSampler, ParentThresholdIgnoresInconsistentSampledParentThreshold)
+{
+  auto sampler = CompositeSamplerFactory::Create(std::make_shared<ComposableParentThresholdSampler>(
+      std::make_shared<ComposableAlwaysOffSampler>()));
+
+  auto inconsistent_sampled_parent = MakeParent(true, "th:8", 0x00);
+  opentelemetry::sdk::trace::SamplingResult result;
+  EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
+            Sample(*sampler, inconsistent_sampled_parent, MakeTraceId(0x00), &result));
+  EXPECT_EQ(std::string::npos, OtOf(result).find("th:"));
+}
+
+TEST(ComposableSampler, ParentThresholdIgnoresInconsistentUnsampledParentThreshold)
+{
+  auto sampler = CompositeSamplerFactory::Create(std::make_shared<ComposableParentThresholdSampler>(
+      std::make_shared<ComposableAlwaysOnSampler>()));
+
+  auto inconsistent_unsampled_parent = MakeParent(false, "th:8", 0xFF);
+  opentelemetry::sdk::trace::SamplingResult result;
+  EXPECT_EQ(Decision::DROP,
+            Sample(*sampler, inconsistent_unsampled_parent, MakeTraceId(0xFF), &result));
+  EXPECT_EQ(std::string::npos, OtOf(result).find("th:"));
+}
+
+TEST(ComposableSampler, ParentThresholdPreservesConsistentThresholdAndUsesRv)
+{
+  auto sampler = CompositeSamplerFactory::Create(std::make_shared<ComposableParentThresholdSampler>(
+      std::make_shared<ComposableAlwaysOffSampler>()));
+
+  auto consistent_parent = MakeParent(true, "th:8", 0xFF);
+  opentelemetry::sdk::trace::SamplingResult consistent_result;
+  EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
+            Sample(*sampler, consistent_parent, MakeTraceId(0xFF), &consistent_result));
+  EXPECT_NE(std::string::npos, OtOf(consistent_result).find("th:8"));
+
+  auto inconsistent_rv_parent = MakeParent(true, "th:8;rv:00000000000000", 0xFF);
+  opentelemetry::sdk::trace::SamplingResult rv_result;
+  EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
+            Sample(*sampler, inconsistent_rv_parent, MakeTraceId(0xFF), &rv_result));
+  EXPECT_EQ(std::string::npos, OtOf(rv_result).find("th:"));
 }
 
 TEST(ComposableSampler, ThresholdOmittedOverSizeLimit)
