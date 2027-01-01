@@ -270,7 +270,6 @@ TEST(MultiLogRecordProcessorTest, FiniteShutdownSharesTimeoutBudgetAcrossChildre
   EXPECT_LT(*second_timeout, timeout);
 }
 
-
 TEST(MultiLogRecordProcessorTest, ExhaustedBudgetClampsToOneMicrosecond)
 {
   auto first_timeout  = std::make_shared<std::chrono::microseconds>();
