@@ -50,10 +50,10 @@ public:
   }
 
 private:
-  const std::chrono::microseconds timeout_;
-  const bool is_indefinite_;
-  const bool is_unlimited_;
-  const std::chrono::steady_clock::time_point start_;
+  std::chrono::microseconds timeout_;
+  bool is_indefinite_;
+  bool is_unlimited_;
+  std::chrono::steady_clock::time_point start_;
 };
 
 }  // namespace common

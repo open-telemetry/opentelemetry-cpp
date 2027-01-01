@@ -242,7 +242,8 @@ TEST(MultiLogRecordProcessorTest, DefaultShutdownPassesUnlimitedTimeoutToAllChil
 
   std::vector<std::unique_ptr<LogRecordProcessor>> processors;
   processors.emplace_back(new FixedResultProcessor(true, first_timeout));
-  processors.emplace_back(new FixedResultProcessor(true, second_timeout));
+  processors.emplace_back(
+      std::unique_ptr<LogRecordProcessor>(new FixedResultProcessor(true, second_timeout)));
   MultiLogRecordProcessor processor(std::move(processors));
 
   EXPECT_TRUE(processor.Shutdown());
@@ -259,7 +260,8 @@ TEST(MultiLogRecordProcessorTest, FiniteShutdownSharesTimeoutBudgetAcrossChildre
   std::vector<std::unique_ptr<LogRecordProcessor>> processors;
   processors.emplace_back(
       new FixedResultProcessor(true, first_timeout, std::chrono::milliseconds(2)));
-  processors.emplace_back(new FixedResultProcessor(true, second_timeout));
+  processors.emplace_back(
+      std::unique_ptr<LogRecordProcessor>(new FixedResultProcessor(true, second_timeout)));
   MultiLogRecordProcessor processor(std::move(processors));
 
   EXPECT_TRUE(processor.Shutdown(timeout));
@@ -275,9 +277,10 @@ TEST(MultiLogRecordProcessorTest, ExhaustedBudgetClampsToOneMicrosecond)
   auto timeout        = std::chrono::milliseconds(5);
 
   std::vector<std::unique_ptr<LogRecordProcessor>> processors;
+  processors.emplace_back(std::unique_ptr<LogRecordProcessor>(
+      new FixedResultProcessor(true, first_timeout, std::chrono::milliseconds(15))));
   processors.emplace_back(
-      new FixedResultProcessor(true, first_timeout, std::chrono::milliseconds(15)));
-  processors.emplace_back(new FixedResultProcessor(true, second_timeout));
+      std::unique_ptr<LogRecordProcessor>(new FixedResultProcessor(true, second_timeout)));
   MultiLogRecordProcessor processor(std::move(processors));
 
   EXPECT_TRUE(processor.Shutdown(timeout));
