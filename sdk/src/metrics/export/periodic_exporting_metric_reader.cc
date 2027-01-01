@@ -200,6 +200,11 @@ bool PeriodicExportingMetricReader::CollectAndExportOnce()
   {
     force_flush_notified_sequence_.compare_exchange_strong(notified_sequence, notify_force_flush,
                                                            std::memory_order_acq_rel);
+    {
+      // Acquiring force_flush_m_ guarantees that a waiter in OnForceFlush() is either already
+      // waiting on force_flush_cv_, or will see the updated sequence.
+      std::lock_guard<std::mutex> guard{force_flush_m_};
+    }
     force_flush_cv_.notify_all();
   }
 
