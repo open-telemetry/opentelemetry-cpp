@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/common/timeout_budget.h"
 #include "opentelemetry/sdk/logs/multi_log_record_processor.h"
 #include "opentelemetry/sdk/logs/multi_recordable.h"
 #include "opentelemetry/sdk/logs/processor.h"
@@ -134,34 +135,13 @@ bool MultiLogRecordProcessor::Shutdown(std::chrono::microseconds timeout) noexce
 
 bool MultiLogRecordProcessor::InternalForceFlush(std::chrono::microseconds timeout) noexcept
 {
-  bool result           = true;
-  auto start_time       = std::chrono::system_clock::now();
-  auto overflow_checker = std::chrono::system_clock::time_point::max();
-  std::chrono::system_clock::time_point expire_time;
-  if (std::chrono::duration_cast<std::chrono::microseconds>(overflow_checker - start_time) <=
-      timeout)
-  {
-    expire_time = overflow_checker;
-  }
-  else
-  {
-    expire_time =
-        start_time + std::chrono::duration_cast<std::chrono::system_clock::duration>(timeout);
-  }
+  bool result = true;
+  const opentelemetry::sdk::common::TimeoutBudget budget(timeout);
   for (auto &processor : processors_)
   {
-    if (!processor->ForceFlush(timeout))
+    if (!processor->ForceFlush(budget.Remaining()))
     {
       result = false;
-    }
-    start_time = std::chrono::system_clock::now();
-    if (expire_time > start_time)
-    {
-      timeout = std::chrono::duration_cast<std::chrono::microseconds>(expire_time - start_time);
-    }
-    else
-    {
-      timeout = std::chrono::microseconds::zero();
     }
   }
   return result;
@@ -169,39 +149,13 @@ bool MultiLogRecordProcessor::InternalForceFlush(std::chrono::microseconds timeo
 
 bool MultiLogRecordProcessor::InternalShutdown(std::chrono::microseconds timeout) noexcept
 {
-  bool result                = true;
-  bool has_unlimited_timeout = timeout == (std::chrono::microseconds::max)();
-  auto start_time            = std::chrono::system_clock::now();
-  auto overflow_checker      = std::chrono::system_clock::time_point::max();
-  std::chrono::system_clock::time_point expire_time;
-  if (std::chrono::duration_cast<std::chrono::microseconds>(overflow_checker - start_time) <=
-      timeout)
-  {
-    expire_time = overflow_checker;
-  }
-  else
-  {
-    expire_time =
-        start_time + std::chrono::duration_cast<std::chrono::system_clock::duration>(timeout);
-  }
+  bool result = true;
+  const opentelemetry::sdk::common::TimeoutBudget budget(timeout);
   for (auto &processor : processors_)
   {
-    if (!processor->Shutdown(timeout))
+    if (!processor->Shutdown(budget.Remaining()))
     {
       result = false;
-    }
-    if (has_unlimited_timeout)
-    {
-      continue;
-    }
-    start_time = std::chrono::system_clock::now();
-    if (expire_time > start_time)
-    {
-      timeout = std::chrono::duration_cast<std::chrono::microseconds>(expire_time - start_time);
-    }
-    else
-    {
-      timeout = std::chrono::microseconds::zero();
     }
   }
   return result;

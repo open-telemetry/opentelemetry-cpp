@@ -17,6 +17,7 @@
 #include "opentelemetry/nostd/span.h"
 #include "opentelemetry/nostd/string_view.h"
 #include "opentelemetry/sdk/common/global_log_handler.h"
+#include "opentelemetry/sdk/common/timeout_budget.h"
 #include "opentelemetry/sdk/instrumentationscope/instrumentation_scope.h"
 #include "opentelemetry/sdk/instrumentationscope/scope_configurator.h"
 #include "opentelemetry/sdk/metrics/export/metric_filter.h"
@@ -231,19 +232,17 @@ bool MeterContext::Shutdown(std::chrono::microseconds timeout) noexcept
   // Shutdown only once.
   if (!shutdown_latch_.test_and_set(std::memory_order_acquire))
   {
+    const opentelemetry::sdk::common::TimeoutBudget budget(timeout);
     for (auto &collector : collectors_)
     {
-      bool status = std::static_pointer_cast<MetricCollector>(collector)->Shutdown(timeout);
-      result      = result && status;
+      bool status =
+          std::static_pointer_cast<MetricCollector>(collector)->Shutdown(budget.Remaining());
+      result = result && status;
     }
     if (!result)
     {
-      OTEL_INTERNAL_LOG_WARN("[MeterContext::Shutdown] Unable to shutdown all metric readers");
+      return false;
     }
-  }
-  else
-  {
-    OTEL_INTERNAL_LOG_WARN("[MeterContext::Shutdown] Shutdown can be invoked only once.");
   }
   return result;
 }
@@ -251,43 +250,21 @@ bool MeterContext::Shutdown(std::chrono::microseconds timeout) noexcept
 bool MeterContext::ForceFlush(std::chrono::microseconds timeout) noexcept
 {
   bool result = true;
+  // Started before locking, so time spent waiting for another flush is charged to the caller.
+  const opentelemetry::sdk::common::TimeoutBudget budget(timeout);
   // Simultaneous flush not allowed.
   const std::lock_guard<std::mutex> locked(forceflush_lock_);
 
-  auto time_remaining = (std::chrono::steady_clock::duration::max)();
-  if (std::chrono::duration_cast<std::chrono::microseconds>(time_remaining) > timeout)
-  {
-    time_remaining = timeout;
-  }
-
-  auto current_time = std::chrono::steady_clock::now();
-  auto expire_time  = (std::chrono::steady_clock::time_point::max)();
-  if (expire_time - current_time > time_remaining)
-  {
-    expire_time = current_time + time_remaining;
-  }
-
   for (auto &collector : collectors_)
   {
-    if (!std::static_pointer_cast<MetricCollector>(collector)->ForceFlush(
-            std::chrono::duration_cast<std::chrono::microseconds>(time_remaining)))
+    if (!std::static_pointer_cast<MetricCollector>(collector)->ForceFlush(budget.Remaining()))
     {
       result = false;
-    }
-
-    current_time = std::chrono::steady_clock::now();
-    if (expire_time >= current_time)
-    {
-      time_remaining = expire_time - current_time;
-    }
-    else
-    {
-      time_remaining = std::chrono::steady_clock::duration::zero();
     }
   }
   if (!result)
   {
-    OTEL_INTERNAL_LOG_WARN("[MeterContext::ForceFlush] Unable to ForceFlush all metric readers");
+    return false;
   }
   return result;
 }
