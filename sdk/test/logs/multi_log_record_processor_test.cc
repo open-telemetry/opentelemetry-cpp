@@ -267,4 +267,22 @@ TEST(MultiLogRecordProcessorTest, FiniteShutdownSharesTimeoutBudgetAcrossChildre
   EXPECT_LT(*second_timeout, timeout);
 }
 
+
+TEST(MultiLogRecordProcessorTest, ExhaustedBudgetClampsToOneMicrosecond)
+{
+  auto first_timeout  = std::make_shared<std::chrono::microseconds>();
+  auto second_timeout = std::make_shared<std::chrono::microseconds>();
+  auto timeout        = std::chrono::milliseconds(5);
+
+  std::vector<std::unique_ptr<LogRecordProcessor>> processors;
+  processors.emplace_back(
+      new FixedResultProcessor(true, first_timeout, std::chrono::milliseconds(15)));
+  processors.emplace_back(new FixedResultProcessor(true, second_timeout));
+  MultiLogRecordProcessor processor(std::move(processors));
+
+  EXPECT_TRUE(processor.Shutdown(timeout));
+  EXPECT_EQ(timeout, *first_timeout);
+  EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
+}
+
 }  // namespace

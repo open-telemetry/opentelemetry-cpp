@@ -34,10 +34,14 @@ public:
     }
     if (timeout_ < std::chrono::microseconds::zero())
     {
-      return std::chrono::microseconds::zero();
+      return std::chrono::microseconds(1);
     }
     const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::steady_clock::now() - start_);
+    if (elapsed <= std::chrono::microseconds::zero())
+    {
+      return timeout_;
+    }
     if (elapsed >= timeout_)
     {
       return std::chrono::microseconds(1);

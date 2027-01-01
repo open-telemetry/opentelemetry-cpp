@@ -254,3 +254,15 @@ cc_test(
         "@com_google_googletest//:gtest_main",
     ],
 )
+
+cc_test(
+    name = "timeout_budget_test",
+    srcs = [
+        "timeout_budget_test.cc",
+    ],
+    tags = ["test"],
+    deps = [
+        "//sdk:headers",
+        "@com_google_googletest//:gtest_main",
+    ],
+)

@@ -14,7 +14,8 @@ foreach(
   attributemap_hash_test
   global_log_handle_test
   global_log_handle_singleton_lifetime_test
-  env_var_test)
+  env_var_test
+  timeout_budget_test)
 
   add_executable(${testname} "${testname}.cc")
   target_link_libraries(

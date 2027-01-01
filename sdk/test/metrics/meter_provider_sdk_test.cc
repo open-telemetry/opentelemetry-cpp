@@ -1373,3 +1373,95 @@ TEST(MeterProvider, GetMeterReturnsNoopOnNonStdConstructionFailure)
   EXPECT_EQ(*construct_attempts, 1);
 }
 #endif  // OPENTELEMETRY_HAVE_EXCEPTIONS
+
+namespace
+{
+class RecordingMetricReader : public MetricReader
+{
+public:
+  RecordingMetricReader(bool result,
+                        std::shared_ptr<std::chrono::microseconds> recorded_timeout,
+                        std::chrono::milliseconds sleep_duration = std::chrono::milliseconds(0))
+      : result_(result),
+        recorded_timeout_(std::move(recorded_timeout)),
+        sleep_duration_(sleep_duration)
+  {}
+
+  AggregationTemporality GetAggregationTemporality(
+      InstrumentType /*instrument_type*/) const noexcept override
+  {
+    return AggregationTemporality::kCumulative;
+  }
+
+private:
+  bool OnForceFlush(std::chrono::microseconds timeout) noexcept override
+  {
+    if (recorded_timeout_)
+    {
+      *recorded_timeout_ = timeout;
+    }
+    if (sleep_duration_.count() > 0)
+    {
+      std::this_thread::sleep_for(sleep_duration_);
+    }
+    return result_;
+  }
+
+  bool OnShutDown(std::chrono::microseconds timeout) noexcept override
+  {
+    if (recorded_timeout_)
+    {
+      *recorded_timeout_ = timeout;
+    }
+    if (sleep_duration_.count() > 0)
+    {
+      std::this_thread::sleep_for(sleep_duration_);
+    }
+    return result_;
+  }
+
+  void OnInitialized() noexcept override {}
+
+  bool result_;
+  std::shared_ptr<std::chrono::microseconds> recorded_timeout_;
+  std::chrono::milliseconds sleep_duration_;
+};
+}  // namespace
+
+TEST(MeterProvider, ForceFlushAndShutdownShareBudgetClampedAndLogWarnings)
+{
+  ScopedTestLogHandler log_handler{LogLevel::Warning};
+
+  auto first_timeout  = std::make_shared<std::chrono::microseconds>();
+  auto second_timeout = std::make_shared<std::chrono::microseconds>();
+  const auto budget   = std::chrono::milliseconds(5);
+
+  auto context = std::unique_ptr<MeterContext>(new MeterContext());
+  context->AddMetricReader(std::unique_ptr<MetricReader>(
+      new RecordingMetricReader(false, first_timeout, std::chrono::milliseconds(15))));
+  context->AddMetricReader(
+      std::unique_ptr<MetricReader>(new RecordingMetricReader(true, second_timeout)));
+
+  MeterProvider provider(std::move(context));
+
+  EXPECT_FALSE(provider.ForceFlush(budget));
+  EXPECT_EQ(budget, *first_timeout);
+  EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
+
+  *first_timeout  = std::chrono::microseconds::zero();
+  *second_timeout = std::chrono::microseconds::zero();
+
+  EXPECT_FALSE(provider.Shutdown(budget));
+  EXPECT_EQ(budget, *first_timeout);
+  EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
+
+  auto logs = log_handler.Drain();
+  ASSERT_TRUE(logs.size() == 2 || logs.size() == 4);
+  if (logs.size() == 4)
+  {
+    EXPECT_EQ(logs[1].level, LogLevel::Warning);
+    EXPECT_EQ(logs[1].msg, "[MeterContext::ForceFlush] Unable to ForceFlush all metric readers");
+    EXPECT_EQ(logs[3].level, LogLevel::Warning);
+    EXPECT_EQ(logs[3].msg, "[MeterContext::Shutdown] Unable to shutdown all metric readers");
+  }
+}
