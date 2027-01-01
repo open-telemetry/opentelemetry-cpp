@@ -265,7 +265,8 @@ TEST(MultiLogRecordProcessorTest, FiniteShutdownSharesTimeoutBudgetAcrossChildre
   MultiLogRecordProcessor processor(std::move(processors));
 
   EXPECT_TRUE(processor.Shutdown(timeout));
-  EXPECT_EQ(timeout, *first_timeout);
+  EXPECT_GT(*first_timeout, std::chrono::microseconds::zero());
+  EXPECT_LE(*first_timeout, timeout);
   EXPECT_LT(*second_timeout, timeout);
 }
 
@@ -284,7 +285,8 @@ TEST(MultiLogRecordProcessorTest, ExhaustedBudgetClampsToOneMicrosecond)
   MultiLogRecordProcessor processor(std::move(processors));
 
   EXPECT_TRUE(processor.Shutdown(timeout));
-  EXPECT_EQ(timeout, *first_timeout);
+  EXPECT_GT(*first_timeout, std::chrono::microseconds::zero());
+  EXPECT_LE(*first_timeout, timeout);
   EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
 }
 

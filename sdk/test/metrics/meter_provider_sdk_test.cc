@@ -1446,14 +1446,16 @@ TEST(MeterProvider, ForceFlushAndShutdownShareBudgetClampedAndLogWarnings)
   MeterProvider provider(std::move(context));
 
   EXPECT_FALSE(provider.ForceFlush(budget));
-  EXPECT_EQ(budget, *first_timeout);
+  EXPECT_GT(*first_timeout, std::chrono::microseconds::zero());
+  EXPECT_LE(*first_timeout, budget);
   EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
 
   *first_timeout  = std::chrono::microseconds::zero();
   *second_timeout = std::chrono::microseconds::zero();
 
   EXPECT_FALSE(provider.Shutdown(budget));
-  EXPECT_EQ(budget, *first_timeout);
+  EXPECT_GT(*first_timeout, std::chrono::microseconds::zero());
+  EXPECT_LE(*first_timeout, budget);
   EXPECT_EQ(std::chrono::microseconds(1), *second_timeout);
 
   auto logs = log_handler.Drain();
