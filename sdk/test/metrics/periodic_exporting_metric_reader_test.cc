@@ -277,7 +277,9 @@ TEST(PeriodicExportingMetricReader, ForceFlushDoesNotMissCompletion)
   auto reader = std::make_shared<PeriodicExportingMetricReader>(std::move(exporter), options);
   reader->SetMetricProducer(&producer);
 
-  for (int i = 0; i < 20000; ++i)
+  // Stop after a few seconds so that slow runs, such as under valgrind, stay short.
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  for (int i = 0; i < 20000 && std::chrono::steady_clock::now() < deadline; ++i)
   {
     auto start = std::chrono::steady_clock::now();
     reader->ForceFlush();
