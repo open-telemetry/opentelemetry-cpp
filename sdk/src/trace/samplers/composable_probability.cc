@@ -37,8 +37,8 @@ SamplingIntent ComposableProbabilitySampler::GetSamplingIntent(
     const opentelemetry::trace::SpanContextKeyValueIterable & /* links */) noexcept
 {
   SamplingIntent intent;
-  intent.has_threshold      = has_threshold_;
-  intent.threshold_value    = threshold_;
+  intent.has_threshold           = has_threshold_;
+  intent.threshold_value         = threshold_;
   intent.adjusted_count_reliable = has_threshold_;
   return intent;
 }

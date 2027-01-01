@@ -206,10 +206,10 @@ public:
       const trace_api::SpanContextKeyValueIterable & /*links*/) noexcept override
   {
     SamplingIntent intent;
-    intent.has_threshold       = true;
-    intent.threshold_value     = 0;
-    intent.adjusted_count_reliable  = true;
-    intent.attributes_provider = []() {
+    intent.has_threshold           = true;
+    intent.threshold_value         = 0;
+    intent.adjusted_count_reliable = true;
+    intent.attributes_provider     = []() {
       opentelemetry::sdk::trace::SamplingIntentAttributes attrs;
       attrs["annotated"] = true;
       return attrs;
@@ -217,8 +217,8 @@ public:
     intent.trace_state_provider =
         [](const opentelemetry::nostd::shared_ptr<trace_api::TraceState> &trace_state,
            Decision decision) {
-          return trace_state->Set(
-              "p", decision == Decision::RECORD_AND_SAMPLE ? "sampled" : "dropped");
+          return trace_state->Set("p",
+                                  decision == Decision::RECORD_AND_SAMPLE ? "sampled" : "dropped");
         };
     return intent;
   }
@@ -428,8 +428,7 @@ TEST(ComposableSampler, ParentThresholdPreservesConsistentThresholdAndUsesRv)
             Sample(*sampler, consistent_parent, MakeTraceId(0xFF), &consistent_result));
   EXPECT_NE(std::string::npos, OtOf(consistent_result).find("th:8"));
 
-  auto inconsistent_rv_parent =
-      MakeParent(true, "th:8;rv:00000000000000", 0xFF);
+  auto inconsistent_rv_parent = MakeParent(true, "th:8;rv:00000000000000", 0xFF);
   opentelemetry::sdk::trace::SamplingResult rv_result;
   EXPECT_EQ(Decision::RECORD_AND_SAMPLE,
             Sample(*sampler, inconsistent_rv_parent, MakeTraceId(0xFF), &rv_result));

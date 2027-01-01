@@ -37,8 +37,7 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
 {
   if (!parent_context.IsValid())
   {
-    return root_sampler_->GetSamplingIntent(parent_context, name, span_kind, attributes,
-                                            links);
+    return root_sampler_->GetSamplingIntent(parent_context, name, span_kind, attributes, links);
   }
 
   std::string ot_value;
@@ -51,10 +50,9 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
 
   if (ot_state.has_threshold)
   {
-    const uint64_t randomness =
-        ot_state.has_random_value
-            ? ot_state.random_value
-            : GetRandomnessFromTraceId(parent_context.trace_id());
+    const uint64_t randomness = ot_state.has_random_value
+                                    ? ot_state.random_value
+                                    : GetRandomnessFromTraceId(parent_context.trace_id());
     if (parent_context.IsSampled() != (randomness >= ot_state.threshold))
     {
       ot_state.has_threshold = false;
@@ -64,8 +62,8 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
   SamplingIntent intent;
   if (ot_state.has_threshold)
   {
-    intent.has_threshold      = true;
-    intent.threshold_value    = ot_state.threshold;
+    intent.has_threshold           = true;
+    intent.threshold_value         = ot_state.threshold;
     intent.adjusted_count_reliable = true;
   }
   else if (parent_context.IsSampled())
@@ -73,13 +71,13 @@ SamplingIntent ComposableParentThresholdSampler::GetSamplingIntent(
     // No reliable threshold from the parent; fall back to the sampled flag. The
     // adjusted count cannot be trusted because the sampled flag itself depends
     // on the trace randomness.
-    intent.has_threshold      = true;
-    intent.threshold_value    = 0;
+    intent.has_threshold           = true;
+    intent.threshold_value         = 0;
     intent.adjusted_count_reliable = false;
   }
   else
   {
-    intent.has_threshold      = false;
+    intent.has_threshold           = false;
     intent.adjusted_count_reliable = false;
   }
   return intent;

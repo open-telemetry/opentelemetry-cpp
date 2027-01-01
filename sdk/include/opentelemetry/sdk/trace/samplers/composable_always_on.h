@@ -29,8 +29,8 @@ public:
       const opentelemetry::trace::SpanContextKeyValueIterable & /*links*/) noexcept override
   {
     SamplingIntent intent;
-    intent.threshold_value    = 0;
-    intent.has_threshold      = true;
+    intent.threshold_value         = 0;
+    intent.has_threshold           = true;
     intent.adjusted_count_reliable = true;
     return intent;
   }

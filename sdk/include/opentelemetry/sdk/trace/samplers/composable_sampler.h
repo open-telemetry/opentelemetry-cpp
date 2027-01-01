@@ -11,8 +11,8 @@
 
 #include "opentelemetry/common/attribute_value.h"
 #include "opentelemetry/nostd/shared_ptr.h"
-#include "opentelemetry/sdk/trace/sampler.h"
 #include "opentelemetry/nostd/string_view.h"
+#include "opentelemetry/sdk/trace/sampler.h"
 #include "opentelemetry/trace/span_metadata.h"
 #include "opentelemetry/trace/trace_id.h"
 #include "opentelemetry/version.h"
@@ -69,9 +69,9 @@ using TraceStateProvider = std::function<nostd::shared_ptr<opentelemetry::trace:
  */
 struct SamplingIntent
 {
-  uint64_t threshold_value = 0;
-  bool has_threshold       = false;
-  bool adjusted_count_reliable  = false;
+  uint64_t threshold_value     = 0;
+  bool has_threshold           = false;
+  bool adjusted_count_reliable = false;
 
   AttributesProvider attributes_provider{};
   TraceStateProvider trace_state_provider{};

@@ -52,13 +52,12 @@ SamplingIntent ComposableRuleBasedSampler::GetSamplingIntent(
   {
     if (rule.predicate->SpanMatches(parent_context, name, span_kind, attributes, links))
     {
-      return rule.sampler->GetSamplingIntent(parent_context, name, span_kind, attributes,
-                                             links);
+      return rule.sampler->GetSamplingIntent(parent_context, name, span_kind, attributes, links);
     }
   }
 
   SamplingIntent intent;
-  intent.has_threshold      = false;
+  intent.has_threshold           = false;
   intent.adjusted_count_reliable = false;
   return intent;
 }
