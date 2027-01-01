@@ -44,8 +44,20 @@ namespace trace
 namespace
 {
 
+constexpr size_t kDefaultMaxExportBatchSize = 512;
+
 size_t ClampMaxExportBatchSize(const BatchSpanProcessorOptions &options)
 {
+  // A batch of 0 makes the worker spin and never drains the queue, so treat it as unset.
+  if (options.max_export_batch_size == 0)
+  {
+    const size_t default_size = options.max_queue_size > 0
+                                    ? (std::min)(kDefaultMaxExportBatchSize, options.max_queue_size)
+                                    : kDefaultMaxExportBatchSize;
+    OTEL_INTERNAL_LOG_WARN("[BatchSpanProcessor] max_export_batch_size (0) must be positive, using "
+                           << default_size << ".");
+    return default_size;
+  }
   // Clamping to a queue of 0 would give a batch of 0, which makes the worker spin.
   if (options.max_queue_size > 0 && options.max_export_batch_size > options.max_queue_size)
   {

@@ -83,7 +83,8 @@ struct OPENTELEMETRY_EXPORT BatchSpanProcessorOptions
 
   /**
    * The maximum batch size of every export. Values larger than a non-zero
-   * max_queue_size are clamped to it, with a warning.
+   * max_queue_size are clamped to it, with a warning. 0 is replaced by the
+   * default (512, or max_queue_size if that is smaller), with a warning.
    */
   size_t max_export_batch_size = batch_span_processor_options_env::GetMaxExportBatchSizeFromEnv();
 };
