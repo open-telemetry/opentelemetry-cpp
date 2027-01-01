@@ -499,6 +499,56 @@ TEST_F(BatchSpanProcessorTestPeer, TestMaxExportBatchSizeClampedToMaxQueueSize)
   EXPECT_EQ(std::vector<std::size_t>({options.max_queue_size}), *batch_sizes);
 }
 
+TEST_F(BatchSpanProcessorTestPeer, TestZeroMaxExportBatchSizeUsesDefault)
+{
+  for (const bool from_env : {false, true})
+  {
+    SCOPED_TRACE(from_env);
+
+    const auto batch_sizes          = std::make_shared<std::vector<std::size_t>>();
+    const auto spans_received_count = std::make_shared<std::atomic<std::size_t>>(0);
+    const auto is_shutdown          = std::make_shared<std::atomic<bool>>(false);
+
+    if (from_env)
+    {
+      setenv("OTEL_BSP_MAX_EXPORT_BATCH_SIZE", "0", 1);
+    }
+    sdk::trace::BatchSpanProcessorOptions options{};
+    unsetenv("OTEL_BSP_MAX_EXPORT_BATCH_SIZE");
+    if (!from_env)
+    {
+      options.max_export_batch_size = 0;
+    }
+    ASSERT_EQ(0u, options.max_export_batch_size);
+    options.max_queue_size        = 8;
+    options.schedule_delay_millis = std::chrono::milliseconds(60000);
+
+    const auto batch_processor = std::make_shared<sdk::trace::BatchSpanProcessor>(
+        std::make_unique<BlockingMockSpanExporter>(batch_sizes, spans_received_count, is_shutdown),
+        options);
+
+    const auto test_spans = GetTestSpans(batch_processor, 9);
+    batch_processor->OnEnd(std::move(test_spans->at(0)));
+    EXPECT_TRUE(batch_processor->ForceFlush(std::chrono::seconds(5)));
+    EXPECT_EQ(1u, spans_received_count->load());
+
+    // A full queue is exported as one batch, well before schedule_delay_millis.
+    for (std::size_t i = 1; i < 9; ++i)
+    {
+      batch_processor->OnEnd(std::move(test_spans->at(i)));
+    }
+    const auto wait_start = std::chrono::steady_clock::now();
+    while (spans_received_count->load() < 9 &&
+           std::chrono::steady_clock::now() - wait_start < std::chrono::seconds(10))
+    {
+      std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    EXPECT_TRUE(batch_processor->Shutdown());
+    EXPECT_EQ(std::vector<std::size_t>({1, 8}), *batch_sizes);
+  }
+}
+
 #ifdef ENABLE_THREAD_INSTRUMENTATION_PREVIEW
 // Counts the worker's export cycles.
 struct LoadCountingThreadInstrumentation final : public sdk::common::ThreadInstrumentation
@@ -563,6 +613,39 @@ TEST_F(BatchSpanProcessorTestPeer, TestMaxExportBatchSizeClampLogsWarningOnce)
                                           "[BatchSpanProcessor] max_export_batch_size (512) is "
                                           "larger than max_queue_size (8), using 8.";
                              }));
+}
+
+TEST_F(BatchSpanProcessorTestPeer, TestZeroMaxExportBatchSizeLogsWarningOnce)
+{
+  const struct
+  {
+    size_t max_queue_size;
+    const char *message;
+  } test_cases[] = {
+      {8, "[BatchSpanProcessor] max_export_batch_size (0) must be positive, using 8."},
+      {2048, "[BatchSpanProcessor] max_export_batch_size (0) must be positive, using 512."},
+  };
+
+  for (const auto &tc : test_cases)
+  {
+    SCOPED_TRACE(tc.max_queue_size);
+    test_common::ScopedTestLogHandler log_handler(sdk::common::internal_log::LogLevel::Warning);
+
+    sdk::trace::BatchSpanProcessorOptions options{};
+    options.max_export_batch_size = 0;
+    options.max_queue_size        = tc.max_queue_size;
+
+    const sdk::trace::BatchSpanProcessor batch_processor(
+        std::make_unique<BlockingMockSpanExporter>(std::make_shared<std::vector<std::size_t>>(),
+                                                   std::make_shared<std::atomic<std::size_t>>(0),
+                                                   std::make_shared<std::atomic<bool>>(false)),
+        options, sdk::trace::BatchSpanProcessorRuntimeOptions());
+
+    const auto entries = log_handler.Drain();
+    ASSERT_EQ(1u, entries.size());
+    EXPECT_EQ(sdk::common::internal_log::LogLevel::Warning, entries[0].level);
+    EXPECT_EQ(tc.message, entries[0].msg);
+  }
 }
 #endif
 

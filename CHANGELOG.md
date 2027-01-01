@@ -15,6 +15,10 @@ Increment the:
 
 ## [Unreleased]
 
+* [SDK] `BatchLogRecordProcessor` and `BatchSpanProcessor` use the default batch
+  size, with a warning, when `max_export_batch_size` is 0
+  [#4886](https://github.com/open-telemetry/opentelemetry-cpp/pull/4886)
+
 * [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
   [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
 

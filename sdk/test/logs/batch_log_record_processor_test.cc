@@ -370,6 +370,31 @@ TEST_P(BatchLogRecordProcessorClampTest, TestMaxExportBatchSizeClampLogsWarningO
                           }));
 }
 
+TEST_P(BatchLogRecordProcessorClampTest, TestZeroMaxExportBatchSizeLogsWarningOnce)
+{
+  const struct
+  {
+    size_t max_queue_size;
+    const char *message;
+  } test_cases[] = {
+      {8, "[BatchLogRecordProcessor] max_export_batch_size (0) must be positive, using 8."},
+      {2048, "[BatchLogRecordProcessor] max_export_batch_size (0) must be positive, using 512."},
+  };
+
+  for (const auto &tc : test_cases)
+  {
+    SCOPED_TRACE(tc.max_queue_size);
+    opentelemetry::test_common::ScopedTestLogHandler log_handler(internal_log::LogLevel::Warning);
+    auto batch_processor = MakeProcessor(tc.max_queue_size, 0);
+    EXPECT_TRUE(batch_processor->Shutdown());
+
+    const auto entries = log_handler.Drain();
+    ASSERT_EQ(1u, entries.size());
+    EXPECT_EQ(internal_log::LogLevel::Warning, entries[0].level);
+    EXPECT_EQ(tc.message, entries[0].msg);
+  }
+}
+
 TEST_P(BatchLogRecordProcessorClampTest, TestValidMaxExportBatchSizeDoesNotLogWarning)
 {
   for (size_t batch_size : {128u, 256u})
@@ -560,6 +585,50 @@ TEST_F(BatchLogRecordProcessorTest, TestWaitsForFullBatch)
   EXPECT_EQ(100u, sizes[1]);
 
   EXPECT_TRUE(batch_processor->Shutdown());
+}
+
+TEST_F(BatchLogRecordProcessorTest, TestZeroMaxExportBatchSizeUsesDefault)
+{
+  for (const bool from_env : {false, true})
+  {
+    SCOPED_TRACE(from_env);
+
+    std::shared_ptr<std::vector<std::size_t>> batch_sizes(new std::vector<std::size_t>());
+    std::shared_ptr<std::atomic<std::size_t>> logs_received_count(new std::atomic<std::size_t>(0));
+    std::shared_ptr<std::atomic<bool>> is_shutdown(new std::atomic<bool>(false));
+    std::shared_ptr<std::atomic<std::size_t>> export_call_count(new std::atomic<std::size_t>(0));
+
+    if (from_env)
+    {
+      setenv("OTEL_BLRP_MAX_EXPORT_BATCH_SIZE", "0", 1);
+    }
+    BatchLogRecordProcessorOptions options;
+    unsetenv("OTEL_BLRP_MAX_EXPORT_BATCH_SIZE");
+    if (!from_env)
+    {
+      options.max_export_batch_size = 0;
+    }
+    ASSERT_EQ(0u, options.max_export_batch_size);
+    options.max_queue_size        = 8;
+    options.schedule_delay_millis = std::chrono::milliseconds(60000);
+
+    auto batch_processor =
+        GetProcessor(std::unique_ptr<LogRecordExporter>(new BlockingMockLogExporter(
+                         batch_sizes, logs_received_count, is_shutdown,
+                         std::chrono::milliseconds(0), export_call_count)),
+                     options);
+
+    EmitLogs(batch_processor, 1);
+    EXPECT_TRUE(batch_processor->ForceFlush(std::chrono::seconds(5)));
+    EXPECT_EQ(1u, logs_received_count->load());
+
+    // A full queue is exported as one batch, well before schedule_delay_millis.
+    EmitLogs(batch_processor, 8);
+    EXPECT_TRUE(WaitForExportCalls(export_call_count, 2));
+
+    EXPECT_TRUE(batch_processor->Shutdown());
+    EXPECT_EQ(std::vector<std::size_t>({1, 8}), *batch_sizes);
+  }
 }
 
 TEST_F(BatchLogRecordProcessorTest, TestShutdownRespectsMaxExportBatchSize)

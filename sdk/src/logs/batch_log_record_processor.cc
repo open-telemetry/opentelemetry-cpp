@@ -42,8 +42,21 @@ namespace logs
 namespace
 {
 
+constexpr size_t kDefaultMaxExportBatchSize = 512;
+
 size_t ClampMaxExportBatchSize(size_t max_export_batch_size, size_t max_queue_size)
 {
+  // A batch of 0 makes the worker spin and never drains the queue, so treat it as unset.
+  if (max_export_batch_size == 0)
+  {
+    const size_t default_size = max_queue_size > 0
+                                    ? (std::min)(kDefaultMaxExportBatchSize, max_queue_size)
+                                    : kDefaultMaxExportBatchSize;
+    OTEL_INTERNAL_LOG_WARN(
+        "[BatchLogRecordProcessor] max_export_batch_size (0) must be positive, using "
+        << default_size << ".");
+    return default_size;
+  }
   // Clamping to a queue of 0 would give a batch of 0, which makes the worker spin.
   if (max_queue_size > 0 && max_export_batch_size > max_queue_size)
   {
