@@ -536,6 +536,26 @@ TEST(Logger, EmitLogRecordTemplateShortCircuitsWhenEnabledImplementationReturnsF
 }
 #endif  // OPENTELEMETRY_ABI_VERSION_NO >= 2
 
+TEST(Logger, UnnamedEventIdLeavesEventNameEmpty)
+{
+  EnablementAwareTestLogger logger(Severity::kTrace, true);
+
+  logger.Info(EventId{123}, "unnamed");
+  ASSERT_NE(logger.last_emitted_record_.get(), nullptr);
+  EXPECT_EQ(logger.last_emitted_record_->event_id_, 123);
+  EXPECT_FALSE(logger.last_emitted_record_->event_name_was_set_);
+
+  const std::map<std::string, std::string> attributes;
+  logger.Log(Severity::kInfo, int64_t{456}, "unnamed", common::MakeAttributes(attributes));
+  EXPECT_EQ(logger.last_emitted_record_->event_id_, 456);
+  EXPECT_FALSE(logger.last_emitted_record_->event_name_was_set_);
+
+  logger.Info(EventId{789, "named"}, "named");
+  EXPECT_EQ(logger.last_emitted_record_->event_id_, 789);
+  EXPECT_TRUE(logger.last_emitted_record_->event_name_was_set_);
+  EXPECT_EQ(logger.emit_log_record_calls_, 3u);
+}
+
 TEST(Logger, EmitLogRecordWithRecordBypassesFiltering)
 {
   // EmitLogRecord(unique_ptr<LogRecord>&&, args...) intentionally does NOT

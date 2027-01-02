@@ -1616,3 +1616,24 @@ TEST(Aggregation, Base2ExponentialHistogramAggregationFoldsScaleAboveMaximum)
     }
   }
 }
+
+TEST(Aggregation, Base2ExponentialHistogramAggregationMergeDiffTypeMismatch)
+{
+  opentelemetry::test_common::ScopedTestLogHandler log_handler{
+      opentelemetry::sdk::common::internal_log::LogLevel::Error};
+
+  Base2ExponentialHistogramAggregationConfig config;
+  Base2ExponentialHistogramAggregation aggr(&config);
+  aggr.Aggregate(2.5, {});
+  LongSumAggregation sum_aggr(true);
+
+  const auto merged = MakePointData(*aggr.Merge(sum_aggr));
+  EXPECT_EQ(merged.count_, 1u);
+  EXPECT_DOUBLE_EQ(merged.sum_, 2.5);
+
+  const auto diffed = MakePointData(*aggr.Diff(sum_aggr));
+  EXPECT_EQ(diffed.count_, 1u);
+  EXPECT_DOUBLE_EQ(diffed.sum_, 2.5);
+
+  EXPECT_EQ(log_handler.Drain().size(), 2u);
+}

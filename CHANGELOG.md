@@ -21,6 +21,31 @@ Increment the:
   exported.
   [#4746](https://github.com/open-telemetry/opentelemetry-cpp/issues/4746)
 
+* [SDK] Fix lost wakeup in `BatchLogRecordProcessor` when the queue is full
+  [#4866](https://github.com/open-telemetry/opentelemetry-cpp/pull/4866)
+
+* [BUILD] Export the DLL symbols of the configured ABI version, so that
+  `OTELCPP_BUILD_DLL` works with `OTELCPP_WITH_ABI_VERSION_2`
+  [#4859](https://github.com/open-telemetry/opentelemetry-cpp/pull/4859)
+
+* [CMAKE] Upgrade zlib from 1.3.2 to 1.4
+  [#4856](https://github.com/open-telemetry/opentelemetry-cpp/pull/4856)
+* [CMAKE] Upgrade curl from 8.21.0 to 8.24.0
+  [#4855](https://github.com/open-telemetry/opentelemetry-cpp/pull/4855)
+
+* [CMAKE] Upgrade to abseil 20260817.0, protobuf 37.1 and grpc 1.86.1.
+  Fetching gRPC 1.84+ with FetchContent requires CMake 3.22+
+  [#4854](https://github.com/open-telemetry/opentelemetry-cpp/pull/4854)
+
+* [SDK] `ProbabilitySampler` and `ComposableProbabilitySampler` no longer fall
+  back to 1.0 for positive ratios below 2^-56. These ratios now round like any
+  other, and a ratio rounding to a threshold of 2^56 drops every span
+  [#4798](https://github.com/open-telemetry/opentelemetry-cpp/issues/4798)
+
+* [API] Fix a crash when logging an `EventId` without a name in either ABI
+  version. Pass the numeric ID and an empty name to `SetEventId`.
+  [#4842](https://github.com/open-telemetry/opentelemetry-cpp/pull/4842)
+
 * [SDK] Give each `MultiObserverResult` its own result for unregistered
   instruments instead of a function-local static shared by all callbacks
   [#4830](https://github.com/open-telemetry/opentelemetry-cpp/pull/4830)
@@ -114,6 +139,15 @@ Increment the:
   max_queue_size, with a warning, matching `BatchSpanProcessor`.
   [#4768](https://github.com/open-telemetry/opentelemetry-cpp/pull/4768)
 
+Breaking changes:
+
+* [EXPORTER] Allocate the OTLP trace and log recordable messages on an Arena
+  owned by the recordable
+  [#4580](https://github.com/open-telemetry/opentelemetry-cpp/pull/4580)
+  * Recording a field is an Arena bump instead of a heap allocation.
+  * `OtlpRecordable` and `OtlpLogRecordable` are larger and no longer
+    copyable or movable. `span()`, `log_record()` and
+    `OtlpRecordableUtils::PopulateRequest` are unchanged.
 Important changes:
 
 * [API] Fix B3 multi-header `X-B3-Sampled` when the random trace flag is set

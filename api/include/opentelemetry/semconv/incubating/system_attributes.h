@@ -221,7 +221,8 @@ static constexpr const char *kAvailable = "available";
 /**
   @deprecated
   {"note": "Removed, report memory usage with the @code used @endcode and @code available @endcode
-  states instead.", "reason": "obsoleted"}
+  states instead, or the Linux-specific @code system.memory.linux.free @endcode metric.", "reason":
+  "uncategorized"}
  */
 OPENTELEMETRY_DEPRECATED static constexpr const char *kFree = "free";
 
@@ -235,14 +236,16 @@ OPENTELEMETRY_DEPRECATED static constexpr const char *kShared = "shared";
 /**
   @deprecated
   {"note": "Removed, report memory usage with the @code used @endcode and @code available @endcode
-  states instead.", "reason": "obsoleted"}
+  states instead, or the Linux-specific @code system.memory.linux.buffers @endcode metric.",
+  "reason": "uncategorized"}
  */
 OPENTELEMETRY_DEPRECATED static constexpr const char *kBuffers = "buffers";
 
 /**
   @deprecated
   {"note": "Removed, report memory usage with the @code used @endcode and @code available @endcode
-  states instead.", "reason": "obsoleted"}
+  states instead, or the Linux-specific @code system.memory.linux.cached @endcode metric.",
+  "reason": "uncategorized"}
  */
 OPENTELEMETRY_DEPRECATED static constexpr const char *kCached = "cached";
 
